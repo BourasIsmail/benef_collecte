@@ -22,10 +22,11 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final AuditService audit;
     private final AppProperties props;
+    private SettingsService settings;
     private final String dummyHash; // constant-time-ish answer for unknown e-mails
 
-    public AuthService(UserRepository users, PasswordEncoder encoder, AuditService audit, AppProperties props) {
-        this.users = users; this.encoder = encoder; this.audit = audit; this.props = props;
+    public AuthService(UserRepository users, PasswordEncoder encoder, AuditService audit, AppProperties props, SettingsService settings) {
+        this.users = users; this.encoder = encoder; this.audit = audit; this.props = props; this.settings = settings;
         this.dummyHash = encoder.encode("not-a-real-password");
     }
 
@@ -70,12 +71,16 @@ public class AuthService {
         return toMe(u);
     }
 
-    public static Me toMe(AppUser u) {
+    public Me toMe(AppUser u) {
+        return toMe(u, settings.provinceEntryOpen());
+    }
+
+    static Me toMe(AppUser u, boolean entryOpen) {
         var pr = u.getProvince();
         var rg = u.getRegion() != null ? u.getRegion() : (pr != null ? pr.getRegion() : null);
         return new Me(u.getId(), u.getEmail(), u.getRole(), u.isMustChangePassword(),
                 pr == null ? null : pr.getId(), pr == null ? null : pr.getNomFr(), pr == null ? null : pr.getNomAr(),
-                rg == null ? null : rg.getId(), rg == null ? null : rg.getNomFr(), rg == null ? null : rg.getNomAr());
+                rg == null ? null : rg.getId(), rg == null ? null : rg.getNomFr(), rg == null ? null : rg.getNomAr(), entryOpen);
     }
 
     private static ApiException invalid() { return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"); }

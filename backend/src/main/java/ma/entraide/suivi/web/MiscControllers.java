@@ -3,6 +3,7 @@ package ma.entraide.suivi.web;
 import ma.entraide.suivi.domain.AuditLog;
 import ma.entraide.suivi.repo.AuditLogRepository;
 import ma.entraide.suivi.security.AppUserPrincipal;
+import ma.entraide.suivi.service.SettingsService;
 import ma.entraide.suivi.service.StatsService;
 import ma.entraide.suivi.service.UserService;
 import ma.entraide.suivi.web.Dtos.*;
@@ -33,6 +34,18 @@ public class MiscControllers {
         public void reset(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { users.resetPassword(me, id); }
         @PutMapping("/{id}/enabled")
         public void enabled(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id, @RequestBody EnabledRequest r) { users.setEnabled(me, id, r.enabled()); }
+    }
+
+    @RestController @RequestMapping("/api/settings") @PreAuthorize("hasRole('ADMIN')")
+    public static class SettingsController {
+        private final SettingsService settings;
+        public SettingsController(SettingsService settings) { this.settings = settings; }
+        @GetMapping("/province-entry") public EntryState get() { return new EntryState(settings.provinceEntryOpen()); }
+        @PutMapping("/province-entry")
+        public EntryState set(@AuthenticationPrincipal AppUserPrincipal me, @RequestBody EntryState r) {
+            settings.setProvinceEntryOpen(me, r.open());
+            return new EntryState(settings.provinceEntryOpen());
+        }
     }
 
     @RestController @RequestMapping("/api/audit") @PreAuthorize("hasRole('ADMIN')")

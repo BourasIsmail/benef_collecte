@@ -27,7 +27,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
 
 export type Role = 'ADMIN' | 'PROVINCE' | 'REGIONAL';
 export interface Me {
-  id: number; email: string; role: Role; mustChangePassword: boolean;
+  id: number; email: string; role: Role; mustChangePassword: boolean; entryOpen: boolean;
   provinceId?: number; provinceNomFr?: string; provinceNomAr?: string;
   regionId?: number; regionNomFr?: string; regionNomAr?: string;
 }

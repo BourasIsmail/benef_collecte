@@ -9,7 +9,7 @@ export const meScope = (me: Me, lang: Lang, t: (k: string) => string) => {
   const reg = me.regionNomFr ? (lang === 'ar' ? me.regionNomAr || me.regionNomFr : me.regionNomFr) : '';
   return me.role === 'PROVINCE' ? `${prov} · ${reg}` : reg;
 };
-export const canWrite = (me: Me) => me.role !== 'REGIONAL';
+export const canWrite = (me: Me) => me.role !== 'REGIONAL' && !(me.role === 'PROVINCE' && !me.entryOpen);
 export const fmtDate = (iso?: string) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 export const fmtDateTime = (iso?: string) => (iso ? `${fmtDate(iso)} ${iso.slice(11, 16)}` : '');
 export const initials = (b: { nomFr: string; prenomFr: string }) => ((b.prenomFr[0] ?? '') + (b.nomFr.replace(/^(EL|AL) /, '')[0] ?? '')).toUpperCase();

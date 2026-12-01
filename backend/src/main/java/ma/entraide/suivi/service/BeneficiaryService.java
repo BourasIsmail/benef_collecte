@@ -2,6 +2,7 @@ package ma.entraide.suivi.service;
 
 import ma.entraide.suivi.domain.Beneficiary;
 import ma.entraide.suivi.domain.Etablissement;
+import ma.entraide.suivi.domain.Role;
 import ma.entraide.suivi.repo.EtablissementRepository;
 import ma.entraide.suivi.repo.BeneficiaryRepository;
 import ma.entraide.suivi.security.AppUserPrincipal;
@@ -27,10 +28,11 @@ public class BeneficiaryService {
     private final DedupService dedup;
     private final Scope scope;
     private final AuditService audit;
+    private final SettingsService settings;
 
     public BeneficiaryService(BeneficiaryRepository repo, EtablissementRepository etablissements, DedupService dedup,
-                              Scope scope, AuditService audit) {
-        this.repo = repo; this.etablissements = etablissements; this.dedup = dedup; this.scope = scope; this.audit = audit;
+                              Scope scope, AuditService audit, SettingsService settings) {
+        this.repo = repo; this.etablissements = etablissements; this.dedup = dedup; this.scope = scope; this.audit = audit; this.settings = settings;
     }
 
     @Transactional(readOnly = true)
@@ -129,7 +131,7 @@ public class BeneficiaryService {
     }
 
     private Etablissement writableEtablissement(AppUserPrincipal me, Long id) {
-        if (!Scope.canWrite(me)) throw new ApiException(HttpStatus.FORBIDDEN, "READ_ONLY");
+        checkWritable(me);
         Etablissement e = etablissements.findWithRefs(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ETABLISSEMENT_NOT_FOUND"));
         if (!scope.of(me).contains(e.getProvince().getId())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
         if (!e.isActif()) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_ARCHIVED");
@@ -147,7 +149,12 @@ public class BeneficiaryService {
 
     private void requireWritable(AppUserPrincipal me, Beneficiary b) {
         requireVisible(me, b);
+        checkWritable(me);
+    }
+
+    private void checkWritable(AppUserPrincipal me) {
         if (!Scope.canWrite(me)) throw new ApiException(HttpStatus.FORBIDDEN, "READ_ONLY");
+        if (me.role() == Role.PROVINCE && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
     }
 
     private static String blankToNull(String s) { return s == null || s.isBlank() ? null : s; }

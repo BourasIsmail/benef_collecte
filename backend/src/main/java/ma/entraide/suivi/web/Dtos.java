@@ -13,7 +13,9 @@ public final class Dtos {
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
     public record ChangePasswordRequest(@NotBlank String currentPassword, @NotBlank String newPassword) {}
     public record Me(Long id, String email, Role role, boolean mustChangePassword, Long provinceId, String provinceNomFr,
-                     String provinceNomAr, Long regionId, String regionNomFr, String regionNomAr) {}
+                     String provinceNomAr, Long regionId, String regionNomFr, String regionNomAr, boolean entryOpen) {}
+
+    public record EntryState(boolean open) {}
 
     public record RegionDto(Long id, String code, String nomFr, String nomAr) {}
     public record ProvinceDto(Long id, String code, Long regionId, String nomFr, String nomAr) {}

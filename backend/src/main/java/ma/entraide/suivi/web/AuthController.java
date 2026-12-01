@@ -29,7 +29,7 @@ public class AuthController {
     public Me login(@Valid @RequestBody LoginRequest r, HttpServletResponse res) {
         AppUser u = auth.login(r.email(), r.password());
         setCookie(res, jwt.issue(u.getId()), jwt.ttl().toSeconds());
-        return AuthService.toMe(u);
+        return auth.toMe(u);
     }
 
     @PostMapping("/logout")

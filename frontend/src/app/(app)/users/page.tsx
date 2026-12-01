@@ -22,10 +22,16 @@ export default function UsersPage() {
   const [state, setState] = useState('');
   const [reset, setReset] = useState<UserRow | null>(null);
   const [error, setError] = useState('');
+  const [entryOpen, setEntryOpen] = useState<boolean | null>(null);
 
   useEffect(() => { if (me && me.role !== 'ADMIN') router.replace('/dashboard'); }, [me, router]);
   const load = useCallback(() => { api<UserRow[]>('/users').then(setRows).catch((e) => setError(err(e instanceof ApiError ? e.code : 'INTERNAL'))); }, [err]);
   useEffect(() => { if (me?.role === 'ADMIN') load(); }, [me, load]);
+  useEffect(() => { if (me?.role === 'ADMIN') api<{ open: boolean }>('/settings/province-entry').then((r) => setEntryOpen(r.open)).catch(() => {}); }, [me]);
+  async function setEntry(open: boolean) {
+    if (!open && !window.confirm(t('entryConfirm'))) return;
+    try { const r = await api<{ open: boolean }>('/settings/province-entry', { method: 'PUT', body: { open } }); setEntryOpen(r.open); toast(t(r.open ? 'entryOpenDone' : 'entryFrozenDone')); } catch (e) { setError(err(e instanceof ApiError ? e.code : 'INTERNAL')); }
+  }
 
   async function doReset() {
     if (!reset) return;
@@ -43,6 +49,12 @@ export default function UsersPage() {
   return (
     <>
       <div className="top"><div><h1>{t('usersTitle')}</h1><p className="sub">{t('usersSub')}</p></div></div>
+      {entryOpen !== null && (
+        <div className="card" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+          <div><h2 style={{ marginBottom: 4 }}>{t('entryTitle')}</h2><p className="sub">{t(entryOpen ? 'entryOpenTxt' : 'entryFrozenTxt')}</p></div>
+          <button className={entryOpen ? 'btn' : 'btn primary'} type="button" onClick={() => setEntry(!entryOpen)}>{t(entryOpen ? 'entryFreeze' : 'entryUnfreeze')}</button>
+        </div>
+      )}
       <div className="card">
         <div className="filters">
           <div className="field"><Icon name="search" /><input type="text" placeholder={t('email')} value={q} onChange={(e) => setQ(e.target.value)} dir="ltr" aria-label={t('email')} /></div>

@@ -162,3 +162,7 @@ Fusion des doublons par l'admin, import de bénéficiaires existants, création 
 - **Fuseau horaire** : l'URL JDBC `serverTimezone=UTC` est compatible. Vérifié : les dates de naissance ne bougent pas ; la date/heure d'enregistrement est stockée en heure du Maroc (le conteneur tourne en `Africa/Casablanca`), telle qu'affichée dans le journal d'audit.
 - **Utilisateurs et Journal** : ces deux écrans (et les API correspondantes) sont réservés à l'administrateur. Les comptes province et région ne les voient pas.
 - **Connexion à la base** : en cas d'échec au démarrage, `docker compose logs backend` indique la cause (réseau, identifiants, base non vide, droits insuffisants).
+
+### Gel de la saisie des provinces
+
+L'administrateur peut suspendre toute saisie des comptes provinciaux (page *Comptes* → « Suspendre la saisie ») : ils passent en lecture seule (consultation et exports restent possibles) jusqu'à la réactivation. Réglage stocké dans `app_settings` (migration `V2__app_settings.sql`, appliquée automatiquement au démarrage) ; chaque changement est inscrit au journal (`ENTRY_FROZEN` / `ENTRY_UNFROZEN`).
