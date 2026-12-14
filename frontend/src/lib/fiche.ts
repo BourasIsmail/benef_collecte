@@ -38,15 +38,25 @@ export const SOCIAL: Opt[] = [
   { v: 'ABANDONNE', fr: 'Abandonné(e)', ar: 'مهمل(ة)' }, { v: 'DIFFICILE', fr: 'En situation difficile', ar: 'في وضعية صعبة' }, { v: 'ORPHELIN', fr: 'Orphelin(e)', ar: 'يتيم(ة)' },
 ];
 export const NIVEAUX: Opt[] = [
-  { v: 'NON_SCOLARISE', fr: 'Non scolarisé', ar: 'غير متمدرس' }, { v: 'PRESCOLAIRE', fr: 'Préscolaire', ar: 'التعليم الأولي' }, { v: 'PRIMAIRE', fr: 'Primaire', ar: 'التعليم الابتدائي' },
-  { v: 'COLLEGE', fr: 'Collège', ar: 'الإعدادي' }, { v: 'LYCEE', fr: 'Lycée', ar: 'الثانوي' }, { v: 'FORMATION_PRO', fr: 'Formation professionnelle', ar: 'التكوين المهني' }, { v: 'SUPERIEUR', fr: 'Supérieur', ar: 'التعليم العالي' },
+  { v: 'NON_SCOLARISE', fr: 'Non scolarisé', ar: 'غير متمدرس' },
+  { v: 'PRIMAIRE', fr: 'Primaire', ar: 'ابتدائي' },
+  { v: 'COLLEGE', fr: 'Collège', ar: 'إعدادي' },
+  { v: 'LYCEE', fr: 'Lycée (secondaire qualifiant)', ar: 'ثانوي تأهيلي' },
+  { v: 'FORMATION_PRO', fr: 'Formation professionnelle', ar: 'تكوين مهني' },
+  { v: 'LICENCE', fr: 'Licence', ar: 'الإجازة' },
+  { v: 'MASTER', fr: 'Master', ar: 'الماستر' },
+  { v: 'DOCTORAT', fr: 'Doctorat', ar: 'الدكتوراه' },
 ];
 export const HANDICAP_TYPES: Opt[] = [
-  { v: 'MENTAL', fr: 'Mentale', ar: 'ذهنية' }, { v: 'MOTEUR', fr: 'Motrice', ar: 'حركية' }, { v: 'AUDITIF', fr: 'Auditive', ar: 'سمعية' },
-  { v: 'VISUEL', fr: 'Visuelle', ar: 'بصرية' }, { v: 'PSYCHIQUE', fr: 'Psychique', ar: 'نفسية' }, { v: 'MULTIPLE', fr: 'Multiple', ar: 'متعددة' },
+  { v: 'MOTEUR', fr: 'Motrice', ar: 'حركية' },
+  { v: 'SENSORIEL', fr: 'Sensorielle', ar: 'حسية' },
+  { v: 'MENTAL', fr: 'Mentale', ar: 'ذهنية' },
+  { v: 'COMPOSE', fr: 'Composée', ar: 'مركبة' },
 ];
 export const HANDICAP_DEGRES: Opt[] = [
-  { v: 'LEGER', fr: 'Légère', ar: 'خفيفة' }, { v: 'MOYEN', fr: 'Moyenne', ar: 'متوسطة' }, { v: 'SEVERE', fr: 'Sévère', ar: 'شديدة' }, { v: 'PROFOND', fr: 'Profonde', ar: 'عميقة' },
+  { v: 'LEGER', fr: 'Légère', ar: 'خفيفة' },
+  { v: 'MOYEN', fr: 'Moyenne', ar: 'متوسطة' },
+  { v: 'PROFOND', fr: 'Profonde', ar: 'عميقة' },
 ];
 export const SITUATIONS: Opt[] = [
   { v: 'INACTIF', fr: 'Sans activité scolaire, de formation ou professionnelle', ar: 'لا يمارس أي نشاط دراسي، تكويني أو مهني' }, { v: 'SCOLARISE', fr: 'Scolarisé(e)', ar: 'متمدرس' },
