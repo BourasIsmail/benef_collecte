@@ -109,10 +109,10 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
       <div className="card">
         <div className="fields">
           <div className="sect"><Icon name="asso" size={16} />{t('secAssociation')}</div>
-          <label className="full"><span>{t('fAssociation')}<Req /></span>
+          <label className="span2"><span>{t('fAssociation')}<Req /></span>
             <SearchSelect id="association" options={assocOptions} value={f.associationId} onChange={chooseAssociation} placeholder={t('chooseAssociation')} required />
           </label>
-          <label className="full"><span>{t('fEtablissement')}<Req /></span>
+          <label className="span2"><span>{t('fEtablissement')}<Req /></span>
             <select id="etablissement" required value={f.etablissementId} onChange={set('etablissementId')} disabled={!f.associationId}>
               <option value="">{f.associationId ? t('chooseEtablissement') : t('pickAssocFirst')}</option>
               {etabOfAssoc.map((e) => <option key={e.id} value={e.id}>{e.nomAr}</option>)}
@@ -133,7 +133,7 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
             </div>
           </label>
           <div className="sect"><Icon name="bolt" size={16} />{t('secMore')}</div>
-          <label className="full">{t('fCin')}<input id="cin" type="text" maxLength={20} value={f.cin} onChange={set('cin')} autoComplete="off" dir="ltr" /></label>
+          <label>{t('fCin')}<input id="cin" type="text" maxLength={20} value={f.cin} onChange={set('cin')} autoComplete="off" dir="ltr" /></label>
         </div>
         {needsFiche && <div style={{ marginTop: 18 }}><FicheSection value={fiche} onChange={setFiche} errors={ficheErr} /></div>}
         {error && <div className="alert bad" style={{ marginTop: 14 }} role="alert">{error}</div>}

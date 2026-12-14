@@ -39,8 +39,8 @@ export function FicheSection({ value: f, onChange, errors }: { value: Fiche; onC
     </div>
   );
   return (
-    <div className="card">
-      <div className="head"><h2>{t('fi_title')}</h2></div>
+    <div>
+      <div className="head" style={{ marginBottom: 10 }}><h2>{t('fi_title')}</h2></div>
       <div className="fields">
         <div className="sect"><Icon name="user" size={16} />{t('fi_s_admin')}</div>
         <label><span>{t('fi_lieu')}</span><input type="text" maxLength={120} value={f.lieuNaissance} onChange={(e) => set('lieuNaissance', e.target.value)} /></label>
