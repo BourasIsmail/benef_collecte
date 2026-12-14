@@ -41,10 +41,12 @@ public final class Dtos {
             @NotBlank @Size(max = 120) String nomAr, @NotBlank @Size(max = 120) String prenomAr,
             @NotNull @PastOrPresent LocalDate dateNaissance,
             @NotNull @Pattern(regexp = "[FM]") String sexe,
-            @Size(max = 20) String cin, boolean confirmDuplicate) {}
+            @Size(max = 20) String cin, boolean confirmDuplicate,
+            @jakarta.validation.Valid ma.entraide.suivi.service.Fiche fiche) {}
     public record BeneficiaryDto(Long id, Long etablissementId, String etablissementNom, Long associationId, String associationNom,
                                  Long provinceId, String provinceNomFr, String provinceNomAr, String nomFr, String prenomFr,
-                                 String nomAr, String prenomAr, LocalDate dateNaissance, String sexe, String cin) {}
+                                 String nomAr, String prenomAr, LocalDate dateNaissance, String sexe, String cin,
+                                 ma.entraide.suivi.service.Fiche fiche, boolean ficheRequise) {}
     public record PageDto<T>(List<T> items, long total, int page, int size) {}
     public record CheckRequest(@NotBlank String nomFr, @NotBlank String prenomFr, @NotNull LocalDate dateNaissance, Long excludeId) {}
 

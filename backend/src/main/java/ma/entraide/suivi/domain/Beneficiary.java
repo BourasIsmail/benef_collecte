@@ -18,6 +18,7 @@ public class Beneficiary {
     @Column(name = "date_naissance") private LocalDate dateNaissance;
     private String sexe;
     private String cin;
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON) private String fiche;
     @Column(name = "dedup_key") private String dedupKey;
     @Column(name = "search_text") private String searchText;
     private String statut = "ACTIF";

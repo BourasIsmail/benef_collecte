@@ -166,3 +166,7 @@ Fusion des doublons par l'admin, import de bénéficiaires existants, création 
 ### Gel de la saisie des provinces
 
 L'administrateur peut suspendre toute saisie des comptes provinciaux (page *Comptes* → « Suspendre la saisie ») : ils passent en lecture seule (consultation et exports restent possibles) jusqu'à la réactivation. Réglage stocké dans `app_settings` (migration `V2__app_settings.sql`, appliquée automatiquement au démarrage) ; chaque changement est inscrit au journal (`ENTRY_FROZEN` / `ENTRY_UNFROZEN`).
+
+### Fiche détaillée (enfants en situation difficile, scolarisation, complexes)
+
+Pour les bénéficiaires dont l'établissement relève de ces trois catégories, le formulaire affiche une fiche détaillée : identité complémentaire (lieu de naissance, date d'admission), situation administrative et sociale (RNP, RSU, situation sociale, jugement d'abandon, liens familiaux, handicap), parcours scolaire et besoins, insertion, sortie de l'établissement. Obligatoires : date d'admission, situation sociale, jugement d'abandon, situation du bénéficiaire, et type + degré de handicap si handicap. Stockée en JSON dans `beneficiaires.fiche` (migration `V3__fiche_detaillee.sql`) ; ignorée pour les autres catégories. Les listes de choix sont dans `Fiche.java` (serveur) et `frontend/src/lib/fiche.ts`.

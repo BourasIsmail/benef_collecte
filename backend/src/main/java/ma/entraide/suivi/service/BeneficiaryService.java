@@ -29,10 +29,11 @@ public class BeneficiaryService {
     private final Scope scope;
     private final AuditService audit;
     private final SettingsService settings;
+    private final FicheCodec fiches;
 
     public BeneficiaryService(BeneficiaryRepository repo, EtablissementRepository etablissements, DedupService dedup,
-                              Scope scope, AuditService audit, SettingsService settings) {
-        this.repo = repo; this.etablissements = etablissements; this.dedup = dedup; this.scope = scope; this.audit = audit; this.settings = settings;
+                              Scope scope, AuditService audit, SettingsService settings, FicheCodec fiches) {
+        this.repo = repo; this.etablissements = etablissements; this.dedup = dedup; this.scope = scope; this.audit = audit; this.settings = settings; this.fiches = fiches;
     }
 
     @Transactional(readOnly = true)
@@ -53,7 +54,7 @@ public class BeneficiaryService {
     public BeneficiaryDto get(AppUserPrincipal me, Long id) {
         Beneficiary b = find(id);
         requireVisible(me, b);
-        return toDto(b);
+        return toDtoFull(b);
     }
 
     @Transactional(readOnly = true)
@@ -114,6 +115,7 @@ public class BeneficiaryService {
         b.setDateNaissance(r.dateNaissance());
         b.setSexe(r.sexe());
         b.setCin(cin);
+        b.setFiche(fiches.prepare(a, r.fiche()));
         b.setDedupKey(DedupKey.of(r.nomFr(), r.prenomFr(), r.dateNaissance()));
         b.setSearchText(Text.searchText(r.nomFr(), r.prenomFr(), r.nomAr(), r.prenomAr()));
         b.setUpdatedBy(me.email());
@@ -164,6 +166,14 @@ public class BeneficiaryService {
         var p = e.getProvince();
         return new BeneficiaryDto(b.getId(), e.getId(), e.getNomAr(), e.getAssociation().getId(), e.getAssociation().getNomAr(),
                 p.getId(), p.getNomFr(), p.getNomAr(), b.getNomFr(), b.getPrenomFr(), b.getNomAr(), b.getPrenomAr(),
-                b.getDateNaissance(), b.getSexe(), b.getCin());
+                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.applies(e));
+    }
+
+    /** Same as toDto plus the fiche (single-record reads only: the list stays light). */
+    private BeneficiaryDto toDtoFull(Beneficiary b) {
+        var d = toDto(b);
+        return new BeneficiaryDto(d.id(), d.etablissementId(), d.etablissementNom(), d.associationId(), d.associationNom(), d.provinceId(),
+                d.provinceNomFr(), d.provinceNomAr(), d.nomFr(), d.prenomFr(), d.nomAr(), d.prenomAr(), d.dateNaissance(), d.sexe(), d.cin(),
+                fiches.read(b.getFiche()), d.ficheRequise());
     }
 }

@@ -7,6 +7,8 @@ import { Icon } from '@/lib/icons';
 import { useToast } from '@/lib/toast';
 import { fmtDate, pick, todayIso } from '@/lib/util';
 import { SearchSelect } from './SearchSelect';
+import { FicheSection } from './FicheSection';
+import { emptyFiche, Fiche, FICHE_CATEGORIES, toBody, toFormFiche } from '@/lib/fiche';
 
 interface Form {
   associationId: string; etablissementId: string; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string;
@@ -33,8 +35,11 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [fiche, setFiche] = useState<Fiche>(emptyFiche);
+  const [ficheErr, setFicheErr] = useState<Record<string, string>>({});
   const seq = useRef(0);
 
+  useEffect(() => { if (existing) setFiche(toFormFiche(existing.fiche as never)); }, [existing]);
   useEffect(() => { api<RefData>('/ref').then(setRef); api<Etablissement[]>('/etablissements').then(setEtabs); }, []);
 
   // association filter first, then the établissement of that association
@@ -71,11 +76,13 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const complete = f.associationId && f.etablissementId && f.nomFr.trim() && f.prenomFr.trim() && f.nomAr.trim() && f.prenomAr.trim() && f.dateNaissance && f.sexe;
   const catName = useMemo(() => { const c = selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId) : undefined; return c ? pick(lang, c) : ''; }, [selectedEtab, ref, lang]);
 
+  const needsFiche = useMemo(() => { const c = selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId) : undefined; return !!c && FICHE_CATEGORIES.includes(c.code); }, [selectedEtab, ref]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setError(''); setFields({}); setBusy(true);
+    setError(''); setFields({}); setFicheErr({}); setBusy(true);
     const { associationId: _a, ...rest } = f;
-    const body = { ...rest, etablissementId: Number(f.etablissementId), cin: f.cin.trim() || null, confirmDuplicate: confirm };
+    const body = { ...rest, etablissementId: Number(f.etablissementId), cin: f.cin.trim() || null, confirmDuplicate: confirm, fiche: needsFiche ? toBody(fiche) : null };
     try {
       if (existing) await api('/beneficiaries/' + existing.id, { method: 'PUT', body }); else await api('/beneficiaries', { method: 'POST', body });
       toast(t('saved'));
@@ -83,6 +90,7 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
     } catch (ex) {
       if (ex instanceof ApiError) {
         if (ex.code === 'DUPLICATE') setCheck(ex.data);
+        else if (ex.code === 'FICHE_INVALID') { setFicheErr(ex.data ?? {}); setError(err(ex.code)); }
         else if (ex.code === 'VALIDATION') { setFields(ex.data ?? {}); setError(err(ex.code)); }
         else setError(err(ex.code));
       } else setError(err('INTERNAL'));
@@ -127,6 +135,7 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
           <div className="sect"><Icon name="bolt" size={16} />{t('secMore')}</div>
           <label className="full">{t('fCin')}<input id="cin" type="text" maxLength={20} value={f.cin} onChange={set('cin')} autoComplete="off" dir="ltr" /></label>
         </div>
+        {needsFiche && <div style={{ marginTop: 18 }}><FicheSection value={fiche} onChange={setFiche} errors={ficheErr} /></div>}
         {error && <div className="alert bad" style={{ marginTop: 14 }} role="alert">{error}</div>}
         <div className="actions">
           <button className="btn primary" id="save" type="submit" disabled={busy || blocked || !complete}><Icon name="check" size={16} />{t('save')}</button>
