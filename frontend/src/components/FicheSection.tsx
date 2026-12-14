@@ -1,7 +1,7 @@
 'use client';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
-import { BESOINS, DIPLOMES, Fiche, HANDICAP_DEGRES, HANDICAP_TYPES, NIVEAUX, optLabel, SITUATIONS, SOCIAL } from '@/lib/fiche';
+import { BESOINS, BESOINS_PAR_SITUATION, DIPLOMES, NATURES_SOUTIEN, TYPES_ORPHELIN, Fiche, HANDICAP_DEGRES, HANDICAP_TYPES, NIVEAUX, optLabel, SITUATIONS, SOCIAL } from '@/lib/fiche';
 import { todayIso } from '@/lib/util';
 
 const Req = () => <span className="req" aria-hidden="true">*</span>;
@@ -18,16 +18,16 @@ export function FicheSection({ value: f, onChange, errors }: { value: Fiche; onC
       {errors[k] && <span className="fielderr">{errors[k]}</span>}
     </label>
   );
-  const select = (k: keyof Fiche, label: string, opts: { v: string; fr: string; ar: string }[], required = false) => (
+  const select = (k: keyof Fiche, label: string, opts: { v: string; fr: string; ar: string }[], required = false, onPick?: (v: string) => void) => (
     <label><span>{label}{required && <Req />}</span>
-      <select required={required} value={f[k] as string} onChange={(e) => set(k, e.target.value as never)}>
+      <select required={required} value={f[k] as string} onChange={(e) => (onPick ? onPick(e.target.value) : set(k, e.target.value as never))}>
         <option value="">{t('fi_choose')}</option>
         {opts.map((o) => <option key={o.v} value={o.v}>{optLabel(lang, o)}</option>)}
       </select>
     </label>
   );
-  const checks = (k: 'diplomes' | 'besoins', label: string, opts: { v: string; fr: string; ar: string }[]) => (
-    <div className="full"><span className="lbl">{label}</span>
+  const checks = (k: 'diplomes' | 'besoins' | 'natureSoutien', label: string, opts: { v: string; fr: string; ar: string }[]) => (
+    <div className="full"><span className="lbl">{label}{k === 'natureSoutien' && <Req />}</span>
       <div className="checks">
         {opts.map((o) => (
           <label className="cb" key={o.v}>
@@ -50,7 +50,8 @@ export function FicheSection({ value: f, onChange, errors }: { value: Fiche; onC
         {yesNo('rnp', t('fi_rnp'))}
         {yesNo('rsu', t('fi_rsu'))}
         {select('situationSociale', t('fi_social'), SOCIAL, true)}
-        {yesNo('jugementAbandon', t('fi_jugement'), true)}
+        {f.situationSociale === 'ABANDONNE' && yesNo('jugementAbandon', t('fi_jugement'), true)}
+        {f.situationSociale === 'ORPHELIN' && select('typeOrphelin', t('fi_orphelin'), TYPES_ORPHELIN, true)}
         {yesNo('liensFamiliaux', t('fi_liens'))}
         {yesNo('handicap', t('fi_handicap'))}
         {f.handicap === true && <>
@@ -63,13 +64,15 @@ export function FicheSection({ value: f, onChange, errors }: { value: Fiche; onC
         {select('niveauScolaire', t('fi_niveau'), NIVEAUX)}
         {yesNo('poursuitEtudes', t('fi_poursuit'))}
         {checks('diplomes', t('fi_diplomes'), DIPLOMES)}
-        <div className="full">{select('situationBeneficiaire', t('fi_situation'), SITUATIONS, true)}</div>
-        {checks('besoins', t('fi_besoins'), BESOINS)}
+        <div className="full">{select('situationBeneficiaire', t('fi_situation'), SITUATIONS, true, (v) => onChange({ ...f, situationBeneficiaire: v, besoins: f.besoins.filter((b) => (BESOINS_PAR_SITUATION[v] ?? []).includes(b)) }))}</div>
+        {BESOINS_PAR_SITUATION[f.situationBeneficiaire] && checks('besoins', `${t('fi_besoins')} (${optLabel(lang, SITUATIONS.find((s) => s.v === f.situationBeneficiaire)!)})`,
+          BESOINS_PAR_SITUATION[f.situationBeneficiaire].map((v) => BESOINS.find((b) => b.v === v)!))}
 
         <div className="sect"><Icon name="check" size={16} />{t('fi_s_insert')}</div>
         {yesNo('serviceMilitaire', t('fi_militaire'))}
         {yesNo('antecedentsJudiciaires', t('fi_judiciaire'))}
         {yesNo('soutienInsertion', t('fi_soutien'))}
+        {f.soutienInsertion === true && checks('natureSoutien', t('fi_nature'), NATURES_SOUTIEN)}
         <label className="full"><span>{t('fi_propositions')}</span><textarea rows={3} maxLength={2000} value={f.propositionsEquipe} onChange={(e) => set('propositionsEquipe', e.target.value)} /></label>
 
         <div className="sect"><Icon name="asso" size={16} />{t('fi_s_exit')}</div>

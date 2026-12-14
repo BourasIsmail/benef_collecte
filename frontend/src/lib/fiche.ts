@@ -10,13 +10,14 @@ export interface Fiche {
   situationBeneficiaire: string; besoins: string[];
   serviceMilitaire: boolean | null; antecedentsJudiciaires: boolean | null; soutienInsertion: boolean | null; propositionsEquipe: string;
   sortiRetour: boolean | null; dateSortie: string; demandeAvantSortie: string;
+  typeOrphelin: string; natureSoutien: string[];
 }
 
 export const emptyFiche: Fiche = {
   lieuNaissance: '', dateAdhesion: '', rnp: null, rsu: null, situationSociale: '', jugementAbandon: null, liensFamiliaux: null,
   handicap: null, handicapType: '', handicapDegre: '', handicapDetails: '', niveauScolaire: '', poursuitEtudes: null, diplomes: [],
   situationBeneficiaire: '', besoins: [], serviceMilitaire: null, antecedentsJudiciaires: null, soutienInsertion: null, propositionsEquipe: '',
-  sortiRetour: null, dateSortie: '', demandeAvantSortie: '',
+  sortiRetour: null, dateSortie: '', demandeAvantSortie: '', typeOrphelin: '', natureSoutien: [],
 };
 
 /** Server JSON (nulls) -> form state (empty strings). */
@@ -75,7 +76,20 @@ export const BESOINS: Opt[] = [
   { v: 'AMO', fr: 'Accompagnement pour l’obtention de la carte AMO', ar: 'المواكبة من أجل الحصول على بطاقة AMO' }, { v: 'ACTIVITE_GENERATRICE', fr: 'Financement d’une activité génératrice de revenus', ar: 'تمويل نشاط مدر للدخل' },
   { v: 'INSERTION_ECONOMIQUE', fr: 'Insertion économique structurée', ar: 'الإدماج الاقتصادي المهيكل' }, { v: 'FORMATION_PRO', fr: 'Formation professionnelle', ar: 'التكوين المهني' },
   { v: 'PRISE_EN_CHARGE_TOTALE', fr: 'Prise en charge totale dans un établissement spécialisé', ar: 'التكفل الكلي داخل مؤسسة متخصصة' },
+  { v: 'BOURSE_ETUDES', fr: 'Attribution d’une bourse d’études', ar: 'تخصيص منحة دراسية' }, { v: 'SOUTIEN_EDUCATIF', fr: 'Soutien et accompagnement éducatifs', ar: 'الدعم والمواكبة التربوية' },
+  { v: 'CITE_UNIVERSITAIRE', fr: 'Accès à la cité universitaire', ar: 'الاستفادة من الحي الجامعي' }, { v: 'FORMATION_COMPLEMENTAIRE', fr: 'Formation complémentaire', ar: 'تكوين إضافي' },
 ];
+/** Needs offered for each situation (same lists as the server), in display order. */
+export const BESOINS_PAR_SITUATION: Record<string, string[]> = {
+  INACTIF: ['BOURSE_LOGEMENT', 'AIDE_MATERIELLE', 'SOUTIEN_PSY', 'ETAT_CIVIL', 'RSU', 'AMO', 'CIN', 'INSERTION_ECONOMIQUE', 'ACTIVITE_GENERATRICE', 'FORMATION_PRO', 'PRISE_EN_CHARGE_TOTALE'],
+  SCOLARISE: ['BOURSE_LOGEMENT', 'BOURSE_ETUDES', 'AIDE_MATERIELLE', 'SOUTIEN_EDUCATIF', 'ETAT_CIVIL', 'CITE_UNIVERSITAIRE', 'RSU', 'SOUTIEN_PSY', 'AMO', 'CIN'],
+  ACTIVITE_PRO: ['BOURSE_LOGEMENT', 'SOUTIEN_PSY', 'AIDE_MATERIELLE', 'RSU', 'FORMATION_COMPLEMENTAIRE', 'CIN', 'INSERTION_ECONOMIQUE'],
+  FORMATION: ['BOURSE_LOGEMENT', 'SOUTIEN_PSY', 'AIDE_MATERIELLE', 'RSU', 'AMO', 'CIN'],
+};
+export const TYPES_ORPHELIN: Opt[] = [
+  { v: 'PERE', fr: 'Orphelin de père', ar: 'يتيم(ة) الأب' }, { v: 'MERE', fr: 'Orphelin de mère', ar: 'يتيم(ة) الأم' }, { v: 'PARENTS', fr: 'Orphelin des deux parents', ar: 'يتيم(ة) الأبوين' },
+];
+export const NATURES_SOUTIEN: Opt[] = [{ v: 'MATERIEL', fr: 'Matérielle', ar: 'مادية' }, { v: 'NATURE', fr: 'En nature', ar: 'عينية' }];
 export const optLabel = (lang: Lang, o: Opt) => (lang === 'ar' ? o.ar : o.fr);
 
 /** Category codes whose beneficiaries carry a fiche (same list as the server). */

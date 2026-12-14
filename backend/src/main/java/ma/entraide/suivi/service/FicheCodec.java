@@ -29,24 +29,31 @@ public class FicheCodec {
         LocalDate today = LocalDate.now();
         if (f.dateAdhesion() == null || f.dateAdhesion().isAfter(today) || f.dateAdhesion().getYear() < 1900) bad.put("dateAdhesion", "invalid");
         if (!in(f.situationSociale(), Fiche.SITUATION_SOCIALE)) bad.put("situationSociale", "invalid");
-        if (f.jugementAbandon() == null) bad.put("jugementAbandon", "required");
+        boolean abandonne = "ABANDONNE".equals(f.situationSociale());
+        boolean orphelin = "ORPHELIN".equals(f.situationSociale());
+        if (abandonne && f.jugementAbandon() == null) bad.put("jugementAbandon", "required");
+        if (orphelin && !in(f.typeOrphelin(), Fiche.TYPES_ORPHELIN)) bad.put("typeOrphelin", "invalid");
+        boolean soutien = Boolean.TRUE.equals(f.soutienInsertion());
+        if (soutien && (f.natureSoutien() == null || f.natureSoutien().isEmpty() || !subset(f.natureSoutien(), Fiche.NATURES_SOUTIEN))) bad.put("natureSoutien", "invalid");
         if (!in(f.situationBeneficiaire(), Fiche.SITUATIONS)) bad.put("situationBeneficiaire", "invalid");
         boolean handicap = Boolean.TRUE.equals(f.handicap());
         if (handicap && !in(f.handicapType(), Fiche.HANDICAP_TYPES)) bad.put("handicapType", "invalid");
         if (handicap && !in(f.handicapDegre(), Fiche.HANDICAP_DEGRES)) bad.put("handicapDegre", "invalid");
         if (f.niveauScolaire() != null && !f.niveauScolaire().isBlank() && !in(f.niveauScolaire(), Fiche.NIVEAUX)) bad.put("niveauScolaire", "invalid");
         if (!subset(f.diplomes(), Fiche.DIPLOMES)) bad.put("diplomes", "invalid");
-        if (!subset(f.besoins(), Fiche.BESOINS)) bad.put("besoins", "invalid");
+        var besoinsOk = Fiche.BESOINS_PAR_SITUATION.getOrDefault(f.situationBeneficiaire(), Set.of());
+        if (!subset(f.besoins(), besoinsOk)) bad.put("besoins", "invalid");
         if (f.dateSortie() != null && (f.dateSortie().isAfter(today) || f.dateSortie().getYear() < 1900)) bad.put("dateSortie", "invalid");
         if (f.dateSortie() != null && f.dateAdhesion() != null && f.dateSortie().isBefore(f.dateAdhesion())) bad.put("dateSortie", "before_adhesion");
         if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "FICHE_INVALID", bad);
         Fiche clean = new Fiche(txt(f.lieuNaissance(), 120), f.dateAdhesion(), f.rnp(), f.rsu(),
-                f.situationSociale(), f.jugementAbandon(), f.liensFamiliaux(),
+                f.situationSociale(), abandonne ? f.jugementAbandon() : null, f.liensFamiliaux(),
                 handicap, handicap ? f.handicapType() : null, handicap ? f.handicapDegre() : null, handicap ? txt(f.handicapDetails(), 200) : null,
                 blank(f.niveauScolaire()), f.poursuitEtudes(), f.diplomes() == null ? List.of() : f.diplomes(),
                 f.situationBeneficiaire(), f.besoins() == null ? List.of() : f.besoins(),
-                f.serviceMilitaire(), f.antecedentsJudiciaires(), f.soutienInsertion(), txt(f.propositionsEquipe(), 2000),
-                f.sortiRetour(), f.dateSortie(), txt(f.demandeAvantSortie(), 2000));
+                f.serviceMilitaire(), f.antecedentsJudiciaires(), soutien, txt(f.propositionsEquipe(), 2000),
+                f.sortiRetour(), f.dateSortie(), txt(f.demandeAvantSortie(), 2000),
+                orphelin ? f.typeOrphelin() : null, soutien ? f.natureSoutien() : List.of());
         try { return mapper.writeValueAsString(clean); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
     }
 
@@ -57,7 +64,9 @@ public class FicheCodec {
         List<String> m = new ArrayList<>();
         if (f.dateAdhesion() == null) m.add("dateAdhesion");
         if (f.situationSociale() == null || f.situationSociale().isBlank()) m.add("situationSociale");
-        if (f.jugementAbandon() == null) m.add("jugementAbandon");
+        if ("ABANDONNE".equals(f.situationSociale()) && f.jugementAbandon() == null) m.add("jugementAbandon");
+        if ("ORPHELIN".equals(f.situationSociale()) && (f.typeOrphelin() == null || f.typeOrphelin().isBlank())) m.add("typeOrphelin");
+        if (Boolean.TRUE.equals(f.soutienInsertion()) && (f.natureSoutien() == null || f.natureSoutien().isEmpty())) m.add("natureSoutien");
         if (f.situationBeneficiaire() == null || f.situationBeneficiaire().isBlank()) m.add("situationBeneficiaire");
         if (Boolean.TRUE.equals(f.handicap())) {
             if (f.handicapType() == null || f.handicapType().isBlank()) m.add("handicapType");

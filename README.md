@@ -174,3 +174,11 @@ Pour les bénéficiaires dont l'établissement relève de ces trois catégories,
 ### Anomalies (fiches incomplètes)
 
 Le tableau de bord affiche une carte « Anomalies » : bénéficiaires des catégories à fiche détaillée dont un champ obligatoire de la fiche manque (fiche non remplie, date d'admission, situation sociale, jugement d'abandon, situation du bénéficiaire, type/degré de handicap), avec le détail par champ, les 8 premiers cas et un lien vers la liste complète (`/anomalies`, filtrable, paginée). Périmètre respecté selon le compte ; le bouton « Corriger » ouvre la fiche pour les comptes qui peuvent saisir. API : `GET /api/anomalies?limit=`.
+
+#### Champs conditionnels de la fiche
+
+- Situation sociale *abandonné(e)* → « jugement d'abandon » obligatoire ; *orphelin(e)* → « type d'orphelinat » obligatoire (père / mère / deux parents) ; *en situation difficile* → ni l'un ni l'autre.
+- Handicap *oui* → type et degré obligatoires, précisions facultatives.
+- Les « besoins du bénéficiaire » dépendent de sa situation (sans activité, scolarisé, activité professionnelle, formation) ; changer de situation retire les besoins qui ne s'y appliquent plus.
+- Soutien à l'insertion *oui* → « nature de l'aide » obligatoire (matérielle / en nature).
+- Les valeurs devenues sans objet sont effacées à l'enregistrement (côté serveur aussi).
