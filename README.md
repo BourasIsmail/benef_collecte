@@ -182,3 +182,4 @@ Le tableau de bord affiche une carte « Anomalies » : bénéficiaires des caté
 - Les « besoins du bénéficiaire » dépendent de sa situation (sans activité, scolarisé, activité professionnelle, formation) ; changer de situation retire les besoins qui ne s'y appliquent plus.
 - Soutien à l'insertion *oui* → « nature de l'aide » obligatoire (matérielle / en nature).
 - Les valeurs devenues sans objet sont effacées à l'enregistrement (côté serveur aussi).
+- « Détails » du handicap : liste fermée pour *sensorielle* (auditif, visuel) et *mentale* (retard mental, autisme, trisomie 21) ; texte libre pour *motrice* et *composée*. Une ancienne valeur hors liste est ignorée à l'enregistrement.

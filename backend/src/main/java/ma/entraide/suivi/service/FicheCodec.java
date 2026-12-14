@@ -39,6 +39,10 @@ public class FicheCodec {
         boolean handicap = Boolean.TRUE.equals(f.handicap());
         if (handicap && !in(f.handicapType(), Fiche.HANDICAP_TYPES)) bad.put("handicapType", "invalid");
         if (handicap && !in(f.handicapDegre(), Fiche.HANDICAP_DEGRES)) bad.put("handicapDegre", "invalid");
+        // closed list for sensorial/mental handicaps; an older free-text value that is not in the list is dropped
+        var listed = handicap ? Fiche.HANDICAP_DETAILS.get(f.handicapType()) : null;
+        String details = txt(f.handicapDetails(), 200);
+        if (listed != null && details != null && !listed.contains(details)) details = null;
         if (f.niveauScolaire() != null && !f.niveauScolaire().isBlank() && !in(f.niveauScolaire(), Fiche.NIVEAUX)) bad.put("niveauScolaire", "invalid");
         if (!subset(f.diplomes(), Fiche.DIPLOMES)) bad.put("diplomes", "invalid");
         var besoinsOk = Fiche.BESOINS_PAR_SITUATION.getOrDefault(f.situationBeneficiaire(), Set.of());
@@ -48,7 +52,7 @@ public class FicheCodec {
         if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "FICHE_INVALID", bad);
         Fiche clean = new Fiche(txt(f.lieuNaissance(), 120), f.dateAdhesion(), f.rnp(), f.rsu(),
                 f.situationSociale(), abandonne ? f.jugementAbandon() : null, f.liensFamiliaux(),
-                handicap, handicap ? f.handicapType() : null, handicap ? f.handicapDegre() : null, handicap ? txt(f.handicapDetails(), 200) : null,
+                handicap, handicap ? f.handicapType() : null, handicap ? f.handicapDegre() : null, handicap ? details : null,
                 blank(f.niveauScolaire()), f.poursuitEtudes(), f.diplomes() == null ? List.of() : f.diplomes(),
                 f.situationBeneficiaire(), f.besoins() == null ? List.of() : f.besoins(),
                 f.serviceMilitaire(), f.antecedentsJudiciaires(), soutien, txt(f.propositionsEquipe(), 2000),

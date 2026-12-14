@@ -1,7 +1,7 @@
 'use client';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
-import { BESOINS, BESOINS_PAR_SITUATION, DIPLOMES, NATURES_SOUTIEN, TYPES_ORPHELIN, Fiche, HANDICAP_DEGRES, HANDICAP_TYPES, NIVEAUX, optLabel, SITUATIONS, SOCIAL } from '@/lib/fiche';
+import { HANDICAP_DETAILS, BESOINS, BESOINS_PAR_SITUATION, DIPLOMES, NATURES_SOUTIEN, TYPES_ORPHELIN, Fiche, HANDICAP_DEGRES, HANDICAP_TYPES, NIVEAUX, optLabel, SITUATIONS, SOCIAL } from '@/lib/fiche';
 import { todayIso } from '@/lib/util';
 
 const Req = () => <span className="req" aria-hidden="true">*</span>;
@@ -55,9 +55,11 @@ export function FicheSection({ value: f, onChange, errors }: { value: Fiche; onC
         {yesNo('liensFamiliaux', t('fi_liens'))}
         {yesNo('handicap', t('fi_handicap'))}
         {f.handicap === true && <>
-          {select('handicapType', t('fi_hType'), HANDICAP_TYPES, true)}
+          {select('handicapType', t('fi_hType'), HANDICAP_TYPES, true, (v) => onChange({ ...f, handicapType: v, handicapDetails: '' }))}
           {select('handicapDegre', t('fi_hDegre'), HANDICAP_DEGRES, true)}
-          <label className="full"><span>{t('fi_hDetails')}</span><input type="text" maxLength={200} value={f.handicapDetails} onChange={(e) => set('handicapDetails', e.target.value)} /></label>
+          {HANDICAP_DETAILS[f.handicapType]
+            ? select('handicapDetails', t('fi_hDetails'), HANDICAP_DETAILS[f.handicapType])
+            : <label className="full"><span>{t('fi_hDetails')}</span><input type="text" maxLength={200} value={f.handicapDetails} onChange={(e) => set('handicapDetails', e.target.value)} /></label>}
         </>}
 
         <div className="sect"><Icon name="bolt" size={16} />{t('fi_s_study')}</div>

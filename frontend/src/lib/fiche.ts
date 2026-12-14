@@ -54,6 +54,11 @@ export const HANDICAP_TYPES: Opt[] = [
   { v: 'MENTAL', fr: 'Mentale', ar: 'ذهنية' },
   { v: 'COMPOSE', fr: 'Composée', ar: 'مركبة' },
 ];
+/** « Détails » of the handicap: a closed list for sensorial and mental handicaps, free text otherwise. */
+export const HANDICAP_DETAILS: Record<string, Opt[]> = {
+  SENSORIEL: [{ v: 'AUDITIF', fr: 'Auditif', ar: 'سمعي' }, { v: 'VISUEL', fr: 'Visuel', ar: 'بصري' }],
+  MENTAL: [{ v: 'RETARD_MENTAL', fr: 'Retard mental', ar: 'تأخر ذهني' }, { v: 'AUTISME', fr: 'Autisme', ar: 'توحد' }, { v: 'TRISOMIE_21', fr: 'Trisomie 21', ar: 'تثلث صبغي 21' }],
+};
 export const HANDICAP_DEGRES: Opt[] = [
   { v: 'LEGER', fr: 'Légère', ar: 'خفيفة' },
   { v: 'MOYEN', fr: 'Moyenne', ar: 'متوسطة' },

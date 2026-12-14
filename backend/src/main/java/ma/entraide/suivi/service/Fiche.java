@@ -25,6 +25,10 @@ public record Fiche(
     public static final Set<String> NATURES_SOUTIEN = Set.of("MATERIEL", "NATURE");
     public static final Set<String> NIVEAUX = Set.of("NON_SCOLARISE", "PRIMAIRE", "COLLEGE", "LYCEE", "FORMATION_PRO", "LICENCE", "MASTER", "DOCTORAT");
     public static final Set<String> HANDICAP_TYPES = Set.of("MOTEUR", "SENSORIEL", "MENTAL", "COMPOSE");
+    /** « Détails » of the handicap is a closed list for these types; free text for the other ones. */
+    public static final Map<String, Set<String>> HANDICAP_DETAILS = Map.of(
+            "SENSORIEL", Set.of("AUDITIF", "VISUEL"),
+            "MENTAL", Set.of("RETARD_MENTAL", "AUTISME", "TRISOMIE_21"));
     public static final Set<String> HANDICAP_DEGRES = Set.of("LEGER", "MOYEN", "PROFOND");
     public static final Set<String> SITUATIONS = Set.of("INACTIF", "SCOLARISE", "ACTIVITE_PRO", "FORMATION");
     public static final Set<String> DIPLOMES = Set.of("AUCUN", "PRIMAIRE", "COLLEGE", "FORMATION_PRO", "BAC", "LICENCE", "MASTER",
