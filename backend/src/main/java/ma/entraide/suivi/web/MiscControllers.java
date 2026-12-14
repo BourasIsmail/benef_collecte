@@ -3,6 +3,7 @@ package ma.entraide.suivi.web;
 import ma.entraide.suivi.domain.AuditLog;
 import ma.entraide.suivi.repo.AuditLogRepository;
 import ma.entraide.suivi.security.AppUserPrincipal;
+import ma.entraide.suivi.service.AnomalyService;
 import ma.entraide.suivi.service.SettingsService;
 import ma.entraide.suivi.service.StatsService;
 import ma.entraide.suivi.service.UserService;
@@ -23,6 +24,15 @@ public class MiscControllers {
         private final StatsService stats;
         public StatsController(StatsService stats) { this.stats = stats; }
         @GetMapping public Stats get(@AuthenticationPrincipal AppUserPrincipal me) { return stats.compute(me); }
+    }
+
+    @RestController @RequestMapping("/api/anomalies")
+    public static class AnomalyController {
+        private final AnomalyService anomalies;
+        public AnomalyController(AnomalyService anomalies) { this.anomalies = anomalies; }
+        @GetMapping public AnomalyReport get(@AuthenticationPrincipal AppUserPrincipal me, @RequestParam(defaultValue = "10") int limit) {
+            return anomalies.report(me, Math.min(Math.max(limit, 0), 5000));
+        }
     }
 
     @RestController @RequestMapping("/api/users") @PreAuthorize("hasRole('ADMIN')")

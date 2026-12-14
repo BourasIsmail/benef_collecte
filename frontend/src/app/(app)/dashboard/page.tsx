@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { api, Count, Stats } from '@/lib/api';
+import { AnomalyReport, api, Count, Stats } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
@@ -29,7 +29,8 @@ export default function Dashboard() {
   const { me } = useAuth();
   const { t, lang } = useI18n();
   const [s, setS] = useState<Stats | null>(null);
-  useEffect(() => { api<Stats>('/stats').then(setS).catch(() => {}); }, []);
+  const [ano, setAno] = useState<AnomalyReport | null>(null);
+  useEffect(() => { api<Stats>('/stats').then(setS).catch(() => {}); api<AnomalyReport>('/anomalies?limit=8').then(setAno).catch(() => {}); }, []);
   if (!me || !s) return <div className="center"><div className="spinner" /></div>;
 
   const gp = s.total ? Math.round((s.girls / s.total) * 100) : 0;
@@ -91,6 +92,30 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+      {ano && (
+        <div className="card">
+          <div className="head">
+            <h2>{t('ano_title')}</h2>
+            {ano.total > 0 ? <span className="pill warn">{ano.total} {t('ano_of')} {ano.checked}</span> : <span className="pill ok">{ano.checked}</span>}
+          </div>
+          {ano.total === 0 ? <p className="muted">{t('ano_none')}</p> : (
+            <>
+              <Bars items={ano.byField.map((f) => ({ label: t('ano_f_' + f.field), labelAr: t('ano_f_' + f.field), count: f.count }))} color="var(--bad, #d6322f)" lang={lang} />
+              <div className="feed" style={{ marginTop: 14 }}>
+                {ano.items.map((b) => (
+                  <div className="row" key={b.id}>
+                    <span className="av">{initials(b)}</span>
+                    <div><b>{b.prenomFr} {b.nomFr}</b><small>{b.etablissementNom} · {lang === 'ar' ? b.provinceNomAr || b.provinceNomFr : b.provinceNomFr}</small>
+                      <small>{b.missing.map((m) => t('ano_f_' + m)).join(' · ')}</small></div>
+                    {canWrite(me) && <Link className="btn sm" href={'/beneficiaries/' + b.id}>{t('ano_fix')}</Link>}
+                  </div>
+                ))}
+              </div>
+              <div style={{ marginTop: 12 }}><Link className="linkbtn" href="/anomalies">{t('ano_all')} ({ano.total}) →</Link></div>
+            </>
+          )}
+        </div>
+      )}
       {multiProvince && (
         <div className="card">
           <div className="head"><h2>{t('byProvinceLowest')}</h2><span>{lowItems.length}</span></div>

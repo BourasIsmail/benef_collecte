@@ -50,6 +50,22 @@ public class FicheCodec {
         try { return mapper.writeValueAsString(clean); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
     }
 
+    /** Required fiche fields that are missing: ["fiche"] when there is no fiche at all, empty when complete. */
+    public List<String> missing(String json) {
+        Fiche f = read(json);
+        if (f == null) return List.of("fiche");
+        List<String> m = new ArrayList<>();
+        if (f.dateAdhesion() == null) m.add("dateAdhesion");
+        if (f.situationSociale() == null || f.situationSociale().isBlank()) m.add("situationSociale");
+        if (f.jugementAbandon() == null) m.add("jugementAbandon");
+        if (f.situationBeneficiaire() == null || f.situationBeneficiaire().isBlank()) m.add("situationBeneficiaire");
+        if (Boolean.TRUE.equals(f.handicap())) {
+            if (f.handicapType() == null || f.handicapType().isBlank()) m.add("handicapType");
+            if (f.handicapDegre() == null || f.handicapDegre().isBlank()) m.add("handicapDegre");
+        }
+        return m;
+    }
+
     public Fiche read(String json) {
         if (json == null || json.isBlank()) return null;
         try { return mapper.readValue(json, Fiche.class); } catch (JsonProcessingException ex) { return null; }

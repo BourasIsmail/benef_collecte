@@ -46,6 +46,11 @@ export interface Beneficiary {
   nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; dateNaissance: string; sexe: 'F' | 'M'; cin?: string;
   fiche?: Record<string, unknown> | null; ficheRequise?: boolean;
 }
+export interface Anomaly {
+  id: number; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; etablissementNom: string; associationNom: string;
+  provinceNomFr: string; provinceNomAr: string; missing: string[];
+}
+export interface AnomalyReport { total: number; checked: number; byField: { field: string; count: number }[]; items: Anomaly[] }
 export interface Page<T> { items: T[]; total: number; page: number; size: number }
 export interface Match { id?: number; nomFr?: string; prenomFr?: string; dateNaissance?: string; etablissementNom?: string; associationNom?: string; provinceNomFr?: string; provinceNomAr?: string; visible: boolean }
 export interface CheckResult { key: string; exact: Match[]; similar: { match: Match; reason: string }[] }

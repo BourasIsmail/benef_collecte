@@ -47,6 +47,11 @@ public final class Dtos {
                                  Long provinceId, String provinceNomFr, String provinceNomAr, String nomFr, String prenomFr,
                                  String nomAr, String prenomAr, LocalDate dateNaissance, String sexe, String cin,
                                  ma.entraide.suivi.service.Fiche fiche, boolean ficheRequise) {}
+    public record AnomalyDto(Long id, String nomFr, String prenomFr, String nomAr, String prenomAr, String etablissementNom,
+                             String associationNom, String provinceNomFr, String provinceNomAr, List<String> missing) {}
+    public record AnomalyField(String field, long count) {}
+    /** total = beneficiaries with at least one missing required field; items = the first `limit` of them. */
+    public record AnomalyReport(long total, long checked, List<AnomalyField> byField, List<AnomalyDto> items) {}
     public record PageDto<T>(List<T> items, long total, int page, int size) {}
     public record CheckRequest(@NotBlank String nomFr, @NotBlank String prenomFr, @NotNull LocalDate dateNaissance, Long excludeId) {}
 

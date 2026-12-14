@@ -170,3 +170,7 @@ L'administrateur peut suspendre toute saisie des comptes provinciaux (page *Comp
 ### Fiche détaillée (enfants en situation difficile, scolarisation, complexes)
 
 Pour les bénéficiaires dont l'établissement relève de ces trois catégories, le formulaire affiche une fiche détaillée : identité complémentaire (lieu de naissance, date d'admission), situation administrative et sociale (RNP, RSU, situation sociale, jugement d'abandon, liens familiaux, handicap), parcours scolaire et besoins, insertion, sortie de l'établissement. Obligatoires : date d'admission, situation sociale, jugement d'abandon, situation du bénéficiaire, et type + degré de handicap si handicap. Stockée en JSON dans `beneficiaires.fiche` (migration `V3__fiche_detaillee.sql`) ; ignorée pour les autres catégories. Les listes de choix sont dans `Fiche.java` (serveur) et `frontend/src/lib/fiche.ts`.
+
+### Anomalies (fiches incomplètes)
+
+Le tableau de bord affiche une carte « Anomalies » : bénéficiaires des catégories à fiche détaillée dont un champ obligatoire de la fiche manque (fiche non remplie, date d'admission, situation sociale, jugement d'abandon, situation du bénéficiaire, type/degré de handicap), avec le détail par champ, les 8 premiers cas et un lien vers la liste complète (`/anomalies`, filtrable, paginée). Périmètre respecté selon le compte ; le bouton « Corriger » ouvre la fiche pour les comptes qui peuvent saisir. API : `GET /api/anomalies?limit=`.
