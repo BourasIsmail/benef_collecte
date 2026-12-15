@@ -14,7 +14,21 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import ma.entraide.suivi.service.SuiviService;
+import ma.entraide.suivi.service.SuiviType;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 
 public class MiscControllers {
     private MiscControllers() {}
@@ -32,6 +46,43 @@ public class MiscControllers {
         public AnomalyController(AnomalyService anomalies) { this.anomalies = anomalies; }
         @GetMapping public AnomalyReport get(@AuthenticationPrincipal AppUserPrincipal me, @RequestParam(defaultValue = "10") int limit) {
             return anomalies.report(me, Math.min(Math.max(limit, 0), 5000));
+        }
+    }
+
+    @RestController @RequestMapping("/api")
+    public static class SuiviController {
+        private final SuiviService suivi;
+        public SuiviController(SuiviService suivi) { this.suivi = suivi; }
+
+        private static SuiviType type(String t) {
+            try { return SuiviType.valueOf(t.toUpperCase()); } catch (IllegalArgumentException e) { throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"); }
+        }
+
+        @GetMapping("/beneficiaries/{id}/suivi")
+        public Map<String, Long> counts(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.counts(me, id); }
+        @GetMapping("/beneficiaries/{id}/suivi/{type}")
+        public List<SuiviEntryDto> list(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id, @PathVariable String type) { return suivi.list(me, id, type(type)); }
+        @PostMapping("/beneficiaries/{id}/suivi/{type}")
+        public SuiviEntryDto create(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id, @PathVariable String type, @RequestBody SuiviRequest r) { return suivi.create(me, id, type(type), r); }
+        @PutMapping("/suivi/{entryId}")
+        public SuiviEntryDto update(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long entryId, @RequestBody SuiviRequest r) { return suivi.update(me, entryId, r); }
+        @DeleteMapping("/suivi/{entryId}")
+        public void delete(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long entryId) { suivi.delete(me, entryId); }
+        @PostMapping(value = "/suivi/{entryId}/files", consumes = "multipart/form-data")
+        public SuiviFileDto upload(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long entryId, @RequestPart("file") MultipartFile file) { return suivi.addFile(me, entryId, file); }
+        @DeleteMapping("/suivi/files/{fileId}")
+        public void deleteFile(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long fileId) { suivi.deleteFile(me, fileId); }
+        @GetMapping("/suivi/files/{fileId}")
+        public ResponseEntity<Resource> download(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long fileId) {
+            var d = suivi.download(me, fileId);
+            if (!Files.isReadable(d.path())) throw new ApiException(HttpStatus.NOT_FOUND, "FILE_MISSING");
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(d.name(), StandardCharsets.UTF_8).build().toString())
+                    .header("X-Content-Type-Options", "nosniff")
+                    .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                    .contentType(MediaType.parseMediaType(d.contentType()))
+                    .contentLength(d.size())
+                    .body(new FileSystemResource(d.path()));
         }
     }
 

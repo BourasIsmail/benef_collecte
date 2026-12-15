@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { api, Beneficiary } from '@/lib/api';
 import { BeneficiaryForm } from '@/components/BeneficiaryForm';
@@ -18,7 +19,8 @@ export default function EditBeneficiary() {
   if (!b) return <div className="center"><div className="spinner" /></div>;
   return (
     <>
-      <div className="top"><div><h1>{t('formEdit')}</h1><p className="sub">{b.nomFr} {b.prenomFr}</p></div></div>
+      <div className="top"><div><h1>{t('formEdit')}</h1><p className="sub">{b.nomFr} {b.prenomFr}</p></div>
+        {b.categoryCode === 'cape' && <Link className="btn" href={`/beneficiaries/${b.id}/suivi`}>{t('sv_open')}</Link>}</div>
       <BeneficiaryForm existing={b} />
     </>
   );

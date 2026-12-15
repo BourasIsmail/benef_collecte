@@ -105,7 +105,7 @@ export default function BeneficiariesPage() {
         {error && <div className="alert bad" style={{ marginTop: 12 }} role="alert">{error}</div>}
         <div className="tablewrap">
           <table>
-            <thead><tr><th>{t('colName')}</th><th>{t('colDob')}</th><th>{t('colSex')}</th><th>{t('colEtablissement')}</th><th>{t('colProvince')}</th>{write && <th />}</tr></thead>
+            <thead><tr><th>{t('colName')}</th><th>{t('colDob')}</th><th>{t('colSex')}</th><th>{t('colEtablissement')}</th><th>{t('colProvince')}</th>{(write || data?.items.some((x) => x.categoryCode === 'cape')) && <th />}</tr></thead>
             <tbody>
               {data?.items.map((b) => (
                 <tr key={b.id}>
@@ -114,9 +114,10 @@ export default function BeneficiariesPage() {
                   <td><span className={`pill ${b.sexe}`}>{t(b.sexe)}</span></td>
                   <td><div className="ar" style={{ color: 'var(--ink)' }}>{b.etablissementNom}</div><div className="ar" style={{ fontSize: 12 }}>{b.associationNom}</div></td>
                   <td>{pick(lang, { nomFr: b.provinceNomFr, nomAr: b.provinceNomAr })}</td>
-                  {write && <td><div className="row-actions">
-                    <Link className="btn sm" href={`/beneficiaries/${b.id}`}><Icon name="edit" size={14} />{t('edit')}</Link>
-                    <button className="btn sm danger" type="button" onClick={() => setToArchive(b)}><Icon name="trash" size={14} />{t('delete')}</button>
+                  {(write || data?.items.some((x) => x.categoryCode === 'cape')) && <td><div className="row-actions">
+                    {b.categoryCode === 'cape' && <Link className="btn sm" href={`/beneficiaries/${b.id}/suivi`}><Icon name="list" size={14} />{t('sv_open')}</Link>}
+                    {write && <Link className="btn sm" href={`/beneficiaries/${b.id}`}><Icon name="edit" size={14} />{t('edit')}</Link>}
+                    {write && <button className="btn sm danger" type="button" onClick={() => setToArchive(b)}><Icon name="trash" size={14} />{t('delete')}</button>}
                   </div></td>}
                 </tr>
               ))}

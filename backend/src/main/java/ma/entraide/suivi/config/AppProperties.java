@@ -10,5 +10,6 @@ public record AppProperties(
         String defaultPassword,
         String adminEmail,
         String adminPassword,
-        String emailDomain) {
+        String emailDomain,
+        String filesDir) {
 }

@@ -1,0 +1,23 @@
+package ma.entraide.suivi.service;
+
+import java.util.List;
+import java.util.Set;
+
+/** The follow-up sub-folders of a CAPE beneficiary: allowed keys, date keys and whether attachments are accepted. */
+public enum SuiviType {
+    MEDICAL(List.of("situationMedicale", "historiqueMedicale", "medecin", "utilisationMedicament", "date", "observation"), Set.of("date"), "date", true),
+    SOCIAL(List.of("situationDifficulte", "typeViolence", "degre", "sourceViolence", "lieuViolence", "dateViolence", "violenceRepetee", "observation"), Set.of("dateViolence"), "dateViolence", false),
+    JUDICIAIRE(List.of("peine", "peinesCriminelles", "duree", "lieux", "date", "description"), Set.of("date"), "date", true),
+    SCOLAIRE(List.of("type", "date", "decisions"), Set.of("date"), "date", true),
+    ACCOMPAGNEMENT(List.of("preciserAccompagnement", "nomAccompagnement", "prenomAccompagnement", "adresseAccompagnement", "telephoneAccompagnement", "emailAccompagnement"), Set.of(), null, false),
+    BESOIN(List.of("libelle", "description"), Set.of(), null, false);
+
+    public final List<String> keys;
+    public final Set<String> dateKeys;
+    public final String mainDateKey;
+    public final boolean files;
+
+    SuiviType(List<String> keys, Set<String> dateKeys, String mainDateKey, boolean files) {
+        this.keys = keys; this.dateKeys = dateKeys; this.mainDateKey = mainDateKey; this.files = files;
+    }
+}

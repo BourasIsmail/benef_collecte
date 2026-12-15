@@ -1,0 +1,204 @@
+package ma.entraide.suivi.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import ma.entraide.suivi.domain.Beneficiary;
+import ma.entraide.suivi.domain.Role;
+import ma.entraide.suivi.domain.SuiviEntry;
+import ma.entraide.suivi.domain.SuiviFile;
+import ma.entraide.suivi.repo.BeneficiaryRepository;
+import ma.entraide.suivi.repo.SuiviEntryRepository;
+import ma.entraide.suivi.repo.SuiviFileRepository;
+import ma.entraide.suivi.security.AppUserPrincipal;
+import ma.entraide.suivi.web.ApiException;
+import ma.entraide.suivi.web.Dtos.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Follow-up sub-folders of CAPE beneficiaries. Reading follows the perimeter (province / region / national, regions read-only);
+ * writing is for the beneficiary's province account (unless the admin froze province entry) and the admin.
+ */
+@Service
+public class SuiviService {
+    private static final int MAX_VALUE = 4000;
+    private static final int MAX_FILES_PER_ENTRY = 5;
+
+    private final BeneficiaryRepository beneficiaries;
+    private final SuiviEntryRepository entries;
+    private final SuiviFileRepository files;
+    private final Scope scope;
+    private final SettingsService settings;
+    private final AuditService audit;
+    private final FileStorage storage;
+    private final ObjectMapper mapper;
+
+    public SuiviService(BeneficiaryRepository beneficiaries, SuiviEntryRepository entries, SuiviFileRepository files, Scope scope,
+                        SettingsService settings, AuditService audit, FileStorage storage, ObjectMapper mapper) {
+        this.beneficiaries = beneficiaries; this.entries = entries; this.files = files; this.scope = scope;
+        this.settings = settings; this.audit = audit; this.storage = storage; this.mapper = mapper;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Long> counts(AppUserPrincipal me, Long beneficiaryId) {
+        visibleCape(me, beneficiaryId);
+        Map<String, Long> m = new LinkedHashMap<>();
+        for (SuiviType t : SuiviType.values()) m.put(t.name(), 0L);
+        for (Object[] r : entries.countByType(beneficiaryId)) m.put((String) r[0], ((Number) r[1]).longValue());
+        return m;
+    }
+
+    @Transactional(readOnly = true)
+    public List<SuiviEntryDto> list(AppUserPrincipal me, Long beneficiaryId, SuiviType type) {
+        visibleCape(me, beneficiaryId);
+        List<SuiviEntry> list = entries.findActive(beneficiaryId, type.name());
+        Map<Long, List<SuiviFile>> byEntry = list.isEmpty() ? Map.of() : files
+                .findByEntryIdInAndDeletedFalseOrderByIdAsc(list.stream().map(SuiviEntry::getId).toList())
+                .stream().collect(Collectors.groupingBy(f -> f.getEntry().getId()));
+        return list.stream().map(e -> toDto(e, byEntry.getOrDefault(e.getId(), List.of()))).toList();
+    }
+
+    @Transactional
+    public SuiviEntryDto create(AppUserPrincipal me, Long beneficiaryId, SuiviType type, SuiviRequest r) {
+        Beneficiary b = writableCape(me, beneficiaryId);
+        SuiviEntry e = new SuiviEntry();
+        e.setBeneficiary(b);
+        e.setType(type.name());
+        e.setCreatedBy(me.email());
+        apply(e, type, r, me);
+        entries.save(e);
+        audit.log(me.email(), "SUIVI_CREATED", "Beneficiary", beneficiaryId, type.name() + " #" + e.getId());
+        return toDto(e, List.of());
+    }
+
+    @Transactional
+    public SuiviEntryDto update(AppUserPrincipal me, Long entryId, SuiviRequest r) {
+        SuiviEntry e = entry(entryId);
+        writableCape(me, e.getBeneficiary().getId());
+        apply(e, SuiviType.valueOf(e.getType()), r, me);
+        audit.log(me.email(), "SUIVI_UPDATED", "Beneficiary", e.getBeneficiary().getId(), e.getType() + " #" + e.getId());
+        return toDto(e, files.findByEntryIdInAndDeletedFalseOrderByIdAsc(List.of(e.getId())));
+    }
+
+    @Transactional
+    public void delete(AppUserPrincipal me, Long entryId) {
+        SuiviEntry e = entry(entryId);
+        writableCape(me, e.getBeneficiary().getId());
+        e.setDeleted(true);
+        e.setUpdatedBy(me.email());
+        audit.log(me.email(), "SUIVI_DELETED", "Beneficiary", e.getBeneficiary().getId(), e.getType() + " #" + e.getId());
+    }
+
+    @Transactional
+    public SuiviFileDto addFile(AppUserPrincipal me, Long entryId, MultipartFile upload) {
+        SuiviEntry e = entry(entryId);
+        writableCape(me, e.getBeneficiary().getId());
+        if (!SuiviType.valueOf(e.getType()).files) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_NO_FILES");
+        if (files.countByEntryIdAndDeletedFalse(entryId) >= MAX_FILES_PER_ENTRY) throw new ApiException(HttpStatus.CONFLICT, "SUIVI_TOO_MANY_FILES");
+        var st = storage.save(upload);
+        SuiviFile f = new SuiviFile();
+        f.setEntry(e);
+        f.setOriginalName(cleanName(upload.getOriginalFilename()));
+        f.setContentType(st.contentType());
+        f.setSizeBytes(st.size());
+        f.setStorageName(st.storageName());
+        f.setCreatedBy(me.email());
+        files.save(f);
+        audit.log(me.email(), "SUIVI_FILE_ADDED", "Beneficiary", e.getBeneficiary().getId(), e.getType() + " #" + e.getId() + " : " + f.getOriginalName());
+        return toDto(f);
+    }
+
+    @Transactional
+    public void deleteFile(AppUserPrincipal me, Long fileId) {
+        SuiviFile f = file(fileId);
+        writableCape(me, f.getEntry().getBeneficiary().getId());
+        f.setDeleted(true); // the file stays on disk (backups, audit); it is just no longer reachable
+        audit.log(me.email(), "SUIVI_FILE_DELETED", "Beneficiary", f.getEntry().getBeneficiary().getId(), f.getOriginalName());
+    }
+
+    public record Download(Path path, String name, String contentType, long size) {}
+
+    @Transactional
+    public Download download(AppUserPrincipal me, Long fileId) {
+        SuiviFile f = file(fileId);
+        visibleCape(me, f.getEntry().getBeneficiary().getId());
+        audit.log(me.email(), "SUIVI_FILE_DOWNLOAD", "Beneficiary", f.getEntry().getBeneficiary().getId(), f.getOriginalName());
+        return new Download(storage.resolve(f.getStorageName()), f.getOriginalName(), f.getContentType(), f.getSizeBytes());
+    }
+
+    // ---- helpers
+
+    private SuiviEntry entry(Long id) {
+        return entries.findById(id).filter(e -> !e.isDeleted()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
+    }
+
+    private SuiviFile file(Long id) {
+        return files.findById(id).filter(f -> !f.isDeleted() && !f.getEntry().isDeleted()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
+    }
+
+    private Beneficiary visibleCape(AppUserPrincipal me, Long beneficiaryId) {
+        Beneficiary b = beneficiaries.findById(beneficiaryId).filter(x -> "ACTIF".equals(x.getStatut()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
+        if (!scope.of(me).contains(b.getEtablissement().getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        if (!FicheCodec.appliesCape(b.getEtablissement())) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_NOT_AVAILABLE");
+        return b;
+    }
+
+    private Beneficiary writableCape(AppUserPrincipal me, Long beneficiaryId) {
+        Beneficiary b = visibleCape(me, beneficiaryId);
+        if (!Scope.canWrite(me)) throw new ApiException(HttpStatus.FORBIDDEN, "READ_ONLY");
+        if (me.role() == Role.PROVINCE && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
+        return b;
+    }
+
+    /** Keeps only the keys of the type, trims, validates dates; at least one value is required. */
+    private void apply(SuiviEntry e, SuiviType type, SuiviRequest r, AppUserPrincipal me) {
+        Map<String, String> clean = new LinkedHashMap<>();
+        Map<String, String> bad = new LinkedHashMap<>();
+        Map<String, String> in = r == null || r.data() == null ? Map.of() : r.data();
+        for (String k : type.keys) {
+            String v = in.get(k);
+            if (v == null || v.isBlank()) continue;
+            v = v.trim();
+            if (v.length() > MAX_VALUE) v = v.substring(0, MAX_VALUE);
+            if (type.dateKeys.contains(k)) {
+                try {
+                    LocalDate d = LocalDate.parse(v);
+                    if (d.getYear() < 1900 || d.isAfter(LocalDate.now())) bad.put(k, "invalid");
+                } catch (DateTimeParseException ex) { bad.put(k, "invalid"); }
+            }
+            clean.put(k, v);
+        }
+        if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_INVALID", bad);
+        if (clean.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_EMPTY");
+        try { e.setData(mapper.writeValueAsString(clean)); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
+        e.setEntryDate(type.mainDateKey != null && clean.containsKey(type.mainDateKey) ? LocalDate.parse(clean.get(type.mainDateKey)) : null);
+        e.setUpdatedBy(me.email());
+    }
+
+    private SuiviEntryDto toDto(SuiviEntry e, List<SuiviFile> fs) {
+        Map<String, String> data;
+        try { data = mapper.readValue(e.getData(), new TypeReference<LinkedHashMap<String, String>>() {}); } catch (Exception ex) { data = Map.of(); }
+        return new SuiviEntryDto(e.getId(), e.getType(), e.getEntryDate(), data, fs.stream().map(this::toDto).toList(),
+                e.getCreatedAt(), e.getCreatedBy(), e.getUpdatedAt(), e.getUpdatedBy());
+    }
+
+    private SuiviFileDto toDto(SuiviFile f) { return new SuiviFileDto(f.getId(), f.getOriginalName(), f.getContentType(), f.getSizeBytes(), f.getCreatedAt()); }
+
+    private static String cleanName(String n) {
+        if (n == null || n.isBlank()) return "document";
+        String base = n.replace('\\', '/');
+        base = base.substring(base.lastIndexOf('/') + 1).replaceAll("[\\p{Cntrl}\"<>|:*?]", "_").trim();
+        if (base.isEmpty()) return "document";
+        return base.length() > 120 ? base.substring(base.length() - 120) : base;
+    }
+}
