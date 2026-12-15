@@ -42,47 +42,51 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
         {text('alias')}
         {text('nationalite', true, 60)}
         {text('lieuNaissance')}
-        {text('adresse', false, 300, 'span2')}
         {select('typePiece', TYPES_PIECE)}
         {f.typePiece === 'CIN' && (
           <label><span>{t('cp_numeroPiece')}<Req /></span>
             <input type="text" required maxLength={20} dir="ltr" value={cin} onChange={(e) => onCin(e.target.value)} autoComplete="off" />{err('cin')}</label>
         )}
         {pieceWithNumber && f.typePiece !== 'CIN' && text('numeroPiece', true, 40)}
+        {text('adresse', false, 300, 'full')}
 
         <div className="sect"><Icon name="alert" size={16} />{t('cp_s_care')}</div>
+        {date('dateAccueil', true)}
+        {select('situationDifficulte', DIFFICULTES, true)}
         <label><span>{t('cp_visitesADomicile')}<Req /></span>
           <div className="seg" role="radiogroup" aria-required="true">
             <label><input type="radio" name="cp_visites" required checked={f.visitesADomicile === true} onChange={() => set('visitesADomicile', true)} />{t('fi_yes')}</label>
             <label><input type="radio" name="cp_visites" checked={f.visitesADomicile === false} onChange={() => set('visitesADomicile', false)} />{t('fi_no')}</label>
           </div>{err('visitesADomicile')}</label>
-        {date('dateAccueil', true)}
-        {date('dateSortie')}
-        {text('motifSortie', false, 500, 'span2')}
-        {select('situationDifficulte', DIFFICULTES, true)}
-        {select('situationScolaire', SCOLAIRES, true)}
+
+        <div className="sect"><Icon name="users" size={16} />{t('cp_s_family')}</div>
         {select('situationFamiliale', FAMILIALES, true)}
-        {f.situationFamiliale === 'AUTRE' && text('situationFamilialeAutre', true, 200)}
+        {f.situationFamiliale === 'AUTRE' && text('situationFamilialeAutre', true, 200, 'span2')}
+        {text('nomPere')}
+        {text('nomMere')}
+        {text('nomTuteur')}
+        {text('telephoneParent', false, 30)}
+        {text('adresseParent', false, 300, 'span2')}
         {area('temoignageFamille', false, 2000)}
+
+        <div className="sect"><Icon name="asso" size={16} />{t('cp_s_social')}</div>
+        {select('situationScolaire', SCOLAIRES, true)}
+        {select('situationProfessionnelle', PROFESSIONNELLES, true)}
+        {text('sourceRevenu', false, 200)}
+        {select('revenuMensuel', REVENUS)}
+        {select('couvertureSociale', COUVERTURES)}
 
         <div className="sect"><Icon name="bolt" size={16} />{t('cp_s_health')}</div>
         {area('descriptionPhysique', true)}
         {select('etatSantePsychique', PSYCHIQUES)}
         {select('etatComportement', COMPORTEMENTS)}
 
-        <div className="sect"><Icon name="asso" size={16} />{t('cp_s_social')}</div>
-        {select('situationProfessionnelle', PROFESSIONNELLES, true)}
-        {text('sourceRevenu', false, 200)}
-        {select('couvertureSociale', COUVERTURES)}
-        {select('revenuMensuel', REVENUS)}
+        <div className="sect"><Icon name="form" size={16} />{t('cp_s_notes')}</div>
         {area('description')}
 
-        <div className="sect"><Icon name="users" size={16} />{t('cp_s_family')}</div>
-        {text('nomPere')}
-        {text('nomMere')}
-        {text('nomTuteur')}
-        {text('telephoneParent', false, 30)}
-        {text('adresseParent', false, 300, 'span2')}
+        <div className="sect"><Icon name="check" size={16} />{t('cp_s_exit')}</div>
+        {date('dateSortie')}
+        {text('motifSortie', false, 500, 'span2')}
       </div>
     </div>
   );
