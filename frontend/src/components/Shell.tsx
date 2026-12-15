@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
@@ -14,20 +14,53 @@ export function LangButton() {
   return <button className="btn sm" onClick={() => setLang(lang === 'fr' ? 'ar' : 'fr')} type="button"><Icon name="globe" size={16} />{lang === 'fr' ? 'العربية' : 'Français'}</button>;
 }
 
+function NavGroup({ g, path, active, t }: { g: { label: string; icon: string; items: { href: string; icon: string; label: string; exact?: boolean }[] }; path: string; active: (h: string, e?: boolean) => boolean; t: (k: string) => string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const cur = g.items.some((i) => active(i.href, i.exact));
+  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => {
+    const close = (e: Event) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, []);
+  return (
+    <div className="dd" ref={ref}>
+      <button type="button" aria-haspopup="true" aria-expanded={open} aria-current={cur ? 'page' : undefined} onClick={() => setOpen(!open)}>
+        <Icon name={g.icon} />{t(g.label)}<span className="car" aria-hidden>▾</span>
+      </button>
+      {open && <div className="dd-menu" role="menu">
+        {g.items.map((i) => <Link key={i.href} href={i.href} role="menuitem" aria-current={active(i.href, i.exact) ? 'page' : undefined}><Icon name={i.icon} />{t(i.label)}</Link>)}
+      </div>}
+    </div>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const { me, logout } = useAuth();
   const { t, lang } = useI18n();
   const path = usePathname();
   if (!me) return null;
-  const tabs = [
-    { href: '/dashboard', icon: 'dash', label: 'nav_dashboard' },
-    { href: '/beneficiaries', icon: 'list', label: 'nav_beneficiaries', exact: true },
-    ...(canWrite(me) ? [{ href: '/beneficiaries/new', icon: 'form', label: 'nav_new' }] : []),
-    { href: '/associations', icon: 'asso', label: 'nav_associations' },
-    { href: '/etablissements', icon: 'etab', label: 'nav_etablissements' },
-    ...(me.role === 'ADMIN' ? [{ href: '/programmes', icon: 'list', label: 'nav_programmes' }, { href: '/users', icon: 'users', label: 'nav_users' }, { href: '/audit', icon: 'audit', label: 'nav_audit' }] : []),
+  type Item = { href: string; icon: string; label: string; exact?: boolean };
+  const admin = me.role === 'ADMIN';
+  const groups: { label: string; icon: string; items: Item[] }[] = [
+    { label: 'nav_dashboard', icon: 'dash', items: [{ href: '/dashboard', icon: 'dash', label: 'nav_dashboard' }] },
+    { label: 'nav_beneficiaries', icon: 'list', items: [
+      { href: '/beneficiaries', icon: 'list', label: 'nav_list', exact: true },
+      ...(canWrite(me) ? [{ href: '/beneficiaries/new', icon: 'form', label: 'nav_new' }] : []),
+    ] },
+    { label: 'nav_structures', icon: 'etab', items: [
+      { href: '/associations', icon: 'asso', label: 'nav_associations' },
+      { href: '/etablissements', icon: 'etab', label: 'nav_etablissements' },
+      ...(admin ? [{ href: '/programmes', icon: 'list', label: 'nav_programmes' }] : []),
+    ] },
+    ...(admin ? [{ label: 'nav_admin', icon: 'shield', items: [
+      { href: '/users', icon: 'users', label: 'nav_users' },
+      { href: '/audit', icon: 'audit', label: 'nav_audit' },
+    ] }] : []),
   ];
-  const active = (h: string, exact?: boolean) => (exact ? path === h || /^\/beneficiaries\/\d+/.test(path) : path === h || path.startsWith(h + '/'));
+  const active = (h: string, exact?: boolean) => (exact ? (path === h || (/^\/beneficiaries\/\d+/.test(path))) : path === h || path.startsWith(h + '/'));
   const [ri, rc] = ROLE_ICON[me.role];
   return (
     <div className="page">
@@ -43,9 +76,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <nav className="tabs" aria-label="Navigation">
-        {tabs.map((x) => (
-          <Link key={x.href} href={x.href} aria-current={active(x.href, (x as any).exact) ? 'page' : undefined}><Icon name={x.icon} />{t(x.label)}</Link>
-        ))}
+        {groups.map((g) => g.items.length === 1
+          ? <Link key={g.label} href={g.items[0].href} aria-current={active(g.items[0].href, g.items[0].exact) ? 'page' : undefined}><Icon name={g.icon} />{t(g.label)}</Link>
+          : <NavGroup key={g.label} g={g} path={path} active={active} t={t} />)}
       </nav>
       {children}
     </div>
