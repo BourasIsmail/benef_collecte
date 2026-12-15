@@ -53,6 +53,8 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
         <div className="sect"><Icon name="alert" size={16} />{t('cp_s_care')}</div>
         {date('dateAccueil', true)}
         {select('situationDifficulte', DIFFICULTES, true)}
+        {date('dateSortie')}
+        {text('motifSortie', false, 500, 'span2')}
         <label><span>{t('cp_visitesADomicile')}<Req /></span>
           <div className="seg" role="radiogroup" aria-required="true">
             <label><input type="radio" name="cp_visites" required checked={f.visitesADomicile === true} onChange={() => set('visitesADomicile', true)} />{t('fi_yes')}</label>
@@ -83,10 +85,6 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
 
         <div className="sect"><Icon name="form" size={16} />{t('cp_s_notes')}</div>
         {area('description')}
-
-        <div className="sect"><Icon name="check" size={16} />{t('cp_s_exit')}</div>
-        {date('dateSortie')}
-        {text('motifSortie', false, 500, 'span2')}
       </div>
     </div>
   );
