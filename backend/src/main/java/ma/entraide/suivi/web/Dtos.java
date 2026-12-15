@@ -47,7 +47,11 @@ public final class Dtos {
     public record BeneficiaryDto(Long id, Long etablissementId, String etablissementNom, Long associationId, String associationNom,
                                  Long provinceId, String provinceNomFr, String provinceNomAr, String nomFr, String prenomFr,
                                  String nomAr, String prenomAr, LocalDate dateNaissance, String sexe, String cin,
-                                 ma.entraide.suivi.service.Fiche fiche, boolean ficheRequise, ma.entraide.suivi.service.FicheCape ficheCape) {}
+                                 ma.entraide.suivi.service.Fiche fiche, boolean ficheRequise, ma.entraide.suivi.service.FicheCape ficheCape, String categoryCode) {}
+    public record SuiviFileDto(Long id, String name, String contentType, long size, java.time.LocalDateTime createdAt) {}
+    public record SuiviEntryDto(Long id, String type, java.time.LocalDate entryDate, java.util.Map<String, String> data, List<SuiviFileDto> files,
+                                java.time.LocalDateTime createdAt, String createdBy, java.time.LocalDateTime updatedAt, String updatedBy) {}
+    public record SuiviRequest(java.util.Map<String, String> data) {}
     public record AnomalyDto(Long id, String nomFr, String prenomFr, String nomAr, String prenomAr, String etablissementNom,
                              String associationNom, String provinceNomFr, String provinceNomAr, List<String> missing) {}
     public record AnomalyField(String field, long count) {}

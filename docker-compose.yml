@@ -17,6 +17,8 @@ services:
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
       APP_EMAIL_DOMAIN: ${APP_EMAIL_DOMAIN:-entraide.ma}
       APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
+    volumes:
+      - app_files:/data/files   # pièces jointes du suivi CAPE (à sauvegarder : voir le service backup)
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
       interval: 10s
@@ -51,4 +53,8 @@ services:
     volumes:
       - ./scripts/backup.sh:/backup.sh:ro
       - ./backups:/backups
+      - app_files:/data/files:ro
     entrypoint: ["bash", "/backup.sh"]
+
+volumes:
+  app_files:

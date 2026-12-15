@@ -25,6 +25,17 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   throw new ApiError(res.status, code, data);
 }
 
+/** Multipart upload (the JSON helper above cannot send files). */
+export async function uploadFile<T = any>(path: string, file: File): Promise<T> {
+  const body = new FormData();
+  body.append('file', file);
+  const res = await fetch(`/api${path}`, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store' });
+  if (res.ok) return (await res.json()) as T;
+  let code = res.status === 413 ? 'FILE_TOO_LARGE' : 'INTERNAL', data: any;
+  try { const j = await res.json(); code = j.code ?? code; data = j.data; } catch { /* no body */ }
+  throw new ApiError(res.status, code, data);
+}
+
 export type Role = 'ADMIN' | 'PROVINCE' | 'REGIONAL';
 export interface Me {
   id: number; email: string; role: Role; mustChangePassword: boolean; entryOpen: boolean;
@@ -44,7 +55,7 @@ export interface Beneficiary {
   id: number; etablissementId: number; etablissementNom: string; associationId: number; associationNom: string;
   provinceId: number; provinceNomFr: string; provinceNomAr: string;
   nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; dateNaissance: string; sexe: 'F' | 'M'; cin?: string;
-  fiche?: Record<string, unknown> | null; ficheCape?: Record<string, unknown> | null; ficheRequise?: boolean;
+  fiche?: Record<string, unknown> | null; ficheCape?: Record<string, unknown> | null; ficheRequise?: boolean; categoryCode?: string;
 }
 export interface Anomaly {
   id: number; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; etablissementNom: string; associationNom: string;

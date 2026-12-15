@@ -1,0 +1,37 @@
+/** Follow-up sub-folders of CAPE beneficiaries (same keys as the server's SuiviType). */
+export type SuiviKind = 'MEDICAL' | 'SOCIAL' | 'JUDICIAIRE' | 'SCOLAIRE' | 'ACCOMPAGNEMENT' | 'BESOIN';
+export interface SuiviField { key: string; fr: string; ar: string; kind: 'text' | 'long' | 'date' }
+export interface SuiviDef { kind: SuiviKind; fr: string; ar: string; files: boolean; fields: SuiviField[] }
+
+const f = (key: string, fr: string, ar: string, kind: SuiviField['kind'] = 'text'): SuiviField => ({ key, fr, ar, kind });
+
+export const SUIVI: SuiviDef[] = [
+  { kind: 'MEDICAL', fr: 'Médical', ar: 'طبي', files: true, fields: [
+    f('situationMedicale', 'Situation médicale', 'الوضعية الطبية'), f('date', 'Date', 'التاريخ', 'date'), f('medecin', 'Médecin', 'الطبيب'),
+    f('utilisationMedicament', 'Utilisation de médicaments', 'استعمال الأدوية'), f('historiqueMedicale', 'Historique médical', 'السوابق الطبية', 'long'), f('observation', 'Observation', 'ملاحظة', 'long') ] },
+  { kind: 'SOCIAL', fr: 'Social (violence)', ar: 'اجتماعي (عنف)', files: false, fields: [
+    f('situationDifficulte', 'Situation de difficulté', 'وضعية الصعوبة'), f('typeViolence', 'Type de violence', 'نوع العنف'), f('degre', 'Degré', 'الدرجة'),
+    f('sourceViolence', 'Source de la violence', 'مصدر العنف'), f('lieuViolence', 'Lieu de la violence', 'مكان العنف'), f('dateViolence', 'Date de la violence', 'تاريخ العنف', 'date'),
+    f('violenceRepetee', 'Violence répétée', 'تكرار العنف'), f('observation', 'Observation', 'ملاحظة', 'long') ] },
+  { kind: 'JUDICIAIRE', fr: 'Judiciaire', ar: 'قضائي', files: true, fields: [
+    f('peine', 'Peine', 'العقوبة'), f('peinesCriminelles', 'Peines criminelles', 'العقوبات الجنائية'), f('duree', 'Durée', 'المدة'), f('lieux', 'Lieux', 'الأماكن'),
+    f('date', 'Date', 'التاريخ', 'date'), f('description', 'Description', 'الوصف', 'long') ] },
+  { kind: 'SCOLAIRE', fr: 'Scolaire', ar: 'دراسي', files: true, fields: [
+    f('type', 'Type', 'النوع'), f('date', 'Date', 'التاريخ', 'date'), f('decisions', 'Décisions', 'القرارات', 'long') ] },
+  { kind: 'ACCOMPAGNEMENT', fr: 'Accompagnement', ar: 'المواكبة', files: false, fields: [
+    f('preciserAccompagnement', 'Préciser l’accompagnement', 'تحديد المواكبة'), f('nomAccompagnement', 'Nom', 'الاسم'), f('prenomAccompagnement', 'Prénom', 'النسب'),
+    f('adresseAccompagnement', 'Adresse', 'العنوان'), f('telephoneAccompagnement', 'Téléphone', 'الهاتف'), f('emailAccompagnement', 'E-mail', 'البريد الإلكتروني') ] },
+  { kind: 'BESOIN', fr: 'Besoins exprimés', ar: 'الحاجيات المعبر عنها', files: false, fields: [
+    f('libelle', 'Libellé', 'العنوان'), f('description', 'Description', 'الوصف', 'long') ] },
+];
+
+export interface SuiviFile { id: number; name: string; contentType: string; size: number; createdAt: string }
+export interface SuiviEntry {
+  id: number; type: SuiviKind; entryDate?: string; data: Record<string, string>; files: SuiviFile[];
+  createdAt: string; createdBy?: string; updatedAt: string; updatedBy?: string;
+}
+
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export const MAX_FILES_PER_ENTRY = 5;
+export const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+export const fmtSize = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} Ko` : `${(n / 1024 / 1024).toFixed(1)} Mo`);

@@ -113,6 +113,15 @@ Tous les tableaux (bénéficiaires, associations, établissements, utilisateurs,
 - Bas de la dernière page : « Fait à … le … » et « Le responsable de la province » avec un cadre de signature. Pied de page : « Page n / N ».
 - Texte bilingue français / arabe. Les polices (Manrope et Noto Sans Arabic, licence SIL OFL) sont intégrées au fichier : l'arabe s'affiche pareil sur tous les postes. Chaque export est enregistré dans le journal d'audit (`EXPORT_PDF`).
 
+## Suivi des bénéficiaires CAPE
+
+Les bénéficiaires d'un établissement de catégorie CAPE disposent d'un dossier de **suivi** (bouton « Suivi ») avec six rubriques, chacune pouvant contenir plusieurs entrées datées, sans champ obligatoire : Médical, Social (violence), Judiciaire, Scolaire, Accompagnement, Besoins exprimés.
+
+- Lecture : tout utilisateur voyant le bénéficiaire (y compris les comptes régionaux, en lecture seule). Écriture : ADMIN et PROVINCE (bloquée si la saisie provinciale est gelée).
+- Pièces jointes (rubriques Médical, Judiciaire, Scolaire) : PDF, JPEG ou PNG, 10 Mo max, 5 fichiers par entrée. Le type est vérifié sur le contenu ; le fichier est stocké sous un nom aléatoire dans `APP_FILES_DIR` (`/data/files`, volume Docker `app_files`) ; les téléchargements sont journalisés.
+- Les sauvegardes (`scripts/backup.sh`) archivent aussi les fichiers (`fichiers-<date>.tar.gz`).
+- **Reverse proxy** : l'envoi de fichiers exige `client_max_body_size 12m;` dans nginx de la VM (les deux blocs `server`) et sur la passerelle, sinon la limite par défaut de 1 Mo bloque les envois.
+
 ## Sécurité
 - Cookie de session `HttpOnly`, `SameSite=Strict` (`Secure` si `APP_COOKIE_SECURE=true`, à activer dès que le site est servi en HTTPS). Pas de CSRF classique : API JSON uniquement, cookie `SameSite=Strict`.
 - Chaque requête est filtrée **côté serveur** par périmètre (province / région) ; un compte désactivé ou réinitialisé est effectif immédiatement.
