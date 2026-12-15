@@ -1,6 +1,7 @@
 'use client';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { api, ApiError, Association, Etablissement, RefData } from '@/lib/api';
+import Link from 'next/link';
+import { api, ApiError, Association, Etablissement, Programme, RefData } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
@@ -84,7 +85,7 @@ export default function EtablissementsPage() {
             <tbody>
               {pg.rows?.map((e) => (
                 <tr key={e.id}>
-                  <td><div className="person"><span className="chip c-brand" style={{ width: 36, height: 36 }}><Icon name="etab" /></span><div><b className="ar" style={{ color: 'var(--ink)', fontSize: 14 }}>{e.nomAr}</b>{!e.actif && <div><span className="pill off">{t('etabArchivedTag')}</span></div>}</div></div></td>
+                  <td><div className="person"><span className="chip c-brand" style={{ width: 36, height: 36 }}><Icon name="etab" /></span><div><Link href={`/etablissements/${e.id}`} title={t('etab_open')}><b className="ar" style={{ color: 'var(--ink)', fontSize: 14 }}>{e.nomAr}</b></Link>{!e.actif && <div><span className="pill off">{t('etabArchivedTag')}</span></div>}</div></div></td>
                   <td className="ar" style={{ color: 'var(--ink)' }}>{e.associationNom}</td>
                   <td>{pick(lang, { nomFr: e.provinceNomFr, nomAr: e.provinceNomAr })}</td>
                   <td><span className="pill cat">{catName(e.categoryId)}</span></td>
@@ -117,15 +118,33 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
   const [nom, setNom] = useState(e?.nomAr ?? '');
   const [type, setType] = useState(e?.typeEtablissement ?? '');
   const [lic, setLic] = useState(e?.numeroLicence ?? '');
+  const [progs, setProgs] = useState<Programme[]>([]);
+  const [progIds, setProgIds] = useState<number[]>(e?.programmeIds ?? []);
+  const [prestIds, setPrestIds] = useState<number[]>(e?.prestationIds ?? []);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => { api<Programme[]>('/programmes?includeInactive=true').then(setProgs); }, []);
+  const catProgs = progs.filter((p) => p.categoryId === catId && (p.actif || progIds.includes(p.id)));
+  function chooseCat(id: number) {
+    setCatId(id);
+    const keep = progs.filter((p) => p.categoryId === id).map((p) => p.id);
+    setProgIds((x) => x.filter((p) => keep.includes(p)));
+    const okPrest = progs.filter((p) => p.categoryId === id).flatMap((p) => p.prestations.map((r) => r.id));
+    setPrestIds((x) => x.filter((r) => okPrest.includes(r)));
+  }
+  function toggleProg(p: Programme, on: boolean) {
+    setProgIds((x) => (on ? [...x, p.id] : x.filter((i) => i !== p.id)));
+    if (!on) setPrestIds((x) => x.filter((r) => !p.prestations.some((q) => q.id === r)));
+  }
+  const toggle = (list: number[], id: number, on: boolean) => (on ? [...list, id] : list.filter((i) => i !== id));
 
   async function submit(ev: FormEvent) {
     ev.preventDefault();
     if (!assoc) { setError(err('ASSOCIATION_NOT_FOUND')); return; }
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
     setBusy(true); setError('');
-    const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null };
+    const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null, programmeIds: progIds, prestationIds: prestIds };
     try {
       if (e) await api('/etablissements/' + e.id, { method: 'PUT', body }); else await api('/etablissements', { method: 'POST', body });
       onSaved();
@@ -141,7 +160,24 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
         <fieldset className="catset">
           <legend>{t('assocCategories')}<span className="req" aria-hidden="true">*</span> <small>({t('assocCategoriesHint')})</small></legend>
           {ref_.categories.map((c) => (
-            <label key={c.id} className="cb radio"><input type="radio" name="cat" checked={catId === c.id} onChange={() => setCatId(c.id)} /><span>{pick(lang, c)}</span></label>
+            <label key={c.id} className="cb radio"><input type="radio" name="cat" checked={catId === c.id} onChange={() => chooseCat(c.id)} /><span>{pick(lang, c)}</span></label>
+          ))}
+        </fieldset>
+        <fieldset className="catset">
+          <legend>{t('etab_programmes')}</legend>
+          {catId === null && <p className="muted" style={{ margin: 0 }}>{t('etab_chooseCat')}</p>}
+          {catId !== null && catProgs.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('etab_noProgramme')}</p>}
+          {catProgs.map((p) => (
+            <div key={p.id}>
+              <label className="cb"><input type="checkbox" checked={progIds.includes(p.id)} onChange={(ev) => toggleProg(p, ev.target.checked)} /><span>{pick(lang, p)}</span></label>
+              {progIds.includes(p.id) && (
+                <div style={{ paddingInlineStart: 24, display: 'grid' }}>
+                  {p.prestations.filter((r) => r.actif || prestIds.includes(r.id)).map((r) => (
+                    <label key={r.id} className="cb"><input type="checkbox" checked={prestIds.includes(r.id)} onChange={(ev) => setPrestIds(toggle(prestIds, r.id, ev.target.checked))} /><span>{pick(lang, r)}</span></label>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
         </fieldset>
         <label>{t('etabType')}<input id="etabType" type="text" dir="rtl" maxLength={255} value={type} onChange={(ev) => setType(ev.target.value)} /></label>

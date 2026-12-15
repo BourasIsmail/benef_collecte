@@ -25,7 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
     ...(canWrite(me) ? [{ href: '/beneficiaries/new', icon: 'form', label: 'nav_new' }] : []),
     { href: '/associations', icon: 'asso', label: 'nav_associations' },
     { href: '/etablissements', icon: 'etab', label: 'nav_etablissements' },
-    ...(me.role === 'ADMIN' ? [{ href: '/users', icon: 'users', label: 'nav_users' }, { href: '/audit', icon: 'audit', label: 'nav_audit' }] : []),
+    ...(me.role === 'ADMIN' ? [{ href: '/programmes', icon: 'list', label: 'nav_programmes' }, { href: '/users', icon: 'users', label: 'nav_users' }, { href: '/audit', icon: 'audit', label: 'nav_audit' }] : []),
   ];
   const active = (h: string, exact?: boolean) => (exact ? path === h || /^\/beneficiaries\/\d+/.test(path) : path === h || path.startsWith(h + '/'));
   const [ri, rc] = ROLE_ICON[me.role];

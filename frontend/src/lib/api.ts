@@ -49,8 +49,10 @@ export interface RefData { regions: Region[]; provinces: Province[]; categories:
 export interface Association { id: number; provinceId: number; provinceNomFr: string; provinceNomAr: string; nomAr: string; etablissementCount: number; beneficiaryCount: number }
 export interface Etablissement {
   id: number; associationId: number; associationNom: string; provinceId: number; provinceNomFr: string; provinceNomAr: string;
-  categoryId: number; nomAr: string; typeEtablissement?: string; numeroLicence?: string; actif: boolean; beneficiaryCount: number;
+  categoryId: number; nomAr: string; typeEtablissement?: string; numeroLicence?: string; actif: boolean; beneficiaryCount: number; programmeIds?: number[]; prestationIds?: number[];
 }
+export interface Prestation { id: number; programmeId: number; nomFr: string; nomAr: string; actif: boolean }
+export interface Programme { id: number; categoryId: number; nomFr: string; nomAr: string; actif: boolean; prestations: Prestation[] }
 export interface Beneficiary {
   id: number; etablissementId: number; etablissementNom: string; associationId: number; associationNom: string;
   provinceId: number; provinceNomFr: string; provinceNomAr: string;

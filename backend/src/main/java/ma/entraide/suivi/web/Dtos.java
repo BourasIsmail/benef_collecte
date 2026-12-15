@@ -29,10 +29,10 @@ public final class Dtos {
 
     public record EtablissementRequest(@NotNull Long associationId, @NotNull Long categoryId,
                                        @NotBlank @Size(max = 255) String nomAr, @Size(max = 255) String typeEtablissement,
-                                       @Size(max = 40) String numeroLicence) {}
+                                       @Size(max = 40) String numeroLicence, List<Long> programmeIds, List<Long> prestationIds) {}
     public record EtablissementDto(Long id, Long associationId, String associationNom, Long provinceId, String provinceNomFr,
                                    String provinceNomAr, Long categoryId, String nomAr, String typeEtablissement,
-                                   String numeroLicence, boolean actif, long beneficiaryCount) {}
+                                   String numeroLicence, boolean actif, long beneficiaryCount, List<Long> programmeIds, List<Long> prestationIds) {}
 
     // ---- beneficiaries (a beneficiary belongs to an établissement)
     public record BeneficiaryRequest(

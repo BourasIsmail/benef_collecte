@@ -126,6 +126,13 @@ Les bénéficiaires d'un établissement de catégorie CAPE disposent d'un dossie
 
 Chaque changement d'établissement d'un bénéficiaire est conservé (table `beneficiary_assignments`) : établissement, catégorie, dates d'entrée et de sortie, et copie de la fiche telle qu'elle était au départ (visible dans « Historique des affectations » sur la fiche du bénéficiaire). Quand un bénéficiaire quitte un centre CAPE, la date de sortie de la fiche conservée est renseignée automatiquement. Le transfert vers une autre province est réservé à l'administrateur. Le suivi CAPE d'un bénéficiaire qui a quitté un centre CAPE reste consultable en lecture seule.
 
+## Programmes, prestations, subventions et audits des établissements
+
+- **Programmes / prestations** : catalogue géré par l'administrateur (menu « Programmes »). Un programme dépend d'une catégorie, une prestation d'un programme. Un établissement peut avoir plusieurs programmes de sa catégorie et, pour chacun, plusieurs prestations (cases à cocher dans le formulaire de l'établissement, réservé à l'administrateur). Un élément utilisé se désactive au lieu de se supprimer.
+- **Subventions** : une par établissement et par année (année + montant en DH).
+- **Audits** : plusieurs par établissement, avec une recommandation et des pièces jointes (PDF, JPEG, PNG, 10 Mo, 5 par audit ; même stockage et mêmes sauvegardes que le suivi CAPE).
+- Subventions et audits : lecture pour tout le périmètre (les régions en lecture seule) ; saisie par l'administrateur et par la province de l'établissement (bloquée si la saisie provinciale est gelée). Ils s'ouvrent depuis le nom de l'établissement dans la liste.
+
 ## Sécurité
 - Cookie de session `HttpOnly`, `SameSite=Strict` (`Secure` si `APP_COOKIE_SECURE=true`, à activer dès que le site est servi en HTTPS). Pas de CSRF classique : API JSON uniquement, cookie `SameSite=Strict`.
 - Chaque requête est filtrée **côté serveur** par périmètre (province / région) ; un compte désactivé ou réinitialisé est effectif immédiatement.

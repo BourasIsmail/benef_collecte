@@ -26,11 +26,12 @@ public class EtablissementService {
     private final BeneficiaryRepository beneficiaries;
     private final Scope scope;
     private final AuditService audit;
+    private final CatalogService catalog;
 
     public EtablissementService(EtablissementRepository repo, AssociationRepository associations,
-                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit) {
+                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog) {
         this.repo = repo; this.associations = associations; this.categories = categories;
-        this.beneficiaries = beneficiaries; this.scope = scope; this.audit = audit;
+        this.beneficiaries = beneficiaries; this.scope = scope; this.audit = audit; this.catalog = catalog;
     }
 
     @Transactional(readOnly = true)
@@ -38,6 +39,7 @@ public class EtablissementService {
         var v = scope.of(me);
         Map<Long, Long> counts = new HashMap<>();
         for (Object[] r : repo.countActiveBeneficiaries()) counts.put((Long) r[0], (Long) r[1]);
+        var links = catalog.links();
         String term = Text.normAr(q);
         return repo.findScoped(v.all(), v.ids()).stream()
                 .filter(e -> includeArchived || e.isActif())
@@ -45,7 +47,7 @@ public class EtablissementService {
                 .filter(e -> provinceId == null || e.getProvince().getId().equals(provinceId))
                 .filter(e -> categoryId == null || e.getCategory().getId().equals(categoryId))
                 .filter(e -> term.isEmpty() || Text.normAr(e.getNomAr()).contains(term) || Text.normAr(e.getAssociation().getNomAr()).contains(term))
-                .map(e -> toDto(e, counts.getOrDefault(e.getId(), 0L))).toList();
+                .map(e -> toDto(e, counts.getOrDefault(e.getId(), 0L), links.programmes().getOrDefault(e.getId(), List.of()), links.prestations().getOrDefault(e.getId(), List.of()))).toList();
     }
 
     @Transactional
@@ -58,8 +60,9 @@ public class EtablissementService {
         Etablissement e = new Etablissement();
         fill(e, a, c, nom, r);
         repo.save(e);
+        catalog.setLinks(e.getId(), c.getId(), r.programmeIds(), r.prestationIds(), false);
         audit.log(me.email(), "ETABLISSEMENT_CREATED", "Etablissement", e.getId(), nom);
-        return toDto(e, 0);
+        return dtoWithLinks(e, 0);
     }
 
     @Transactional
@@ -71,8 +74,9 @@ public class EtablissementService {
         String nom = Text.clean(r.nomAr());
         if (repo.existsByAssociationIdAndNomArAndIdNot(a.getId(), nom, id)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
         fill(e, a, c, nom, r);
+        catalog.setLinks(id, c.getId(), r.programmeIds(), r.prestationIds(), true);
         audit.log(me.email(), "ETABLISSEMENT_UPDATED", "Etablissement", id, nom);
-        return toDto(e, beneficiaries.countByEtablissementId(id));
+        return dtoWithLinks(e, beneficiaries.countByEtablissementId(id));
     }
 
     @Transactional
@@ -111,9 +115,14 @@ public class EtablissementService {
 
     private static String blank(String s) { return s == null || s.isBlank() ? null : Text.clean(s); }
 
-    static EtablissementDto toDto(Etablissement e, long beneficiaryCount) {
+    private EtablissementDto dtoWithLinks(Etablissement e, long count) {
+        var l = catalog.linksOf(e.getId());
+        return toDto(e, count, l.programmes().getOrDefault(e.getId(), List.of()), l.prestations().getOrDefault(e.getId(), List.of()));
+    }
+
+    static EtablissementDto toDto(Etablissement e, long beneficiaryCount, List<Long> programmeIds, List<Long> prestationIds) {
         return new EtablissementDto(e.getId(), e.getAssociation().getId(), e.getAssociation().getNomAr(), e.getProvince().getId(),
                 e.getProvince().getNomFr(), e.getProvince().getNomAr(), e.getCategory().getId(), e.getNomAr(),
-                e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount);
+                e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount, programmeIds, prestationIds);
     }
 }
