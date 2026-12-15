@@ -8,6 +8,8 @@ import { useToast } from '@/lib/toast';
 import { fmtDate, pick, todayIso } from '@/lib/util';
 import { SearchSelect } from './SearchSelect';
 import { FicheSection } from './FicheSection';
+import { FicheCapeSection } from './FicheCapeSection';
+import { CAPE_CODE, capeBody, emptyCape, FicheCape, toFormCape } from '@/lib/ficheCape';
 import { emptyFiche, Fiche, FICHE_CATEGORIES, toBody, toFormFiche } from '@/lib/fiche';
 
 interface Form {
@@ -36,10 +38,11 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [fiche, setFiche] = useState<Fiche>(emptyFiche);
+  const [cape, setCape] = useState<FicheCape>(emptyCape);
   const [ficheErr, setFicheErr] = useState<Record<string, string>>({});
   const seq = useRef(0);
 
-  useEffect(() => { if (existing) setFiche(toFormFiche(existing.fiche as never)); }, [existing]);
+  useEffect(() => { if (existing) { setFiche(toFormFiche(existing.fiche as never)); if (existing.ficheCape) setCape(toFormCape(existing.ficheCape)); } }, [existing]);
   useEffect(() => { api<RefData>('/ref').then(setRef); api<Etablissement[]>('/etablissements').then(setEtabs); }, []);
 
   // association filter first, then the établissement of that association
@@ -76,13 +79,15 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const complete = f.associationId && f.etablissementId && f.nomFr.trim() && f.prenomFr.trim() && f.nomAr.trim() && f.prenomAr.trim() && f.dateNaissance && f.sexe;
   const catName = useMemo(() => { const c = selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId) : undefined; return c ? pick(lang, c) : ''; }, [selectedEtab, ref, lang]);
 
-  const needsFiche = useMemo(() => { const c = selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId) : undefined; return !!c && FICHE_CATEGORIES.includes(c.code); }, [selectedEtab, ref]);
+  const catCode = useMemo(() => (selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId)?.code : undefined), [selectedEtab, ref]);
+  const isCape = catCode === CAPE_CODE;
+  const needsFiche = !!catCode && FICHE_CATEGORIES.includes(catCode);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(''); setFields({}); setFicheErr({}); setBusy(true);
     const { associationId: _a, ...rest } = f;
-    const body = { ...rest, etablissementId: Number(f.etablissementId), cin: f.cin.trim() || null, confirmDuplicate: confirm, fiche: needsFiche ? toBody(fiche) : null };
+    const body = { ...rest, etablissementId: Number(f.etablissementId), cin: (isCape && cape.typePiece !== 'CIN') ? null : (f.cin.trim() || null), confirmDuplicate: confirm, fiche: needsFiche ? toBody(fiche) : null, ficheCape: isCape ? capeBody(cape) : null };
     try {
       if (existing) await api('/beneficiaries/' + existing.id, { method: 'PUT', body }); else await api('/beneficiaries', { method: 'POST', body });
       toast(t('saved'));
@@ -132,10 +137,11 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
               <label><input type="radio" name="sexe" value="M" checked={f.sexe === 'M'} onChange={set('sexe')} />{t('M')}</label>
             </div>
           </label>
-          <div className="sect"><Icon name="bolt" size={16} />{t('secMore')}</div>
-          <label>{t('fCin')}<input id="cin" type="text" maxLength={20} value={f.cin} onChange={set('cin')} autoComplete="off" dir="ltr" /></label>
+          {!isCape && <div className="sect"><Icon name="bolt" size={16} />{t('secMore')}</div>}
+          {!isCape && <label>{t('fCin')}<input id="cin" type="text" maxLength={20} value={f.cin} onChange={set('cin')} autoComplete="off" dir="ltr" /></label>}
         </div>
         {needsFiche && <div style={{ marginTop: 18 }}><FicheSection value={fiche} onChange={setFiche} errors={ficheErr} /></div>}
+        {isCape && <div style={{ marginTop: 18 }}><FicheCapeSection value={cape} onChange={setCape} errors={ficheErr} cin={f.cin} onCin={(v) => setF((c) => ({ ...c, cin: v }))} /></div>}
         {error && <div className="alert bad" style={{ marginTop: 14 }} role="alert">{error}</div>}
         <div className="actions">
           <button className="btn primary" id="save" type="submit" disabled={busy || blocked || !complete}><Icon name="check" size={16} />{t('save')}</button>

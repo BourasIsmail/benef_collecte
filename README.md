@@ -183,3 +183,8 @@ Le tableau de bord affiche une carte « Anomalies » : bénéficiaires des caté
 - Soutien à l'insertion *oui* → « nature de l'aide » obligatoire (matérielle / en nature).
 - Les valeurs devenues sans objet sont effacées à l'enregistrement (côté serveur aussi).
 - « Détails » du handicap : liste fermée pour *sensorielle* (auditif, visuel) et *mentale* (retard mental, autisme, trisomie 21) ; texte libre pour *motrice* et *composée*. Une ancienne valeur hors liste est ignorée à l'enregistrement.
+
+### Catégorie CAPE (centres d'accompagnement et de protection de l'enfance)
+
+Catégorie `cape` ajoutée par la migration `V4__categorie_cape.sql` (elle n'est volontairement pas dans `seed/categories.json`). Ses bénéficiaires ont une **fiche CAPE** (JSON dans `beneficiaires.fiche`, record `FicheCape`) : identité et pièce d'identité (numéro de dossier, alias, nationalité, lieu de naissance, adresse, type de pièce), situation et prise en charge (visites à domicile, date d'accueil/sortie, difficulté, scolaire, familiale, témoignage), santé et comportement, situation sociale et professionnelle (revenu, couverture), famille et tuteur.
+Obligatoires : numéro de dossier, nationalité, visites à domicile, date d'accueil, situations de difficulté / scolaire / familiale / professionnelle, description physique ; « autre situation familiale » à préciser si choisie ; numéro de pièce si le type n'est pas « sans » (un CIN est saisi dans le champ CIN unique de la fiche principale, les autres numéros sont stockés dans la fiche). Les anomalies du tableau de bord couvrent aussi cette fiche. Les sous-dossiers de suivi (médical, judiciaire, etc.) ne sont pas encore développés.

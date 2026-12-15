@@ -21,6 +21,58 @@ public class FicheCodec {
         return e.getCategory() != null && Fiche.CATEGORIES.contains(e.getCategory().getCode());
     }
 
+    public static boolean appliesCape(Etablissement e) {
+        return e.getCategory() != null && FicheCape.CODE.equals(e.getCategory().getCode());
+    }
+
+    /** Any category that carries a fiche (the common one or the CAPE one). */
+    public static boolean hasFiche(Etablissement e) { return applies(e) || appliesCape(e); }
+
+    /** CAPE fiche: validated, then stored as JSON. `cin` is the normalised CIN of the main form (a CIN piece type needs it). */
+    public String prepareCape(Etablissement e, FicheCape f, String cin) {
+        if (!appliesCape(e)) return null;
+        if (f == null) throw new ApiException(HttpStatus.BAD_REQUEST, "FICHE_INVALID", Map.of("fiche", "required"));
+        Map<String, String> bad = new LinkedHashMap<>();
+        LocalDate today = LocalDate.now();
+        if (blank(f.numeroDossier()) == null) bad.put("numeroDossier", "required");
+        if (blank(f.nationalite()) == null) bad.put("nationalite", "required");
+        if (f.visitesADomicile() == null) bad.put("visitesADomicile", "required");
+        if (f.dateAccueil() == null || f.dateAccueil().isAfter(today) || f.dateAccueil().getYear() < 1900) bad.put("dateAccueil", "invalid");
+        if (!in(f.situationDifficulte(), FicheCape.DIFFICULTES)) bad.put("situationDifficulte", "invalid");
+        if (!in(f.situationScolaire(), FicheCape.SCOLAIRES)) bad.put("situationScolaire", "invalid");
+        if (!in(f.situationFamiliale(), FicheCape.FAMILIALES)) bad.put("situationFamiliale", "invalid");
+        boolean autre = "AUTRE".equals(f.situationFamiliale());
+        if (autre && blank(f.situationFamilialeAutre()) == null) bad.put("situationFamilialeAutre", "required");
+        if (blank(f.descriptionPhysique()) == null) bad.put("descriptionPhysique", "required");
+        if (!in(f.situationProfessionnelle(), FicheCape.PROFESSIONNELLES)) bad.put("situationProfessionnelle", "invalid");
+        if (blank(f.etatSantePsychique()) != null && !in(f.etatSantePsychique(), FicheCape.PSYCHIQUES)) bad.put("etatSantePsychique", "invalid");
+        if (blank(f.etatComportement()) != null && !in(f.etatComportement(), FicheCape.COMPORTEMENTS)) bad.put("etatComportement", "invalid");
+        if (blank(f.couvertureSociale()) != null && !in(f.couvertureSociale(), FicheCape.COUVERTURES)) bad.put("couvertureSociale", "invalid");
+        if (blank(f.revenuMensuel()) != null && !in(f.revenuMensuel(), FicheCape.REVENUS)) bad.put("revenuMensuel", "invalid");
+        String type = blank(f.typePiece());
+        if (type != null && !in(type, FicheCape.TYPES_PIECE)) bad.put("typePiece", "invalid");
+        boolean withNumber = type != null && !"SANS".equals(type);
+        if ("CIN".equals(type) && cin == null) bad.put("cin", "required");
+        if (withNumber && !"CIN".equals(type) && blank(f.numeroPiece()) == null) bad.put("numeroPiece", "required");
+        if (f.dateSortie() != null && (f.dateSortie().isAfter(today) || f.dateSortie().getYear() < 1900)) bad.put("dateSortie", "invalid");
+        if (f.dateSortie() != null && f.dateAccueil() != null && f.dateSortie().isBefore(f.dateAccueil())) bad.put("dateSortie", "before_accueil");
+        if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "FICHE_INVALID", bad);
+        boolean numeroPropre = withNumber && !"CIN".equals(type); // a CIN lives in the main (unique) cin column
+        FicheCape clean = new FicheCape(txt(f.alias(), 120), txt(f.numeroDossier(), 60), type, numeroPropre ? txt(f.numeroPiece(), 40) : null,
+                txt(f.nationalite(), 60), txt(f.lieuNaissance(), 120), txt(f.adresse(), 300),
+                f.visitesADomicile(), f.dateAccueil(), f.dateSortie(), txt(f.motifSortie(), 500),
+                f.situationDifficulte(), f.situationScolaire(), f.situationFamiliale(), autre ? txt(f.situationFamilialeAutre(), 200) : null, txt(f.temoignageFamille(), 2000),
+                txt(f.descriptionPhysique(), 4000), blank(f.etatSantePsychique()), blank(f.etatComportement()),
+                f.situationProfessionnelle(), txt(f.sourceRevenu(), 200), blank(f.couvertureSociale()), blank(f.revenuMensuel()), txt(f.description(), 4000),
+                txt(f.nomPere(), 120), txt(f.nomMere(), 120), txt(f.nomTuteur(), 120), txt(f.telephoneParent(), 30), txt(f.adresseParent(), 300));
+        try { return mapper.writeValueAsString(clean); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
+    }
+
+    public FicheCape readCape(String json) {
+        if (json == null || json.isBlank()) return null;
+        try { return mapper.readValue(json, FicheCape.class); } catch (JsonProcessingException ex) { return null; }
+    }
+
     /** JSON to store: null when the category carries no fiche; BAD_REQUEST FICHE_INVALID (with the field names) when incomplete. */
     public String prepare(Etablissement e, Fiche f) {
         if (!applies(e)) return null;
@@ -62,6 +114,29 @@ public class FicheCodec {
     }
 
     /** Required fiche fields that are missing: ["fiche"] when there is no fiche at all, empty when complete. */
+    public List<String> missing(String json, String categoryCode) {
+        if (FicheCape.CODE.equals(categoryCode)) return missingCape(json);
+        return missing(json);
+    }
+
+    private List<String> missingCape(String json) {
+        FicheCape f = readCape(json);
+        if (f == null) return List.of("fiche");
+        List<String> m = new ArrayList<>();
+        if (blank(f.numeroDossier()) == null) m.add("numeroDossier");
+        if (blank(f.nationalite()) == null) m.add("nationalite");
+        if (f.visitesADomicile() == null) m.add("visitesADomicile");
+        if (f.dateAccueil() == null) m.add("dateAccueil");
+        if (blank(f.situationDifficulte()) == null) m.add("situationDifficulte");
+        if (blank(f.situationScolaire()) == null) m.add("situationScolaire");
+        if (blank(f.situationFamiliale()) == null) m.add("situationFamiliale");
+        if ("AUTRE".equals(f.situationFamiliale()) && blank(f.situationFamilialeAutre()) == null) m.add("situationFamilialeAutre");
+        if (blank(f.descriptionPhysique()) == null) m.add("descriptionPhysique");
+        if (blank(f.situationProfessionnelle()) == null) m.add("situationProfessionnelle");
+        if (f.typePiece() != null && !"SANS".equals(f.typePiece()) && !"CIN".equals(f.typePiece()) && blank(f.numeroPiece()) == null) m.add("numeroPiece");
+        return m;
+    }
+
     public List<String> missing(String json) {
         Fiche f = read(json);
         if (f == null) return List.of("fiche");

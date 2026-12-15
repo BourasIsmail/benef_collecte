@@ -44,7 +44,7 @@ export interface Beneficiary {
   id: number; etablissementId: number; etablissementNom: string; associationId: number; associationNom: string;
   provinceId: number; provinceNomFr: string; provinceNomAr: string;
   nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; dateNaissance: string; sexe: 'F' | 'M'; cin?: string;
-  fiche?: Record<string, unknown> | null; ficheRequise?: boolean;
+  fiche?: Record<string, unknown> | null; ficheCape?: Record<string, unknown> | null; ficheRequise?: boolean;
 }
 export interface Anomaly {
   id: number; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; etablissementNom: string; associationNom: string;

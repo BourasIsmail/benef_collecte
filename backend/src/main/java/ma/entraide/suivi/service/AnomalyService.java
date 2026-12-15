@@ -21,12 +21,13 @@ public class AnomalyService {
     @Transactional(readOnly = true)
     public AnomalyReport report(AppUserPrincipal me, int limit) {
         var v = scope.of(me);
-        var q = em.createNativeQuery("select b.id, b.nom_fr, b.prenom_fr, b.nom_ar, b.prenom_ar, e.nom_ar, a.nom_ar, p.nom_fr, p.nom_ar, cast(b.fiche as char) "
+        var q = em.createNativeQuery("select b.id, b.nom_fr, b.prenom_fr, b.nom_ar, b.prenom_ar, e.nom_ar, a.nom_ar, p.nom_fr, p.nom_ar, cast(b.fiche as char), c.code "
                 + "from beneficiaires b join etablissements e on e.id = b.etablissement_id join categories c on c.id = e.category_id "
                 + "join associations a on a.id = e.association_id join provinces p on p.id = a.province_id "
                 + "where b.statut = 'ACTIF' and c.code in (:cats) and (:all = true or p.id in (:ids)) "
                 + "order by p.nom_fr, a.nom_ar, e.nom_ar, b.nom_fr, b.prenom_fr");
-        q.setParameter("cats", Fiche.CATEGORIES);
+        var cats = new java.util.HashSet<>(Fiche.CATEGORIES); cats.add(FicheCape.CODE);
+        q.setParameter("cats", cats);
         q.setParameter("all", v.all());
         q.setParameter("ids", v.ids());
         List<Object[]> rows = q.getResultList();
@@ -34,7 +35,7 @@ public class AnomalyService {
         List<AnomalyDto> items = new ArrayList<>();
         long total = 0;
         for (Object[] r : rows) {
-            List<String> missing = fiches.missing((String) r[9]);
+            List<String> missing = fiches.missing((String) r[9], (String) r[10]);
             if (missing.isEmpty()) continue;
             total++;
             missing.forEach(f -> byField.merge(f, 1L, Long::sum));
