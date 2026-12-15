@@ -88,7 +88,7 @@ export default function SuiviPage() {
                 {def.fields.filter((f) => e.data[f.key]).map((f) => (
                   <div key={f.key} style={f.kind === 'long' ? { gridColumn: '1/-1' } : undefined}>
                     <dt className="muted" style={{ fontSize: 12 }}>{lbl(f)}</dt>
-                    <dd style={{ margin: 0, whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{f.kind === 'date' ? fmtDate(e.data[f.key]) : e.data[f.key]}</dd>
+                    <dd style={{ margin: 0, whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{f.kind === 'date' ? fmtDate(e.data[f.key]) : f.kind === 'select' ? (() => { const x = f.options?.find((q) => q.v === e.data[f.key]); return x ? lbl(x) : e.data[f.key]; })() : e.data[f.key]}</dd>
                   </div>
                 ))}
               </dl>
@@ -167,9 +167,14 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
       <div className="fields" style={{ maxHeight: '60vh', overflowY: 'auto', paddingInlineEnd: 4 }}>
         {def.fields.map((f) => (
           <label key={f.key} className={f.kind === 'long' ? 'full' : ''}><span>{lang === 'ar' ? f.ar : f.fr}</span>
-            {f.kind === 'long'
+            {f.kind === 'select'
+              ? <select value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value })}>
+                  <option value="">—</option>
+                  {f.options?.map((q) => <option key={q.v} value={q.v}>{lang === 'ar' ? q.ar : q.fr}</option>)}
+                </select>
+              : f.kind === 'long'
               ? <textarea rows={3} maxLength={4000} value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value })} />
-              : <input type={f.kind === 'date' ? 'date' : 'text'} max={f.kind === 'date' ? todayIso() : undefined} min={f.kind === 'date' ? '1900-01-01' : undefined} maxLength={4000}
+              : <input type={f.kind === 'date' ? 'date' : f.kind === 'email' ? 'email' : 'text'} max={f.kind === 'date' ? todayIso() : undefined} min={f.kind === 'date' ? '1900-01-01' : undefined} maxLength={4000}
                   value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value })} />}
           </label>
         ))}

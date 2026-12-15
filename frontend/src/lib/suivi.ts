@@ -1,26 +1,29 @@
 /** Follow-up sub-folders of CAPE beneficiaries (same keys as the server's SuiviType). */
 export type SuiviKind = 'MEDICAL' | 'SOCIAL' | 'JUDICIAIRE' | 'SCOLAIRE' | 'ACCOMPAGNEMENT' | 'BESOIN';
-export interface SuiviField { key: string; fr: string; ar: string; kind: 'text' | 'long' | 'date' }
+export interface SuiviField { key: string; fr: string; ar: string; kind: 'text' | 'long' | 'date' | 'email' | 'select'; options?: SuiviOpt[] }
+export interface SuiviOpt { v: string; fr: string; ar: string }
 export interface SuiviDef { kind: SuiviKind; fr: string; ar: string; files: boolean; fields: SuiviField[] }
 
-const f = (key: string, fr: string, ar: string, kind: SuiviField['kind'] = 'text'): SuiviField => ({ key, fr, ar, kind });
+const f = (key: string, fr: string, ar: string, kind: SuiviField['kind'] = 'text', options?: SuiviOpt[]): SuiviField => ({ key, fr, ar, kind, options });
+const o = (v: string, fr: string, ar: string): SuiviOpt => ({ v, fr, ar });
+const YN = [o('OUI', 'Oui', 'نعم'), o('NON', 'Non', 'لا')];
 
 export const SUIVI: SuiviDef[] = [
   { kind: 'MEDICAL', fr: 'Médical', ar: 'طبي', files: true, fields: [
-    f('situationMedicale', 'Situation médicale', 'الوضعية الطبية'), f('date', 'Date', 'التاريخ', 'date'), f('medecin', 'Médecin', 'الطبيب'),
-    f('utilisationMedicament', 'Utilisation de médicaments', 'استعمال الأدوية'), f('historiqueMedicale', 'Historique médical', 'السوابق الطبية', 'long'), f('observation', 'Observation', 'ملاحظة', 'long') ] },
+    f('situationMedicale', 'Situation médicale', 'الوضعية الطبية', 'select', [o('PHYSIQUE', 'Physique', 'جسدية'), o('PSYCHIQUE', 'Psychique', 'نفسية'), o('CHRONIQUE', 'Chronique', 'مزمنة'), o('HANDICAP', 'Handicap', 'إعاقة')]), f('date', 'Date', 'التاريخ', 'date'), f('medecin', 'Médecin', 'الطبيب'),
+    f('utilisationMedicament', 'Utilisation de médicaments', 'استعمال الأدوية', 'select', YN), f('historiqueMedicale', 'Historique médical', 'السوابق الطبية', 'long'), f('observation', 'Observation', 'ملاحظة', 'long') ] },
   { kind: 'SOCIAL', fr: 'Social (violence)', ar: 'اجتماعي (عنف)', files: false, fields: [
-    f('situationDifficulte', 'Situation de difficulté', 'وضعية الصعوبة'), f('typeViolence', 'Type de violence', 'نوع العنف'), f('degre', 'Degré', 'الدرجة'),
+    f('situationDifficulte', 'Situation de difficulté', 'وضعية الصعوبة', 'select', [o('VIOLENCE', 'Victime de violence', 'ضحية عنف'), o('ABANDON', 'Abandon', 'تخلي'), o('NEGLIGENCE', 'Négligence', 'إهمال'), o('EXPLOITATION', 'Exploitation', 'استغلال')]), f('typeViolence', 'Type de violence', 'نوع العنف'), f('degre', 'Degré', 'الدرجة'),
     f('sourceViolence', 'Source de la violence', 'مصدر العنف'), f('lieuViolence', 'Lieu de la violence', 'مكان العنف'), f('dateViolence', 'Date de la violence', 'تاريخ العنف', 'date'),
     f('violenceRepetee', 'Violence répétée', 'تكرار العنف'), f('observation', 'Observation', 'ملاحظة', 'long') ] },
   { kind: 'JUDICIAIRE', fr: 'Judiciaire', ar: 'قضائي', files: true, fields: [
-    f('peine', 'Peine', 'العقوبة'), f('peinesCriminelles', 'Peines criminelles', 'العقوبات الجنائية'), f('duree', 'Durée', 'المدة'), f('lieux', 'Lieux', 'الأماكن'),
+    f('peine', 'Peine', 'العقوبة', 'select', [o('CRIMINELLES', 'Peines criminelles', 'عقوبات جنائية'), o('CORRECTIONNELLES', 'Peines correctionnelles', 'عقوبات جنحية'), o('DE_POLICE', 'Peines de police', 'عقوبات ضبطية')]), f('peinesCriminelles', 'Peines criminelles', 'العقوبات الجنائية', 'select', [o('PEINE_DE_MORT', 'Peine de mort', 'الإعدام'), o('RECLUSION', 'Réclusion', 'السجن المؤبد أو المؤقت'), o('DETENTION_CRIMINELLE', 'Détention criminelle', 'الاعتقال الجنائي')]), f('duree', 'Durée', 'المدة'), f('lieux', 'Lieux', 'الأماكن'),
     f('date', 'Date', 'التاريخ', 'date'), f('description', 'Description', 'الوصف', 'long') ] },
   { kind: 'SCOLAIRE', fr: 'Scolaire', ar: 'دراسي', files: true, fields: [
-    f('type', 'Type', 'النوع'), f('date', 'Date', 'التاريخ', 'date'), f('decisions', 'Décisions', 'القرارات', 'long') ] },
+    f('type', 'Type', 'النوع', 'select', [o('MEDICALE', 'Médicale', 'طبي'), o('SCOLAIRE', 'Scolaire', 'دراسي'), o('JUDICIAIRE', 'Judiciaire', 'قضائي'), o('SOCIAL', 'Social', 'اجتماعي')]), f('date', 'Date', 'التاريخ', 'date'), f('decisions', 'Décisions', 'القرارات', 'long') ] },
   { kind: 'ACCOMPAGNEMENT', fr: 'Accompagnement', ar: 'المواكبة', files: false, fields: [
     f('preciserAccompagnement', 'Préciser l’accompagnement', 'تحديد المواكبة'), f('nomAccompagnement', 'Nom', 'الاسم'), f('prenomAccompagnement', 'Prénom', 'النسب'),
-    f('adresseAccompagnement', 'Adresse', 'العنوان'), f('telephoneAccompagnement', 'Téléphone', 'الهاتف'), f('emailAccompagnement', 'E-mail', 'البريد الإلكتروني') ] },
+    f('adresseAccompagnement', 'Adresse', 'العنوان'), f('telephoneAccompagnement', 'Téléphone', 'الهاتف'), f('emailAccompagnement', 'E-mail', 'البريد الإلكتروني', 'email') ] },
   { kind: 'BESOIN', fr: 'Besoins exprimés', ar: 'الحاجيات المعبر عنها', files: false, fields: [
     f('libelle', 'Libellé', 'العنوان'), f('description', 'Description', 'الوصف', 'long') ] },
 ];

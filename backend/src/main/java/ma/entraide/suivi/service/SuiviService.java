@@ -176,6 +176,9 @@ public class SuiviService {
                     if (d.getYear() < 1900 || d.isAfter(LocalDate.now())) bad.put(k, "invalid");
                 } catch (DateTimeParseException ex) { bad.put(k, "invalid"); }
             }
+            var allowed = type.options().get(k);
+            if (allowed != null && !allowed.contains(v)) bad.put(k, "invalid");
+            if (k.equals("emailAccompagnement") && !v.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) bad.put(k, "invalid");
             clean.put(k, v);
         }
         if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_INVALID", bad);
