@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { api, Beneficiary } from '@/lib/api';
 import { BeneficiaryForm } from '@/components/BeneficiaryForm';
+import { AssignmentHistory } from '@/components/AssignmentHistory';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { canWrite } from '@/lib/util';
@@ -20,8 +21,9 @@ export default function EditBeneficiary() {
   return (
     <>
       <div className="top"><div><h1>{t('formEdit')}</h1><p className="sub">{b.nomFr} {b.prenomFr}</p></div>
-        {b.categoryCode === 'cape' && <Link className="btn" href={`/beneficiaries/${b.id}/suivi`}>{t('sv_open')}</Link>}</div>
+        {(b.categoryCode === 'cape' || b.suiviAvailable) && <Link className="btn" href={`/beneficiaries/${b.id}/suivi`}>{t('sv_open')}</Link>}</div>
       <BeneficiaryForm existing={b} />
+      <AssignmentHistory beneficiaryId={b.id} />
     </>
   );
 }

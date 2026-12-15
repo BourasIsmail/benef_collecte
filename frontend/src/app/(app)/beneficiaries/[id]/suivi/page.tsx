@@ -25,11 +25,11 @@ export default function SuiviPage() {
   const [editing, setEditing] = useState<{ entry?: SuiviEntry } | null>(null);
   const [toDelete, setToDelete] = useState<SuiviEntry | null>(null);
   const def = useMemo(() => SUIVI.find((d) => d.kind === tab)!, [tab]);
-  const write = !!me && canWrite(me);
+  const write = !!me && canWrite(me) && b?.categoryCode === 'cape';
   const lbl = (o: { fr: string; ar: string }) => (lang === 'ar' ? o.ar : o.fr);
   const fail = useCallback((e: unknown) => setError(err(e instanceof ApiError ? e.code : 'INTERNAL')), [err]);
 
-  useEffect(() => { api<Beneficiary>('/beneficiaries/' + id).then((x) => { if (x.categoryCode !== 'cape') router.replace('/beneficiaries'); else setB(x); }).catch(() => router.replace('/beneficiaries')); }, [id, router]);
+  useEffect(() => { api<Beneficiary>('/beneficiaries/' + id).then((x) => { if (x.categoryCode !== 'cape' && !x.suiviAvailable) router.replace('/beneficiaries'); else setB(x); }).catch(() => router.replace('/beneficiaries')); }, [id, router]);
   const loadCounts = useCallback(() => { api<Record<string, number>>(`/beneficiaries/${id}/suivi`).then(setCounts).catch(fail); }, [id, fail]);
   const loadEntries = useCallback(() => { setEntries(null); api<SuiviEntry[]>(`/beneficiaries/${id}/suivi/${tab}`).then(setEntries).catch(fail); }, [id, tab, fail]);
   useEffect(() => { if (b) loadCounts(); }, [b, loadCounts]);
@@ -62,6 +62,7 @@ export default function SuiviPage() {
           <Link className="btn" href="/beneficiaries">{t('sv_back')}</Link>
         </div>
       </div>
+      {b.categoryCode !== 'cape' && <p className="hint" role="status" style={{ marginBottom: 12 }}>{t('sv_frozen')}</p>}
       <div className="tabs" role="tablist">
         {SUIVI.map((d) => (
           <button key={d.kind} type="button" role="tab" aria-selected={d.kind === tab} aria-current={d.kind === tab ? 'page' : undefined} onClick={() => setTab(d.kind)}>

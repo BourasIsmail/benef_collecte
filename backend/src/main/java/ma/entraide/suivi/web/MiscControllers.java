@@ -52,7 +52,11 @@ public class MiscControllers {
     @RestController @RequestMapping("/api")
     public static class SuiviController {
         private final SuiviService suivi;
-        public SuiviController(SuiviService suivi) { this.suivi = suivi; }
+        private final ma.entraide.suivi.service.HistoryService history;
+        public SuiviController(SuiviService suivi, ma.entraide.suivi.service.HistoryService history) { this.suivi = suivi; this.history = history; }
+
+        @GetMapping("/beneficiaries/{id}/history")
+        public List<AssignmentDto> history(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return history.history(me, id); }
 
         private static SuiviType type(String t) {
             try { return SuiviType.valueOf(t.toUpperCase()); } catch (IllegalArgumentException e) { throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"); }

@@ -30,10 +30,11 @@ public class BeneficiaryService {
     private final AuditService audit;
     private final SettingsService settings;
     private final FicheCodec fiches;
+    private final HistoryService history;
 
     public BeneficiaryService(BeneficiaryRepository repo, EtablissementRepository etablissements, DedupService dedup,
-                              Scope scope, AuditService audit, SettingsService settings, FicheCodec fiches) {
-        this.repo = repo; this.etablissements = etablissements; this.dedup = dedup; this.scope = scope; this.audit = audit; this.settings = settings; this.fiches = fiches;
+                              Scope scope, AuditService audit, SettingsService settings, FicheCodec fiches, HistoryService history) {
+        this.repo = repo; this.etablissements = etablissements; this.dedup = dedup; this.scope = scope; this.audit = audit; this.settings = settings; this.fiches = fiches; this.history = history;
     }
 
     @Transactional(readOnly = true)
@@ -74,6 +75,7 @@ public class BeneficiaryService {
         b.setCreatedBy(me.email());
         apply(b, a, r, cin, me);
         repo.save(b);
+        history.start(b, me);
         audit.log(me.email(), res.exact().isEmpty() ? "BENEFICIARY_CREATED" : "BENEFICIARY_CREATED_DUPLICATE_CONFIRMED", "Beneficiary", b.getId(), b.getDedupKey());
         return toDto(b);
     }
@@ -88,7 +90,13 @@ public class BeneficiaryService {
         if (cin != null && repo.existsByCinAndIdNot(cin, id)) throw new ApiException(HttpStatus.CONFLICT, "CIN_EXISTS");
         var res = dedup.check(r.nomFr(), r.prenomFr(), r.dateNaissance(), id, scope.of(me));
         if (!res.exact().isEmpty() && !r.confirmDuplicate()) throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE", res);
+        Etablissement old = b.getEtablissement();
+        String oldFiche = b.getFiche();
         apply(b, a, r, cin, me);
+        if (!old.getId().equals(a.getId())) {
+            history.transfer(b, old, oldFiche, a, me);
+            audit.log(me.email(), "BENEFICIARY_TRANSFERRED", "Beneficiary", id, old.getId() + " -> " + a.getId());
+        }
         audit.log(me.email(), "BENEFICIARY_UPDATED", "Beneficiary", id, b.getDedupKey());
         return toDto(b);
     }
@@ -166,7 +174,7 @@ public class BeneficiaryService {
         var p = e.getProvince();
         return new BeneficiaryDto(b.getId(), e.getId(), e.getNomAr(), e.getAssociation().getId(), e.getAssociation().getNomAr(),
                 p.getId(), p.getNomFr(), p.getNomAr(), b.getNomFr(), b.getPrenomFr(), b.getNomAr(), b.getPrenomAr(),
-                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, e.getCategory() == null ? null : e.getCategory().getCode());
+                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, e.getCategory() == null ? null : e.getCategory().getCode(), false);
     }
 
     /** Same as toDto plus the fiche (single-record reads only: the list stays light). */
@@ -175,6 +183,6 @@ public class BeneficiaryService {
         return new BeneficiaryDto(d.id(), d.etablissementId(), d.etablissementNom(), d.associationId(), d.associationNom(), d.provinceId(),
                 d.provinceNomFr(), d.provinceNomAr(), d.nomFr(), d.prenomFr(), d.nomAr(), d.prenomAr(), d.dateNaissance(), d.sexe(), d.cin(),
                 FicheCodec.appliesCape(b.getEtablissement()) ? null : fiches.read(b.getFiche()), d.ficheRequise(),
-                FicheCodec.appliesCape(b.getEtablissement()) ? fiches.readCape(b.getFiche()) : null, d.categoryCode());
+                FicheCodec.appliesCape(b.getEtablissement()) ? fiches.readCape(b.getFiche()) : null, d.categoryCode(), history.hadCape(b.getId()));
     }
 }

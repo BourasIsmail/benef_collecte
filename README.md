@@ -122,6 +122,10 @@ Les bénéficiaires d'un établissement de catégorie CAPE disposent d'un dossie
 - Les sauvegardes (`scripts/backup.sh`) archivent aussi les fichiers (`fichiers-<date>.tar.gz`).
 - **Reverse proxy** : l'envoi de fichiers exige `client_max_body_size 12m;` dans nginx de la VM (les deux blocs `server`) et sur la passerelle, sinon la limite par défaut de 1 Mo bloque les envois.
 
+## Historique des affectations
+
+Chaque changement d'établissement d'un bénéficiaire est conservé (table `beneficiary_assignments`) : établissement, catégorie, dates d'entrée et de sortie, et copie de la fiche telle qu'elle était au départ (visible dans « Historique des affectations » sur la fiche du bénéficiaire). Quand un bénéficiaire quitte un centre CAPE, la date de sortie de la fiche conservée est renseignée automatiquement. Le transfert vers une autre province est réservé à l'administrateur. Le suivi CAPE d'un bénéficiaire qui a quitté un centre CAPE reste consultable en lecture seule.
+
 ## Sécurité
 - Cookie de session `HttpOnly`, `SameSite=Strict` (`Secure` si `APP_COOKIE_SECURE=true`, à activer dès que le site est servi en HTTPS). Pas de CSRF classique : API JSON uniquement, cookie `SameSite=Strict`.
 - Chaque requête est filtrée **côté serveur** par périmètre (province / région) ; un compte désactivé ou réinitialisé est effectif immédiatement.

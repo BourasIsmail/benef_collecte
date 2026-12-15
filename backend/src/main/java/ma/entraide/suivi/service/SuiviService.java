@@ -41,16 +41,17 @@ public class SuiviService {
     private final AuditService audit;
     private final FileStorage storage;
     private final ObjectMapper mapper;
+    private final HistoryService history;
 
     public SuiviService(BeneficiaryRepository beneficiaries, SuiviEntryRepository entries, SuiviFileRepository files, Scope scope,
-                        SettingsService settings, AuditService audit, FileStorage storage, ObjectMapper mapper) {
+                        SettingsService settings, AuditService audit, FileStorage storage, ObjectMapper mapper, HistoryService history) {
         this.beneficiaries = beneficiaries; this.entries = entries; this.files = files; this.scope = scope;
-        this.settings = settings; this.audit = audit; this.storage = storage; this.mapper = mapper;
+        this.settings = settings; this.audit = audit; this.storage = storage; this.mapper = mapper; this.history = history;
     }
 
     @Transactional(readOnly = true)
     public Map<String, Long> counts(AppUserPrincipal me, Long beneficiaryId) {
-        visibleCape(me, beneficiaryId);
+        readable(me, beneficiaryId);
         Map<String, Long> m = new LinkedHashMap<>();
         for (SuiviType t : SuiviType.values()) m.put(t.name(), 0L);
         for (Object[] r : entries.countByType(beneficiaryId)) m.put((String) r[0], ((Number) r[1]).longValue());
@@ -59,7 +60,7 @@ public class SuiviService {
 
     @Transactional(readOnly = true)
     public List<SuiviEntryDto> list(AppUserPrincipal me, Long beneficiaryId, SuiviType type) {
-        visibleCape(me, beneficiaryId);
+        readable(me, beneficiaryId);
         List<SuiviEntry> list = entries.findActive(beneficiaryId, type.name());
         Map<Long, List<SuiviFile>> byEntry = list.isEmpty() ? Map.of() : files
                 .findByEntryIdInAndDeletedFalseOrderByIdAsc(list.stream().map(SuiviEntry::getId).toList())
@@ -130,7 +131,7 @@ public class SuiviService {
     @Transactional
     public Download download(AppUserPrincipal me, Long fileId) {
         SuiviFile f = file(fileId);
-        visibleCape(me, f.getEntry().getBeneficiary().getId());
+        readable(me, f.getEntry().getBeneficiary().getId());
         audit.log(me.email(), "SUIVI_FILE_DOWNLOAD", "Beneficiary", f.getEntry().getBeneficiary().getId(), f.getOriginalName());
         return new Download(storage.resolve(f.getStorageName()), f.getOriginalName(), f.getContentType(), f.getSizeBytes());
     }
@@ -145,11 +146,19 @@ public class SuiviService {
         return files.findById(id).filter(f -> !f.isDeleted() && !f.getEntry().isDeleted()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
     }
 
-    private Beneficiary visibleCape(AppUserPrincipal me, Long beneficiaryId) {
+    /** Reading: in the caller's perimeter, and the beneficiary is or ever was in a CAPE centre (the suivi stays readable after a transfer). */
+    private Beneficiary readable(AppUserPrincipal me, Long beneficiaryId) {
         Beneficiary b = beneficiaries.findById(beneficiaryId).filter(x -> "ACTIF".equals(x.getStatut()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
         if (!scope.of(me).contains(b.getEtablissement().getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
-        if (!FicheCodec.appliesCape(b.getEtablissement())) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_NOT_AVAILABLE");
+        if (!FicheCodec.appliesCape(b.getEtablissement()) && !history.hadCape(beneficiaryId)) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_NOT_AVAILABLE");
+        return b;
+    }
+
+    /** Writing: only while the beneficiary is currently in a CAPE centre; a former CAPE beneficiary's suivi is frozen. */
+    private Beneficiary visibleCape(AppUserPrincipal me, Long beneficiaryId) {
+        Beneficiary b = readable(me, beneficiaryId);
+        if (!FicheCodec.appliesCape(b.getEtablissement())) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_READ_ONLY");
         return b;
     }
 
