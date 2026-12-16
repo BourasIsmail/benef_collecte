@@ -32,14 +32,15 @@ public class AssociationService {
         this.repo = repo; this.etablissements = etablissements; this.provinces = provinces; this.scope = scope; this.audit = audit;
     }
 
+    /** `pick` (administrators only): every association of the perimeter, to attach a new établissement to one that has none in the caller's domain yet. */
     @Transactional(readOnly = true)
-    public List<AssociationDto> list(AppUserPrincipal me, Long provinceId, Long categoryId, String q) {
+    public List<AssociationDto> list(AppUserPrincipal me, Long provinceId, Long categoryId, String q, boolean pick) {
         var v = scope.of(me);
-        Map<Long, Long> etabCounts = toMap(repo.countEtablissements(v.all(), v.ids()));
-        Map<Long, Long> benefCounts = toMap(repo.countBeneficiaries(v.all(), v.ids()));
+        Map<Long, Long> etabCounts = toMap(repo.countEtablissements(v.all(), v.ids(), v.dom()));
+        Map<Long, Long> benefCounts = toMap(repo.countBeneficiaries(v.all(), v.ids(), v.dom()));
         String term = Text.normAr(q);
         var withCategory = categoryId == null ? null : repo.idsWithCategory(categoryId);
-        return repo.findScoped(v.all(), v.ids()).stream()
+        return repo.findScoped(v.all(), v.ids(), pick && Scope.isAdmin(me) ? Scope.ALL : v.dom()).stream()
                 .filter(a -> provinceId == null || a.getProvince().getId().equals(provinceId))
                 .filter(a -> withCategory == null || withCategory.contains(a.getId()))
                 .filter(a -> term.isEmpty() || Text.normAr(a.getNomAr()).contains(term))
@@ -63,7 +64,7 @@ public class AssociationService {
     @Transactional
     public AssociationDto update(AppUserPrincipal me, Long id, AssociationRequest r) {
         requireAdmin(me);
-        Association a = repo.findWithProvince(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
+        Association a = visible(me, id);
         Province p = provinces.findById(r.provinceId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "PROVINCE_NOT_FOUND"));
         String nom = Text.clean(r.nomAr());
         if (repo.existsByProvinceIdAndNomArAndIdNot(p.getId(), nom, id)) throw new ApiException(HttpStatus.CONFLICT, "ASSOCIATION_EXISTS");
@@ -76,15 +77,21 @@ public class AssociationService {
     @Transactional
     public void delete(AppUserPrincipal me, Long id) {
         requireAdmin(me);
-        Association a = repo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
+        Association a = visible(me, id);
         long n = etablissements.countByAssociationId(id);
         if (n > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_ETABLISSEMENTS", n);
         repo.delete(a);
         audit.log(me.email(), "ASSOCIATION_DELETED", "Association", id, a.getNomAr());
     }
 
+    private Association visible(AppUserPrincipal me, Long id) {
+        Association a = repo.findWithProvince(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
+        if (!repo.inDomain(id, scope.of(me).dom())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        return a;
+    }
+
     static void requireAdmin(AppUserPrincipal me) {
-        if (me.role() != ma.entraide.suivi.domain.Role.ADMIN) throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
+        if (!Scope.isAdmin(me)) throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
     }
 
     private static AssociationDto toDto(Association a, long etabs, long benefs) {

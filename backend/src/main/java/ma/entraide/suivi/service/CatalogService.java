@@ -25,7 +25,8 @@ public class CatalogService {
     public CatalogService(JdbcTemplate jdbc, AuditService audit) { this.jdbc = jdbc; this.audit = audit; }
 
     @Transactional(readOnly = true)
-    public List<ProgrammeDto> list(Long categoryId, boolean includeInactive) {
+    public List<ProgrammeDto> list(AppUserPrincipal me, Long categoryId, boolean includeInactive) {
+        if (!Scope.seesProgrammes(me)) return List.of();
         Map<Long, List<PrestationDto>> byProg = new HashMap<>();
         jdbc.query("select id, programme_id, nom_fr, nom_ar, actif from prestations" + (includeInactive ? "" : " where actif = true") + " order by nom_fr",
                 rs -> { byProg.computeIfAbsent(rs.getLong(2), k -> new ArrayList<>())
@@ -34,6 +35,7 @@ public class CatalogService {
         List<Object> args = new ArrayList<>();
         if (categoryId != null) { sql.append(" and category_id = ?"); args.add(categoryId); }
         if (!includeInactive) sql.append(" and actif = true");
+        if (Scope.EPS.equals(Scope.domain(me.role()))) sql.append(" and category_id not in (select id from categories where code = 'cape')");
         sql.append(" order by nom_fr");
         return jdbc.query(sql.toString(), (rs, i) -> new ProgrammeDto(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getBoolean(5),
                 byProg.getOrDefault(rs.getLong(1), List.of())), args.toArray());
@@ -41,7 +43,8 @@ public class CatalogService {
 
     @Transactional
     public ProgrammeDto createProgramme(AppUserPrincipal me, ProgrammeRequest r) {
-        AssociationService.requireAdmin(me);
+        requireCatalogAdmin(me);
+        checkCategory(me, r.categoryId());
         String fr = name(r.nomFr()), ar = name(r.nomAr());
         if (r.categoryId() == null || jdbc.queryForObject("select count(*) from categories where id = ?", Integer.class, r.categoryId()) == 0)
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CATEGORIES");
@@ -54,7 +57,8 @@ public class CatalogService {
 
     @Transactional
     public void updateProgramme(AppUserPrincipal me, Long id, ProgrammeRequest r) {
-        AssociationService.requireAdmin(me);
+        requireCatalogAdmin(me);
+        checkProgramme(me, id);
         String fr = name(r.nomFr()), ar = name(r.nomAr());
         int n = jdbc.update("update programmes set nom_fr = ?, nom_ar = ?, actif = ? where id = ?", fr, ar, r.actif() == null || r.actif(), id);
         if (n == 0) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
@@ -63,7 +67,8 @@ public class CatalogService {
 
     @Transactional
     public void deleteProgramme(AppUserPrincipal me, Long id) {
-        AssociationService.requireAdmin(me);
+        requireCatalogAdmin(me);
+        checkProgramme(me, id);
         if (jdbc.queryForObject("select count(*) from prestations where programme_id = ?", Integer.class, id) > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_PRESTATIONS");
         if (jdbc.queryForObject("select count(*) from etablissement_programmes where programme_id = ?", Integer.class, id) > 0) throw new ApiException(HttpStatus.CONFLICT, "CATALOG_IN_USE");
         if (jdbc.update("delete from programmes where id = ?", id) == 0) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
@@ -72,7 +77,8 @@ public class CatalogService {
 
     @Transactional
     public PrestationDto createPrestation(AppUserPrincipal me, PrestationRequest r) {
-        AssociationService.requireAdmin(me);
+        requireCatalogAdmin(me);
+        checkProgramme(me, r.programmeId());
         String fr = name(r.nomFr()), ar = name(r.nomAr());
         if (r.programmeId() == null || jdbc.queryForObject("select count(*) from programmes where id = ?", Integer.class, r.programmeId()) == 0)
             throw new ApiException(HttpStatus.BAD_REQUEST, "PROGRAMME_NOT_FOUND");
@@ -85,7 +91,8 @@ public class CatalogService {
 
     @Transactional
     public void updatePrestation(AppUserPrincipal me, Long id, PrestationRequest r) {
-        AssociationService.requireAdmin(me);
+        requireCatalogAdmin(me);
+        checkPrestation(me, id);
         String fr = name(r.nomFr()), ar = name(r.nomAr());
         int n = jdbc.update("update prestations set nom_fr = ?, nom_ar = ?, actif = ? where id = ?", fr, ar, r.actif() == null || r.actif(), id);
         if (n == 0) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
@@ -94,7 +101,8 @@ public class CatalogService {
 
     @Transactional
     public void deletePrestation(AppUserPrincipal me, Long id) {
-        AssociationService.requireAdmin(me);
+        requireCatalogAdmin(me);
+        checkPrestation(me, id);
         if (jdbc.queryForObject("select count(*) from etablissement_prestations where prestation_id = ?", Integer.class, id) > 0) throw new ApiException(HttpStatus.CONFLICT, "CATALOG_IN_USE");
         if (jdbc.update("delete from prestations where id = ?", id) == 0) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
         audit.log(me.email(), "PRESTATION_DELETED", "Prestation", id, null);
@@ -150,6 +158,32 @@ public class CatalogService {
         jdbc.update("delete from etablissement_programmes where etablissement_id = ?", etabId);
         for (Long id : okProgs) jdbc.update("insert into etablissement_programmes (etablissement_id, programme_id) values (?,?)", etabId, id);
         for (Long id : okPrests) jdbc.update("insert into etablissement_prestations (etablissement_id, prestation_id) values (?,?)", etabId, id);
+    }
+
+    /** The catalogue is managed by the ADMIN and the EPS administrator (never the CAPE accounts). */
+    static void requireCatalogAdmin(AppUserPrincipal me) {
+        if (me.role() != ma.entraide.suivi.domain.Role.ADMIN && me.role() != ma.entraide.suivi.domain.Role.ADMIN_EPS)
+            throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
+    }
+
+    private boolean isCape(Long categoryId) {
+        return categoryId != null && jdbc.queryForObject("select count(*) from categories where id = ? and code = 'cape'", Integer.class, categoryId) > 0;
+    }
+
+    private void checkCategory(AppUserPrincipal me, Long categoryId) {
+        if (Scope.EPS.equals(Scope.domain(me.role())) && isCape(categoryId)) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
+    }
+
+    private void checkProgramme(AppUserPrincipal me, Long programmeId) {
+        List<Long> c = jdbc.queryForList("select category_id from programmes where id = ?", Long.class, programmeId);
+        if (c.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        checkCategory(me, c.get(0));
+    }
+
+    private void checkPrestation(AppUserPrincipal me, Long prestationId) {
+        List<Long> p = jdbc.queryForList("select programme_id from prestations where id = ?", Long.class, prestationId);
+        if (p.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        checkProgramme(me, p.get(0));
     }
 
     private static String name(String s) {

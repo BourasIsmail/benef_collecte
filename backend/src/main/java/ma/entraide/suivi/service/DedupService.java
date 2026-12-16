@@ -66,7 +66,7 @@ public class DedupService {
     private Match toMatch(Beneficiary b, Scope.View scope) {
         var etab = b.getEtablissement();
         var prov = etab.getProvince();
-        boolean visible = scope.contains(prov.getId());
+        boolean visible = scope.sees(etab);
         // outside the user's perimeter: confirm that it exists, reveal nothing else
         return new Match(visible ? b.getId() : null, visible ? b.getNomFr() : null, visible ? b.getPrenomFr() : null, visible ? b.getDateNaissance() : null,
                 visible ? etab.getNomAr() : null, visible ? etab.getAssociation().getNomAr() : null, visible ? prov.getNomFr() : null,

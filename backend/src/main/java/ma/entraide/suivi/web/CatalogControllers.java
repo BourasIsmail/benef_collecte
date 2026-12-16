@@ -27,7 +27,7 @@ public class CatalogControllers {
         @GetMapping("/programmes")
         public List<ProgrammeDto> list(@AuthenticationPrincipal AppUserPrincipal me, @RequestParam(required = false) Long categoryId,
                                        @RequestParam(defaultValue = "false") boolean includeInactive) {
-            return catalog.list(categoryId, includeInactive && me.role() == ma.entraide.suivi.domain.Role.ADMIN);
+            return catalog.list(me, categoryId, includeInactive && (me.role() == ma.entraide.suivi.domain.Role.ADMIN || me.role() == ma.entraide.suivi.domain.Role.ADMIN_EPS));
         }
         @PostMapping("/programmes")
         public ProgrammeDto createProgramme(@AuthenticationPrincipal AppUserPrincipal me, @RequestBody ProgrammeRequest r) { return catalog.createProgramme(me, r); }

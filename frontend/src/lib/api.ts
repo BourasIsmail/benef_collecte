@@ -36,7 +36,7 @@ export async function uploadFile<T = any>(path: string, file: File): Promise<T> 
   throw new ApiError(res.status, code, data);
 }
 
-export type Role = 'ADMIN' | 'PROVINCE' | 'REGIONAL';
+export type Role = 'ADMIN' | 'PROVINCE' | 'REGIONAL' | 'ADMIN_EPS' | 'ADMIN_CAPE' | 'PROVINCE_EPS' | 'PROVINCE_CAPE';
 export interface Me {
   id: number; email: string; role: Role; mustChangePassword: boolean; entryOpen: boolean;
   provinceId?: number; provinceNomFr?: string; provinceNomAr?: string;

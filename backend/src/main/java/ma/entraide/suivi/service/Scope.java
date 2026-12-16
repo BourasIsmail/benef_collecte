@@ -1,5 +1,6 @@
 package ma.entraide.suivi.service;
 
+import ma.entraide.suivi.domain.Etablissement;
 import ma.entraide.suivi.domain.Role;
 import ma.entraide.suivi.repo.ProvinceRepository;
 import ma.entraide.suivi.security.AppUserPrincipal;
@@ -7,27 +8,53 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** Resolves which provinces a user may see. ADMIN = everything. */
+/**
+ * Resolves what a user may see: which provinces and which domain.
+ * Domain ALL = every category; EPS = every category except CAPE; CAPE = the CAPE category only.
+ */
 @Component
 public class Scope {
+    public static final String ALL = "ALL", EPS = "EPS", CAPE = "CAPE";
+
     private final ProvinceRepository provinces;
 
     public Scope(ProvinceRepository provinces) { this.provinces = provinces; }
 
-    public record View(boolean all, List<Long> ids) {
+    public record View(boolean all, List<Long> ids, String dom) {
         public boolean contains(Long provinceId) { return all || ids.contains(provinceId); }
+        /** The category (by code) belongs to the user's domain. */
+        public boolean domainOk(String categoryCode) {
+            boolean cape = FicheCape.CODE.equals(categoryCode);
+            return switch (dom) { case CAPE -> cape; case EPS -> !cape; default -> true; };
+        }
+        public boolean sees(Etablissement e) {
+            return contains(e.getProvince().getId()) && domainOk(e.getCategory() == null ? null : e.getCategory().getCode());
+        }
     }
 
     public View of(AppUserPrincipal p) {
+        String dom = domain(p.role());
         return switch (p.role()) {
-            case ADMIN -> new View(true, List.of(-1L));
-            case PROVINCE -> new View(false, List.of(p.provinceId()));
+            case ADMIN, ADMIN_EPS, ADMIN_CAPE -> new View(true, List.of(-1L), dom);
+            case PROVINCE, PROVINCE_EPS, PROVINCE_CAPE -> new View(false, List.of(p.provinceId()), dom);
             case REGIONAL -> {
                 List<Long> ids = provinces.findByRegionId(p.regionId()).stream().map(x -> x.getId()).toList();
-                yield new View(false, ids.isEmpty() ? List.of(-1L) : ids);
+                yield new View(false, ids.isEmpty() ? List.of(-1L) : ids, dom);
             }
         };
     }
 
+    public static String domain(Role r) {
+        return switch (r) { case ADMIN_EPS, PROVINCE_EPS -> EPS; case ADMIN_CAPE, PROVINCE_CAPE -> CAPE; default -> ALL; };
+    }
+
     public static boolean canWrite(AppUserPrincipal p) { return p.role() != Role.REGIONAL; }
+    /** Administrator of a perimeter (national, all or one domain): manages associations and établissements. */
+    public static boolean isAdmin(AppUserPrincipal p) { return p.role() == Role.ADMIN || p.role() == Role.ADMIN_EPS || p.role() == Role.ADMIN_CAPE; }
+    /** Province-level account (subject to the entry freeze). */
+    public static boolean isProvince(AppUserPrincipal p) { return p.role() == Role.PROVINCE || p.role() == Role.PROVINCE_EPS || p.role() == Role.PROVINCE_CAPE; }
+    /** Programmes, prestations: not for the CAPE accounts. */
+    public static boolean seesProgrammes(AppUserPrincipal p) { return !CAPE.equals(domain(p.role())); }
+    /** The CAPE suivi: not for the EPS accounts. */
+    public static boolean seesSuivi(AppUserPrincipal p) { return !EPS.equals(domain(p.role())); }
 }

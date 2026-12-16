@@ -40,7 +40,7 @@ public class BeneficiaryService {
     @Transactional(readOnly = true)
     public PageDto<BeneficiaryDto> search(AppUserPrincipal me, String q, Long etabId, Long catId, Long assoId, Long provId, String sexe, int page, int size) {
         var v = scope.of(me);
-        var p = repo.search(v.all(), v.ids(), etabId, catId, assoId, provId, blankToNull(sexe), Text.searchTerm(q),
+        var p = repo.search(v.all(), v.ids(), v.dom(), etabId, catId, assoId, provId, blankToNull(sexe), Text.searchTerm(q),
                 PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100)));
         return new PageDto<>(p.getContent().stream().map(this::toDto).toList(), p.getTotalElements(), p.getNumber(), p.getSize());
     }
@@ -48,14 +48,14 @@ public class BeneficiaryService {
     @Transactional(readOnly = true)
     public List<BeneficiaryDto> exportAll(AppUserPrincipal me, String q, Long etabId, Long catId, Long assoId, Long provId, String sexe) {
         var v = scope.of(me);
-        return repo.searchAll(v.all(), v.ids(), etabId, catId, assoId, provId, blankToNull(sexe), Text.searchTerm(q)).stream().map(this::toDto).toList();
+        return repo.searchAll(v.all(), v.ids(), v.dom(), etabId, catId, assoId, provId, blankToNull(sexe), Text.searchTerm(q)).stream().map(this::toDto).toList();
     }
 
     @Transactional(readOnly = true)
     public BeneficiaryDto get(AppUserPrincipal me, Long id) {
         Beneficiary b = find(id);
         requireVisible(me, b);
-        return toDtoFull(b);
+        return toDtoFull(b, Scope.seesSuivi(me));
     }
 
     @Transactional(readOnly = true)
@@ -143,7 +143,7 @@ public class BeneficiaryService {
     private Etablissement writableEtablissement(AppUserPrincipal me, Long id) {
         checkWritable(me);
         Etablissement e = etablissements.findWithRefs(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ETABLISSEMENT_NOT_FOUND"));
-        if (!scope.of(me).contains(e.getProvince().getId())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
+        if (!scope.of(me).sees(e)) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
         if (!e.isActif()) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_ARCHIVED");
         return e;
     }
@@ -154,7 +154,7 @@ public class BeneficiaryService {
     }
 
     private void requireVisible(AppUserPrincipal me, Beneficiary b) {
-        if (!scope.of(me).contains(b.getEtablissement().getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        if (!scope.of(me).sees(b.getEtablissement())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
     }
 
     private void requireWritable(AppUserPrincipal me, Beneficiary b) {
@@ -164,7 +164,7 @@ public class BeneficiaryService {
 
     private void checkWritable(AppUserPrincipal me) {
         if (!Scope.canWrite(me)) throw new ApiException(HttpStatus.FORBIDDEN, "READ_ONLY");
-        if (me.role() == Role.PROVINCE && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
+        if (Scope.isProvince(me) && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
     }
 
     private static String blankToNull(String s) { return s == null || s.isBlank() ? null : s; }
@@ -178,11 +178,11 @@ public class BeneficiaryService {
     }
 
     /** Same as toDto plus the fiche (single-record reads only: the list stays light). */
-    private BeneficiaryDto toDtoFull(Beneficiary b) {
+    private BeneficiaryDto toDtoFull(Beneficiary b, boolean suivi) {
         var d = toDto(b);
         return new BeneficiaryDto(d.id(), d.etablissementId(), d.etablissementNom(), d.associationId(), d.associationNom(), d.provinceId(),
                 d.provinceNomFr(), d.provinceNomAr(), d.nomFr(), d.prenomFr(), d.nomAr(), d.prenomAr(), d.dateNaissance(), d.sexe(), d.cin(),
                 FicheCodec.appliesCape(b.getEtablissement()) ? null : fiches.read(b.getFiche()), d.ficheRequise(),
-                FicheCodec.appliesCape(b.getEtablissement()) ? fiches.readCape(b.getFiche()) : null, d.categoryCode(), history.hadCape(b.getId()));
+                FicheCodec.appliesCape(b.getEtablissement()) ? fiches.readCape(b.getFiche()) : null, d.categoryCode(), suivi && history.hadCape(b.getId()));
     }
 }

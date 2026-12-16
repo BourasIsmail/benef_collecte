@@ -51,7 +51,7 @@ public class BeneficiaryPdfService {
         // which single province (if any) does the document speak about?
         Long single = null;
         if (provId != null && scope.of(me).contains(provId)) single = provId;
-        else if (me.role() == Role.PROVINCE) single = me.provinceId();
+        else if (Scope.isProvince(me)) single = me.provinceId();
         else if (provs.size() == 1) single = provs.keySet().iterator().next();
 
         String titleFr, titleAr, regionFr, regionAr, placeFr = null, placeAr = null;

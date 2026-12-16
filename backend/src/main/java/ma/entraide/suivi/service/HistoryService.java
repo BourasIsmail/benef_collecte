@@ -50,7 +50,7 @@ public class HistoryService {
     /** The beneficiary moves from `old` (whose fiche was `oldFiche`) to `now`: closes the current stay and opens the next one. */
     @Transactional
     public void transfer(Beneficiary b, Etablissement old, String oldFiche, Etablissement now, AppUserPrincipal me) {
-        if (!old.getProvince().getId().equals(now.getProvince().getId()) && me.role() != ma.entraide.suivi.domain.Role.ADMIN)
+        if (!old.getProvince().getId().equals(now.getProvince().getId()) && !Scope.isAdmin(me))
             throw new ApiException(HttpStatus.FORBIDDEN, "TRANSFER_ADMIN_ONLY");
         LocalDate today = LocalDate.now();
         BeneficiaryAssignment cur = assignments.findFirstByBeneficiaryIdAndEndDateIsNullOrderByIdDesc(b.getId())
@@ -79,8 +79,10 @@ public class HistoryService {
     public List<AssignmentDto> history(AppUserPrincipal me, Long beneficiaryId) {
         Beneficiary b = beneficiaries.findById(beneficiaryId).filter(x -> "ACTIF".equals(x.getStatut()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
-        if (!scope.of(me).contains(b.getEtablissement().getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
-        return assignments.findByBeneficiaryIdOrderByStartDateDescIdDesc(beneficiaryId).stream().map(a -> {
+        var v = scope.of(me);
+        if (!v.sees(b.getEtablissement())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        return assignments.findByBeneficiaryIdOrderByStartDateDescIdDesc(beneficiaryId).stream()
+                .filter(a -> v.domainOk(a.getCategoryCode())).map(a -> {
             Etablissement e = a.getEtablissement();
             Object fiche = null;
             if (a.getFiche() != null) { try { fiche = mapper.readValue(a.getFiche(), java.util.Map.class); } catch (Exception ignore) { /* unreadable snapshot: omitted */ } }

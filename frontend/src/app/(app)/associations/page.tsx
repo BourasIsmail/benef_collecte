@@ -6,7 +6,7 @@ import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/lib/toast';
-import { pick } from '@/lib/util';
+import { isAdmin, pick } from '@/lib/util';
 import { Pager } from '@/components/Pager';
 import { usePaged } from '@/lib/paging';
 
@@ -37,7 +37,7 @@ export default function AssociationsPage() {
   useEffect(() => { const h = setTimeout(load, 200); return () => clearTimeout(h); }, [load]);
 
   if (!me || !ref) return <div className="center"><div className="spinner" /></div>;
-  const admin = me.role === 'ADMIN';
+  const admin = isAdmin(me);
 
   return (
     <>

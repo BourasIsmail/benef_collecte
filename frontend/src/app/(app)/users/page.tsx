@@ -60,7 +60,7 @@ export default function UsersPage() {
           <div className="field"><Icon name="search" /><input type="text" placeholder={t('email')} value={q} onChange={(e) => setQ(e.target.value)} dir="ltr" aria-label={t('email')} /></div>
           <select value={role} onChange={(e) => setRole(e.target.value)} aria-label={t('colRole')}>
             <option value="">{t('colRole')} : {t('all')}</option>
-            {['ADMIN', 'PROVINCE', 'REGIONAL'].map((r) => <option key={r} value={r}>{t('role_' + r)}</option>)}
+            {['ADMIN', 'ADMIN_EPS', 'ADMIN_CAPE', 'PROVINCE', 'PROVINCE_EPS', 'PROVINCE_CAPE', 'REGIONAL'].map((r) => <option key={r} value={r}>{t('role_' + r)}</option>)}
           </select>
           <select value={state} onChange={(e) => setState(e.target.value)} aria-label={t('stateFilter')}>
             <option value="">{t('stateFilter')} : {t('all')}</option>

@@ -7,7 +7,7 @@ import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/lib/toast';
-import { pick } from '@/lib/util';
+import { manageCatalog, pick } from '@/lib/util';
 
 type Dlg = { kind: 'prog'; p: Programme | null } | { kind: 'prest'; programme: Programme; r: Prestation | null } | null;
 
@@ -24,7 +24,7 @@ export default function ProgrammesPage() {
   const [error, setError] = useState('');
   const fail = useCallback((e: unknown) => setError(err(e instanceof ApiError ? e.code : 'INTERNAL')), [err]);
 
-  useEffect(() => { if (me && me.role !== 'ADMIN') router.replace('/dashboard'); }, [me, router]);
+  useEffect(() => { if (me && !manageCatalog(me)) router.replace('/dashboard'); }, [me, router]);
   useEffect(() => { api<RefData>('/ref').then(setRef); }, []);
   const load = useCallback(() => {
     api<Programme[]>('/programmes?includeInactive=true' + (cat ? '&categoryId=' + cat : '')).then(setList).catch(fail);

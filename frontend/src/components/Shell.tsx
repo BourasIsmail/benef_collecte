@@ -5,9 +5,9 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
-import { canWrite, meScope } from '@/lib/util';
+import { canWrite, manageCatalog, meScope } from '@/lib/util';
 
-const ROLE_ICON: Record<string, [string, string]> = { ADMIN: ['shield', 'c-brand'], PROVINCE: ['pin', 'c-brand'], REGIONAL: ['eye', 'c-sky'] };
+const ROLE_ICON: Record<string, [string, string]> = { ADMIN: ['shield', 'c-brand'], PROVINCE: ['pin', 'c-brand'], REGIONAL: ['eye', 'c-sky'], ADMIN_EPS: ['shield', 'c-brand'], ADMIN_CAPE: ['shield', 'c-brand'], PROVINCE_EPS: ['pin', 'c-brand'], PROVINCE_CAPE: ['pin', 'c-brand'] };
 
 export function LangButton() {
   const { lang, setLang } = useI18n();
@@ -53,7 +53,7 @@ export function Shell({ children }: { children: ReactNode }) {
     { label: 'nav_structures', icon: 'etab', items: [
       { href: '/associations', icon: 'asso', label: 'nav_associations' },
       { href: '/etablissements', icon: 'etab', label: 'nav_etablissements' },
-      ...(admin ? [{ href: '/programmes', icon: 'list', label: 'nav_programmes' }] : []),
+      ...(manageCatalog(me) ? [{ href: '/programmes', icon: 'list', label: 'nav_programmes' }] : []),
     ] },
     ...(admin ? [{ label: 'nav_admin', icon: 'shield', items: [
       { href: '/users', icon: 'users', label: 'nav_users' },

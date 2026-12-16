@@ -5,7 +5,7 @@ import { AnomalyReport, api, Count, Stats } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
-import { canWrite, initials } from '@/lib/util';
+import { canWrite, initials, isProvince } from '@/lib/util';
 
 function Bars({ items, color, lang, cols }: { items: Count[]; color: string; lang: string; cols?: boolean }) {
   const max = Math.max(1, ...items.map((i) => i.count));
@@ -49,7 +49,7 @@ export default function Dashboard() {
           ? <Link className="btn hero-btn" href="/beneficiaries/new"><Icon name="form" />{t('cta')}</Link>
           : <span className="pill" style={{ background: 'rgba(255,255,255,.2)', color: '#fff', position: 'relative', zIndex: 1 }}><Icon name="eye" size={14} />{t('readonly')}</span>}
       </div>
-      {me.role === 'PROVINCE' && !me.entryOpen && <div className="alert bad" role="status">{t('entryBanner')}</div>}
+      {isProvince(me) && !me.entryOpen && <div className="alert bad" role="status">{t('entryBanner')}</div>}
       <div className="grid g4">
         {kpi('c-brand', 'list', s.total, t('kpi_b'))}
         {kpi('c-brand', 'asso', s.associations, t('kpi_a'))}

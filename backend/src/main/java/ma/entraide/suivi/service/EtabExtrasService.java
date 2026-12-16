@@ -49,14 +49,14 @@ public class EtabExtrasService {
 
     private Etablissement readable(AppUserPrincipal me, Long etabId) {
         Etablissement e = etablissements.findWithRefs(etabId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
-        if (!scope.of(me).contains(e.getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        if (!scope.of(me).sees(e)) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
         return e;
     }
 
     private Etablissement writable(AppUserPrincipal me, Long etabId) {
         Etablissement e = readable(me, etabId);
         if (!Scope.canWrite(me)) throw new ApiException(HttpStatus.FORBIDDEN, "READ_ONLY");
-        if (me.role() == Role.PROVINCE && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
+        if (Scope.isProvince(me) && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
         return e;
     }
 

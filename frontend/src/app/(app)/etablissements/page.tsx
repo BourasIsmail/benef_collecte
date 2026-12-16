@@ -8,7 +8,7 @@ import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useToast } from '@/lib/toast';
-import { pick } from '@/lib/util';
+import { isAdmin, pick, seesProgrammes } from '@/lib/util';
 import { Pager } from '@/components/Pager';
 import { usePaged } from '@/lib/paging';
 
@@ -21,6 +21,7 @@ export default function EtablissementsPage() {
   const toast = useToast();
   const [ref, setRef] = useState<RefData | null>(null);
   const [assos, setAssos] = useState<Association[]>([]);
+  const [pickAssos, setPickAssos] = useState<Association[]>([]);
   const [list, setList] = useState<Etablissement[] | null>(null);
   const [q, setQ] = useState('');
   const [prov, setProv] = useState('');
@@ -31,6 +32,7 @@ export default function EtablissementsPage() {
   const [error, setError] = useState('');
 
   useEffect(() => { api<RefData>('/ref').then(setRef); api<Association[]>('/associations').then(setAssos); }, []);
+  useEffect(() => { if (me && isAdmin(me)) api<Association[]>('/associations?pick=true').then(setPickAssos).catch(() => {}); }, [me]);
   const load = useCallback(() => {
     const p = new URLSearchParams();
     if (q.trim()) p.set('q', q.trim());
@@ -51,7 +53,7 @@ export default function EtablissementsPage() {
   }
 
   if (!me || !ref) return <div className="center"><div className="spinner" /></div>;
-  const admin = me.role === 'ADMIN';
+  const admin = isAdmin(me);
   const catName = (id: number) => { const c = ref.categories.find((x) => x.id === id); return c ? pick(lang, c) : ''; };
 
   return (
@@ -105,7 +107,7 @@ export default function EtablissementsPage() {
         </div>
         <Pager total={pg.total} page={pg.page} size={pg.size} onPage={pg.setPage} onSize={pg.setSize} />
       </div>
-      {dlg?.kind === 'edit' && <EditDialog e={dlg.e} ref_={ref} assocOptions={assocOptions.slice(1)} onClose={() => setDlg(null)} onSaved={() => { setDlg(null); toast(t('etabSaved')); load(); }} />}
+      {dlg?.kind === 'edit' && <EditDialog e={dlg.e} ref_={ref} assocOptions={pickAssos.map((a) => ({ value: String(a.id), label: a.nomAr, hint: pick(lang, { nomFr: a.provinceNomFr, nomAr: a.provinceNomAr }) }))} onClose={() => setDlg(null)} onSaved={() => { setDlg(null); toast(t('etabSaved')); load(); }} />}
       {dlg?.kind === 'delete' && <DeleteDialog e={dlg.e} onClose={() => setDlg(null)} onDone={(m) => { setDlg(null); toast(m); load(); }} />}
     </>
   );
@@ -113,6 +115,8 @@ export default function EtablissementsPage() {
 
 function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissement | null; ref_: RefData; assocOptions: { value: string; label: string }[]; onClose: () => void; onSaved: () => void }) {
   const { t, lang, err } = useI18n();
+  const { me } = useAuth();
+  const withProgs = !!me && seesProgrammes(me);
   const [assoc, setAssoc] = useState(e ? String(e.associationId) : '');
   const [catId, setCatId] = useState<number | null>(e?.categoryId ?? null);
   const [nom, setNom] = useState(e?.nomAr ?? '');
@@ -124,7 +128,7 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { api<Programme[]>('/programmes?includeInactive=true').then(setProgs); }, []);
+  useEffect(() => { if (withProgs) api<Programme[]>('/programmes?includeInactive=true').then(setProgs); }, [withProgs]);
   const catProgs = progs.filter((p) => p.categoryId === catId && (p.actif || progIds.includes(p.id)));
   function chooseCat(id: number) {
     setCatId(id);
@@ -144,7 +148,7 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
     if (!assoc) { setError(err('ASSOCIATION_NOT_FOUND')); return; }
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
     setBusy(true); setError('');
-    const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null, programmeIds: progIds, prestationIds: prestIds };
+    const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null, ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
     try {
       if (e) await api('/etablissements/' + e.id, { method: 'PUT', body }); else await api('/etablissements', { method: 'POST', body });
       onSaved();
@@ -163,7 +167,7 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
             <label key={c.id} className="cb radio"><input type="radio" name="cat" checked={catId === c.id} onChange={() => chooseCat(c.id)} /><span>{pick(lang, c)}</span></label>
           ))}
         </fieldset>
-        <fieldset className="catset">
+        {withProgs && <fieldset className="catset">
           <legend>{t('etab_programmes')}</legend>
           {catId === null && <p className="muted" style={{ margin: 0 }}>{t('etab_chooseCat')}</p>}
           {catId !== null && catProgs.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('etab_noProgramme')}</p>}
@@ -179,7 +183,7 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
               )}
             </div>
           ))}
-        </fieldset>
+        </fieldset>}
         <label>{t('etabType')}<input id="etabType" type="text" dir="rtl" maxLength={255} value={type} onChange={(ev) => setType(ev.target.value)} /></label>
         <label>{t('etabLicense')}<input id="etabLicense" type="text" dir="ltr" maxLength={40} value={lic} onChange={(ev) => setLic(ev.target.value)} /></label>
         {error && <div className="alert bad" role="alert">{error}</div>}

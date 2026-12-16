@@ -150,7 +150,7 @@ public class SuiviService {
     private Beneficiary readable(AppUserPrincipal me, Long beneficiaryId) {
         Beneficiary b = beneficiaries.findById(beneficiaryId).filter(x -> "ACTIF".equals(x.getStatut()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
-        if (!scope.of(me).contains(b.getEtablissement().getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        if (!Scope.seesSuivi(me) || !scope.of(me).sees(b.getEtablissement())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
         if (!FicheCodec.appliesCape(b.getEtablissement()) && !history.hadCape(beneficiaryId)) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_NOT_AVAILABLE");
         return b;
     }
@@ -165,7 +165,7 @@ public class SuiviService {
     private Beneficiary writableCape(AppUserPrincipal me, Long beneficiaryId) {
         Beneficiary b = visibleCape(me, beneficiaryId);
         if (!Scope.canWrite(me)) throw new ApiException(HttpStatus.FORBIDDEN, "READ_ONLY");
-        if (me.role() == Role.PROVINCE && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
+        if (Scope.isProvince(me) && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
         return b;
     }
 

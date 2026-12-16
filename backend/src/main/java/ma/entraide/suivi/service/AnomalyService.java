@@ -24,12 +24,13 @@ public class AnomalyService {
         var q = em.createNativeQuery("select b.id, b.nom_fr, b.prenom_fr, b.nom_ar, b.prenom_ar, e.nom_ar, a.nom_ar, p.nom_fr, p.nom_ar, cast(b.fiche as char), c.code "
                 + "from beneficiaires b join etablissements e on e.id = b.etablissement_id join categories c on c.id = e.category_id "
                 + "join associations a on a.id = e.association_id join provinces p on p.id = a.province_id "
-                + "where b.statut = 'ACTIF' and c.code in (:cats) and (:all = true or p.id in (:ids)) "
+                + "where b.statut = 'ACTIF' and c.code in (:cats) and (:all = true or p.id in (:ids)) and (:dom = 'ALL' or (:dom = 'CAPE' and c.code = 'cape') or (:dom = 'EPS' and c.code <> 'cape')) "
                 + "order by p.nom_fr, a.nom_ar, e.nom_ar, b.nom_fr, b.prenom_fr");
         var cats = new java.util.HashSet<>(Fiche.CATEGORIES); cats.add(FicheCape.CODE);
         q.setParameter("cats", cats);
         q.setParameter("all", v.all());
         q.setParameter("ids", v.ids());
+        q.setParameter("dom", v.dom());
         List<Object[]> rows = q.getResultList();
         Map<String, Long> byField = new LinkedHashMap<>();
         List<AnomalyDto> items = new ArrayList<>();

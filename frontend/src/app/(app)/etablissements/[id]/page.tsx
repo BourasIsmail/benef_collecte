@@ -8,7 +8,7 @@ import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/lib/toast';
-import { canWrite, fmtDate, fmtDateTime, pick } from '@/lib/util';
+import { canWrite, fmtDate, fmtDateTime, pick, seesProgrammes } from '@/lib/util';
 import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, SuiviFile } from '@/lib/suivi';
 
 interface Subvention { id: number; annee: number; montant: number; updatedAt: string; updatedBy?: string }
@@ -74,7 +74,7 @@ export default function EtablissementPage() {
       </div>
       {error && <div className="alert bad" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="card">
+      {seesProgrammes(me) && <div className="card">
         <div className="head"><h2>{t('etab_programmes')}</h2></div>
         {mine.length === 0 && <p className="muted">{t('etab_none')}</p>}
         <div style={{ display: 'grid', gap: 8 }}>
@@ -86,7 +86,7 @@ export default function EtablissementPage() {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
 
       <div className="card" style={{ marginTop: 16 }}>
         <div className="head"><h2>{t('sub_title')}</h2>{write && <button className="btn primary sm" type="button" onClick={() => setSubDlg({ s: null })}><Icon name="form" size={14} />{t('sub_add')}</button>}</div>
