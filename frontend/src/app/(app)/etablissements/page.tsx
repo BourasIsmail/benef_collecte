@@ -1,11 +1,12 @@
 'use client';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { api, ApiError, Association, Etablissement, Programme, RefData } from '@/lib/api';
+import { api, ApiError, Association, Etablissement, Personnel, Programme, RefData } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
+import { MapPicker } from '@/components/MapPicker';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useToast } from '@/lib/toast';
 import { isAdmin, pick, seesProgrammes } from '@/lib/util';
@@ -107,13 +108,13 @@ export default function EtablissementsPage() {
         </div>
         <Pager total={pg.total} page={pg.page} size={pg.size} onPage={pg.setPage} onSize={pg.setSize} />
       </div>
-      {dlg?.kind === 'edit' && <EditDialog e={dlg.e} ref_={ref} assocOptions={pickAssos.map((a) => ({ value: String(a.id), label: a.nomAr, hint: pick(lang, { nomFr: a.provinceNomFr, nomAr: a.provinceNomAr }) }))} onClose={() => setDlg(null)} onSaved={() => { setDlg(null); toast(t('etabSaved')); load(); }} />}
+      {dlg?.kind === 'edit' && <EditDialog e={dlg.e} ref_={ref} assocs={pickAssos} assocOptions={pickAssos.map((a) => ({ value: String(a.id), label: a.nomAr, hint: pick(lang, { nomFr: a.provinceNomFr, nomAr: a.provinceNomAr }) }))} onClose={() => setDlg(null)} onSaved={() => { setDlg(null); toast(t('etabSaved')); load(); }} />}
       {dlg?.kind === 'delete' && <DeleteDialog e={dlg.e} onClose={() => setDlg(null)} onDone={(m) => { setDlg(null); toast(m); load(); }} />}
     </>
   );
 }
 
-function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissement | null; ref_: RefData; assocOptions: { value: string; label: string }[]; onClose: () => void; onSaved: () => void }) {
+function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Etablissement | null; ref_: RefData; assocs: Association[]; assocOptions: { value: string; label: string }[]; onClose: () => void; onSaved: () => void }) {
   const { t, lang, err } = useI18n();
   const { me } = useAuth();
   const withProgs = !!me && seesProgrammes(me);
@@ -125,8 +126,35 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
   const [progs, setProgs] = useState<Programme[]>([]);
   const [progIds, setProgIds] = useState<number[]>(e?.programmeIds ?? []);
   const [prestIds, setPrestIds] = useState<number[]>(e?.prestationIds ?? []);
+  const [nomFr, setNomFr] = useState(e?.nomFr ?? '');
+  const [code, setCode] = useState(e?.code ?? '');
+  const [tel, setTel] = useState(e?.telephone ?? '');
+  const [fax, setFax] = useState(e?.fax ?? '');
+  const [adresse, setAdresse] = useState(e?.adresse ?? '');
+  const [resp, setResp] = useState(e?.responsableId ? String(e.responsableId) : '');
+  const [staff, setStaff] = useState<Personnel[]>([]);
+  const [milieu, setMilieu] = useState(e?.milieu ?? '');
+  const [typeLocal, setTypeLocal] = useState(e?.typeLocal ?? '');
+  const [util, setUtil] = useState(e?.utilisation ?? '');
+  const [loyer, setLoyer] = useState<string>(e?.loyer == null ? '' : e.loyer ? 'oui' : 'non');
+  const [payeur, setPayeur] = useState(e?.loyerPayeur ?? '');
+  const [montant, setMontant] = useState(e?.loyerMontant != null ? String(e.loyerMontant) : '');
+  const [etat, setEtat] = useState(e?.etatConstruction ?? '');
+  const [lat, setLat] = useState(e?.latitude != null ? String(e.latitude) : '');
+  const [lng, setLng] = useState(e?.longitude != null ? String(e.longitude) : '');
+  const [geoMsg, setGeoMsg] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const curAssoc = assocs.find((a) => String(a.id) === assoc);
+  const curProv = ref_.provinces.find((p) => p.id === (curAssoc?.provinceId ?? e?.provinceId));
+  const curRegion = ref_.regions.find((r) => r.id === curProv?.regionId);
+
+  useEffect(() => { if (e) api<Personnel[]>('/personnel?etablissementId=' + e.id).then(setStaff).catch(() => {}); }, [e]);
+  function myPosition() {
+    setGeoMsg('');
+    if (!navigator.geolocation) { setGeoMsg(t('et_posDenied')); return; }
+    navigator.geolocation.getCurrentPosition((g) => { setLat(g.coords.latitude.toFixed(6)); setLng(g.coords.longitude.toFixed(6)); }, () => setGeoMsg(t('et_posDenied')), { timeout: 10000 });
+  }
 
   useEffect(() => { if (withProgs) api<Programme[]>('/programmes?includeInactive=true').then(setProgs); }, [withProgs]);
   const catProgs = progs.filter((p) => p.categoryId === catId && (p.actif || progIds.includes(p.id)));
@@ -148,7 +176,10 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
     if (!assoc) { setError(err('ASSOCIATION_NOT_FOUND')); return; }
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
     setBusy(true); setError('');
-    const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null, ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
+    const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
+      nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp ? Number(resp) : null, milieu, typeLocal, utilisation: util, etatConstruction: etat,
+      loyer: loyer === '' ? null : loyer === 'oui', loyerPayeur: loyer === 'oui' ? payeur : null, loyerMontant: loyer === 'oui' && montant !== '' ? Number(montant) : null,
+      latitude: lat === '' ? null : Number(lat), longitude: lng === '' ? null : Number(lng), ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
     try {
       if (e) await api('/etablissements/' + e.id, { method: 'PUT', body }); else await api('/etablissements', { method: 'POST', body });
       onSaved();
@@ -157,10 +188,39 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
   }
 
   return (
-    <Modal title={e ? t('etabEdit') : t('etabAdd')} onClose={onClose}>
+    <Modal title={e ? t('etabEdit') : t('etabAdd')} onClose={onClose} wide>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label><span>{t('fAssociation')}<span className="req" aria-hidden="true">*</span></span><SearchSelect id="etabAssociation" options={assocOptions} value={assoc} onChange={setAssoc} placeholder={t('chooseAssociation')} /></label>
-        <label><span>{t('etabName')}<span className="req" aria-hidden="true">*</span></span><input id="etabName" type="text" dir="rtl" required maxLength={255} value={nom} onChange={(ev) => setNom(ev.target.value)} /></label>
+        <h3 style={{ margin: 0 }}>{t('et_ident')}</h3>
+        <div className="grid2">
+          <label><span>{t('et_nomFr')}<span className="req" aria-hidden="true">*</span></span><input id="etabNomFr" type="text" required maxLength={255} value={nomFr} onChange={(ev) => setNomFr(ev.target.value)} /></label>
+          <label><span>{t('etabName')}<span className="req" aria-hidden="true">*</span></span><input id="etabName" type="text" dir="rtl" required maxLength={255} value={nom} onChange={(ev) => setNom(ev.target.value)} /></label>
+          <label>{t('et_code')}<input type="text" dir="ltr" maxLength={40} value={code} onChange={(ev) => setCode(ev.target.value)} /></label>
+          <label><span>{t('et_adresse')}<span className="req" aria-hidden="true">*</span></span><input type="text" required maxLength={255} value={adresse} onChange={(ev) => setAdresse(ev.target.value)} /></label>
+          <label>{t('et_tel')}<input type="tel" dir="ltr" maxLength={20} placeholder="0600000000" value={tel} onChange={(ev) => setTel(ev.target.value)} /></label>
+          <label>{t('et_fax')}<input type="tel" dir="ltr" maxLength={20} value={fax} onChange={(ev) => setFax(ev.target.value)} /></label>
+          <label>{t('et_resp')}
+            <select value={resp} disabled={!e} onChange={(ev) => setResp(ev.target.value)}>
+              <option value="">{t('pl_choose')}</option>
+              {staff.map((p) => <option key={p.id} value={p.id}>{p.nomCompletFr}</option>)}
+            </select>
+            {!e && <small className="hint">{t('et_respHint')}</small>}
+          </label>
+          <label><span>{t('et_milieu')}<span className="req" aria-hidden="true">*</span></span>
+            <select id="etabMilieu" required value={milieu} onChange={(ev) => setMilieu(ev.target.value)}><option value="">{t('pl_choose')}</option>{['URBAIN', 'RURAL'].map((k) => <option key={k} value={k}>{t('et_milieu_' + k)}</option>)}</select></label>
+          <label><span>{t('et_typeLocal')}<span className="req" aria-hidden="true">*</span></span>
+            <select id="etabTypeLocal" required value={typeLocal} onChange={(ev) => setTypeLocal(ev.target.value)}><option value="">{t('pl_choose')}</option>{['CENTRE_SOCIAL', 'DEPOT'].map((k) => <option key={k} value={k}>{t('et_tl_' + k)}</option>)}</select></label>
+          <label><span>{t('et_util')}<span className="req" aria-hidden="true">*</span></span>
+            <select id="etabUtil" required value={util} onChange={(ev) => setUtil(ev.target.value)}><option value="">{t('pl_choose')}</option>{['UTILISE', 'NON_UTILISE', 'PARTIELLEMENT'].map((k) => <option key={k} value={k}>{t('et_ut_' + k)}</option>)}</select></label>
+          <label><span>{t('et_etat')}<span className="req" aria-hidden="true">*</span></span>
+            <select id="etabEtat" required value={etat} onChange={(ev) => setEtat(ev.target.value)}><option value="">{t('pl_choose')}</option>{['BON', 'MOYEN', 'MAUVAIS'].map((k) => <option key={k} value={k}>{t('et_ec_' + k)}</option>)}</select></label>
+          <label><span>{t('et_loyer')}<span className="req" aria-hidden="true">*</span></span>
+            <select id="etabLoyer" required value={loyer} onChange={(ev) => setLoyer(ev.target.value)}><option value="">{t('pl_choose')}</option><option value="oui">{t('et_yes')}</option><option value="non">{t('et_no')}</option></select></label>
+          {loyer === 'oui' && <>
+            <label><span>{t('et_payeur')}<span className="req" aria-hidden="true">*</span></span><input id="etabPayeur" type="text" required maxLength={255} value={payeur} onChange={(ev) => setPayeur(ev.target.value)} /></label>
+            <label><span>{t('et_montant')}<span className="req" aria-hidden="true">*</span></span><input id="etabMontant" type="number" dir="ltr" required min={0} step="0.01" value={montant} onChange={(ev) => setMontant(ev.target.value)} /></label>
+          </>}
+        </div>
         <fieldset className="catset">
           <legend>{t('assocCategories')}<span className="req" aria-hidden="true">*</span> <small>({t('assocCategoriesHint')})</small></legend>
           {ref_.categories.map((c) => (
@@ -186,6 +246,15 @@ function EditDialog({ e, ref_, assocOptions, onClose, onSaved }: { e: Etablissem
         </fieldset>}
         <label>{t('etabType')}<input id="etabType" type="text" dir="rtl" maxLength={255} value={type} onChange={(ev) => setType(ev.target.value)} /></label>
         <label>{t('etabLicense')}<input id="etabLicense" type="text" dir="ltr" maxLength={40} value={lic} onChange={(ev) => setLic(ev.target.value)} /></label>
+        <h3 style={{ margin: 0 }}>{t('et_loc')}</h3>
+        <div className="grid2">
+          <div><span className="muted" style={{ fontSize: 13 }}>{t('et_region')}</span><div><b style={{ color: 'var(--ink)' }}>{curRegion ? pick(lang, curRegion) : '—'}</b></div></div>
+          <div><span className="muted" style={{ fontSize: 13 }}>{t('et_provinceDerived')}</span><div><b style={{ color: 'var(--ink)' }}>{curProv ? pick(lang, curProv) : '—'}</b></div></div>
+          <label><span>{t('et_lat')}<span className="req" aria-hidden="true">*</span></span><input id="etabLat" type="number" dir="ltr" required step="any" placeholder="ex: 33.589" value={lat} onChange={(ev) => setLat(ev.target.value)} /></label>
+          <label><span>{t('et_lng')}<span className="req" aria-hidden="true">*</span></span><input id="etabLng" type="number" dir="ltr" required step="any" placeholder="ex: -7.603" value={lng} onChange={(ev) => setLng(ev.target.value)} /></label>
+        </div>
+        <div><button className="btn sm" type="button" onClick={myPosition}><Icon name="pin" size={14} />{t('et_myPos')}</button> <small className="hint">{geoMsg || t('et_mapHint')}</small></div>
+        <MapPicker lat={lat} lng={lng} onPick={(a, b) => { setLat(String(a)); setLng(String(b)); }} />
         {error && <div className="alert bad" role="alert">{error}</div>}
         <div className="actions" style={{ marginTop: 0 }}>
           <button className="btn" type="button" onClick={onClose}>{t('cancel')}</button>

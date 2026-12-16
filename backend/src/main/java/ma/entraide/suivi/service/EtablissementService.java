@@ -27,9 +27,11 @@ public class EtablissementService {
     private final Scope scope;
     private final AuditService audit;
     private final CatalogService catalog;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public EtablissementService(EtablissementRepository repo, AssociationRepository associations,
-                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog) {
+                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.repo = repo; this.associations = associations; this.categories = categories;
         this.beneficiaries = beneficiaries; this.scope = scope; this.audit = audit; this.catalog = catalog;
     }
@@ -41,6 +43,7 @@ public class EtablissementService {
         for (Object[] r : repo.countActiveBeneficiaries()) counts.put((Long) r[0], (Long) r[1]);
         var links = catalog.links();
         boolean progs = Scope.seesProgrammes(me);
+        Map<Long, String> resp = responsables();
         String term = Text.normAr(q);
         return repo.findScoped(v.all(), v.ids(), v.dom()).stream()
                 .filter(e -> includeArchived || e.isActif())
@@ -48,7 +51,7 @@ public class EtablissementService {
                 .filter(e -> provinceId == null || e.getProvince().getId().equals(provinceId))
                 .filter(e -> categoryId == null || e.getCategory().getId().equals(categoryId))
                 .filter(e -> term.isEmpty() || Text.normAr(e.getNomAr()).contains(term) || Text.normAr(e.getAssociation().getNomAr()).contains(term))
-                .map(e -> toDto(e, counts.getOrDefault(e.getId(), 0L), progs ? links.programmes().getOrDefault(e.getId(), List.of()) : List.of(), progs ? links.prestations().getOrDefault(e.getId(), List.of()) : List.of())).toList();
+                .map(e -> toDto(e, resp.get(e.getResponsableId()), counts.getOrDefault(e.getId(), 0L), progs ? links.programmes().getOrDefault(e.getId(), List.of()) : List.of(), progs ? links.prestations().getOrDefault(e.getId(), List.of()) : List.of())).toList();
     }
 
     @Transactional
@@ -60,6 +63,7 @@ public class EtablissementService {
         if (repo.existsByAssociationIdAndNomAr(a.getId(), nom)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
         Etablissement e = new Etablissement();
         fill(e, a, c, nom, r);
+        details(e, r, false);
         repo.save(e);
         catalog.setLinks(e.getId(), c.getId(), Scope.seesProgrammes(me) ? r.programmeIds() : null, Scope.seesProgrammes(me) ? r.prestationIds() : null, false);
         audit.log(me.email(), "ETABLISSEMENT_CREATED", "Etablissement", e.getId(), nom);
@@ -75,6 +79,7 @@ public class EtablissementService {
         String nom = Text.clean(r.nomAr());
         if (repo.existsByAssociationIdAndNomArAndIdNot(a.getId(), nom, id)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
         fill(e, a, c, nom, r);
+        details(e, r, true);
         catalog.setLinks(id, c.getId(), Scope.seesProgrammes(me) ? r.programmeIds() : null, Scope.seesProgrammes(me) ? r.prestationIds() : null, true);
         audit.log(me.email(), "ETABLISSEMENT_UPDATED", "Etablissement", id, nom);
         return dtoWithLinks(me, e, beneficiaries.countByEtablissementId(id));
@@ -111,6 +116,66 @@ public class EtablissementService {
         return c;
     }
 
+    /** Names of the persons chosen as "responsable du centre" (only those, not the whole personnel table). */
+    private Map<Long, String> responsables() {
+        Map<Long, String> m = new HashMap<>();
+        jdbc.query("select p.id, p.nom_complet_fr from personnel p join etablissements e on e.responsable_id = p.id", rs -> { m.put(rs.getLong(1), rs.getString(2)); });
+        return m;
+    }
+
+    private static ApiException invalid(String field) { return new ApiException(HttpStatus.BAD_REQUEST, "ETAB_INVALID", Map.of("field", field)); }
+
+    private static String req(String s, String field) {
+        String v = s == null ? "" : Text.clean(s);
+        if (v.isEmpty() || v.length() > 255) throw invalid(field);
+        return v;
+    }
+
+    private static String oneOf(String v, java.util.Set<String> allowed, String field) {
+        if (v == null || !allowed.contains(v)) throw invalid(field);
+        return v;
+    }
+
+    private static final java.util.regex.Pattern PHONE = java.util.regex.Pattern.compile("^[0-9+ ]{8,20}$");
+
+    private static String phone(String s, String field) {
+        if (s == null || s.isBlank()) return null;
+        if (!PHONE.matcher(s.trim()).matches()) throw invalid(field);
+        return s.trim();
+    }
+
+    /** Identification, local, rent and location: required together (rent details only when there is a rent). */
+    private void details(Etablissement e, EtablissementRequest r, boolean existing) {
+        e.setNomFr(req(r.nomFr(), "nomFr"));
+        e.setAdresse(req(r.adresse(), "adresse"));
+        String code = blank(r.code());
+        if (code != null && code.length() > 40) throw invalid("code");
+        e.setCode(code);
+        e.setTelephone(phone(r.telephone(), "telephone"));
+        e.setFax(phone(r.fax(), "fax"));
+        e.setMilieu(oneOf(r.milieu(), java.util.Set.of("URBAIN", "RURAL"), "milieu"));
+        e.setTypeLocal(oneOf(r.typeLocal(), java.util.Set.of("CENTRE_SOCIAL", "DEPOT"), "typeLocal"));
+        e.setUtilisation(oneOf(r.utilisation(), java.util.Set.of("UTILISE", "NON_UTILISE", "PARTIELLEMENT"), "utilisation"));
+        e.setEtatConstruction(oneOf(r.etatConstruction(), java.util.Set.of("BON", "MOYEN", "MAUVAIS"), "etatConstruction"));
+        if (r.loyer() == null) throw invalid("loyer");
+        e.setLoyer(r.loyer());
+        if (r.loyer()) {
+            e.setLoyerPayeur(req(r.loyerPayeur(), "loyerPayeur"));
+            if (r.loyerMontant() == null || r.loyerMontant().signum() < 0 || r.loyerMontant().compareTo(new java.math.BigDecimal("10000000")) > 0) throw invalid("loyerMontant");
+            e.setLoyerMontant(r.loyerMontant());
+        } else { e.setLoyerPayeur(null); e.setLoyerMontant(null); }
+        if (r.latitude() == null || r.latitude().doubleValue() < 20 || r.latitude().doubleValue() > 36.5) throw invalid("latitude");
+        if (r.longitude() == null || r.longitude().doubleValue() < -17.5 || r.longitude().doubleValue() > -0.5) throw invalid("longitude");
+        e.setLatitude(r.latitude().setScale(6, java.math.RoundingMode.HALF_UP));
+        e.setLongitude(r.longitude().setScale(6, java.math.RoundingMode.HALF_UP));
+        // the person in charge must be part of this établissement's personnel
+        if (r.responsableId() != null) {
+            if (!existing || jdbc.queryForObject("select count(*) from personnel where id = ? and etablissement_id = ?", Integer.class, r.responsableId(), e.getId()) == 0)
+                throw invalid("responsableId");
+        }
+        e.setResponsableId(r.responsableId());
+    }
+
     private static void fill(Etablissement e, Association a, Category c, String nom, EtablissementRequest r) {
         e.setAssociation(a);
         e.setCategory(c);
@@ -122,14 +187,16 @@ public class EtablissementService {
     private static String blank(String s) { return s == null || s.isBlank() ? null : Text.clean(s); }
 
     private EtablissementDto dtoWithLinks(AppUserPrincipal me, Etablissement e, long count) {
-        if (!Scope.seesProgrammes(me)) return toDto(e, count, List.of(), List.of());
+        if (!Scope.seesProgrammes(me)) return toDto(e, responsables().get(e.getResponsableId()), count, List.of(), List.of());
         var l = catalog.linksOf(e.getId());
-        return toDto(e, count, l.programmes().getOrDefault(e.getId(), List.of()), l.prestations().getOrDefault(e.getId(), List.of()));
+        return toDto(e, responsables().get(e.getResponsableId()), count, l.programmes().getOrDefault(e.getId(), List.of()), l.prestations().getOrDefault(e.getId(), List.of()));
     }
 
-    static EtablissementDto toDto(Etablissement e, long beneficiaryCount, List<Long> programmeIds, List<Long> prestationIds) {
+    static EtablissementDto toDto(Etablissement e, String responsableNom, long beneficiaryCount, List<Long> programmeIds, List<Long> prestationIds) {
         return new EtablissementDto(e.getId(), e.getAssociation().getId(), e.getAssociation().getNomAr(), e.getProvince().getId(),
                 e.getProvince().getNomFr(), e.getProvince().getNomAr(), e.getCategory().getId(), e.getNomAr(),
-                e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount, programmeIds, prestationIds);
+                e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount, programmeIds, prestationIds,
+                e.getNomFr(), e.getCode(), e.getTelephone(), e.getFax(), e.getAdresse(), e.getResponsableId(), responsableNom, e.getMilieu(),
+                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude());
     }
 }

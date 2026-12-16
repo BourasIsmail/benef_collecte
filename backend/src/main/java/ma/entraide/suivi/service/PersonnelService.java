@@ -182,6 +182,8 @@ public class PersonnelService {
                     type, nom.toUpperCase() + " " + prenom, nom.toUpperCase(), prenom, cin, r.sexe(), r.dateNaissance(), lieu, blank(r.situationFamiliale()), r.nombreEnfants(),
                     email, blank(r.telephone()), blank(r.niveauScolaire()), blank(r.diplome()), e.getId(), pp[0], pp[1], date, me.email(), id);
         }
+        // a person who leaves an établissement is no longer its "responsable"
+        jdbc.update("update etablissements set responsable_id = null where responsable_id = ? and id <> ?", id, e.getId());
         audit.log(me.email(), "PERSONNEL_UPDATED", "Personnel", id, cur.nomCompletFr());
         return get(me, id);
     }

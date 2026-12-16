@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
+import { MapPicker } from '@/components/MapPicker';
 import { useToast } from '@/lib/toast';
 import { canWrite, fmtDate, fmtDateTime, pick, seesProgrammes } from '@/lib/util';
 import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, SuiviFile } from '@/lib/suivi';
@@ -73,6 +74,23 @@ export default function EtablissementPage() {
         <Link className="btn" href="/etablissements">{t('etab_back')}</Link>
       </div>
       {error && <div className="alert bad" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <div className="head"><h2>{t('et_info')}</h2></div>
+        <dl className="kv" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: '10px 20px', margin: 0 }}>
+          {([
+            ['et_nomFr', e.nomFr], ['etabName', e.nomAr], ['et_code', e.code], ['et_adresse', e.adresse], ['et_tel', e.telephone], ['et_fax', e.fax], ['et_resp', e.responsableNom],
+            ['et_milieu', e.milieu && t('et_milieu_' + e.milieu)], ['et_typeLocal', e.typeLocal && t('et_tl_' + e.typeLocal)], ['et_util', e.utilisation && t('et_ut_' + e.utilisation)],
+            ['et_etat', e.etatConstruction && t('et_ec_' + e.etatConstruction)], ['et_loyer', e.loyer == null ? '' : e.loyer ? t('et_yes') : t('et_no')],
+            ...(e.loyer ? [['et_payeur', e.loyerPayeur], ['et_montant', e.loyerMontant != null ? e.loyerMontant.toLocaleString('fr-FR') + ' MAD' : '']] : []),
+          ] as [string, string | undefined][]).map(([k, v]) => (
+            <div key={k}><dt className="muted" style={{ fontSize: 12 }}>{t(k)}</dt><dd style={{ margin: 0, color: 'var(--ink)', fontWeight: 600 }} dir="auto">{v || '—'}</dd></div>
+          ))}
+        </dl>
+        {e.latitude != null && e.longitude != null
+          ? <div style={{ marginTop: 14 }}><MapPicker lat={String(e.latitude)} lng={String(e.longitude)} readOnly height={260} /></div>
+          : <p className="muted" style={{ marginBottom: 0 }}>{t('et_noPos')}</p>}
+      </div>
 
       {seesProgrammes(me) && <div className="card">
         <div className="head"><h2>{t('etab_programmes')}</h2></div>

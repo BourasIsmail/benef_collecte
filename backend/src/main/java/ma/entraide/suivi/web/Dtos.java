@@ -29,10 +29,16 @@ public final class Dtos {
 
     public record EtablissementRequest(@NotNull Long associationId, @NotNull Long categoryId,
                                        @NotBlank @Size(max = 255) String nomAr, @Size(max = 255) String typeEtablissement,
-                                       @Size(max = 40) String numeroLicence, List<Long> programmeIds, List<Long> prestationIds) {}
+                                       @Size(max = 40) String numeroLicence, List<Long> programmeIds, List<Long> prestationIds,
+                                       String nomFr, String code, String telephone, String fax, String adresse, Long responsableId, String milieu,
+                                       String typeLocal, String utilisation, Boolean loyer, String loyerPayeur, java.math.BigDecimal loyerMontant,
+                                       String etatConstruction, java.math.BigDecimal latitude, java.math.BigDecimal longitude) {}
     public record EtablissementDto(Long id, Long associationId, String associationNom, Long provinceId, String provinceNomFr,
                                    String provinceNomAr, Long categoryId, String nomAr, String typeEtablissement,
-                                   String numeroLicence, boolean actif, long beneficiaryCount, List<Long> programmeIds, List<Long> prestationIds) {}
+                                   String numeroLicence, boolean actif, long beneficiaryCount, List<Long> programmeIds, List<Long> prestationIds,
+                                   String nomFr, String code, String telephone, String fax, String adresse, Long responsableId, String responsableNom, String milieu,
+                                   String typeLocal, String utilisation, Boolean loyer, String loyerPayeur, java.math.BigDecimal loyerMontant,
+                                   String etatConstruction, java.math.BigDecimal latitude, java.math.BigDecimal longitude) {}
 
     // ---- beneficiaries (a beneficiary belongs to an établissement)
     public record BeneficiaryRequest(
