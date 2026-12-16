@@ -24,6 +24,7 @@ public class PersonnelService {
     public static final String ENTRAIDE = "ENTRAIDE", EXTERNE = "EXTERNE";
     public static final Set<String> TYPES = Set.of("DIRECTEUR", "EDUCATEUR", "ASSISTANT_SOCIAL", "ENSEIGNANT", "ANIMATEUR", "PSYCHOLOGUE",
             "MEDECIN_INFIRMIER", "AGENT_ADMINISTRATIF", "AGENT_SERVICE", "AUTRE");
+    static final Set<String> STATUTS = Set.of("ASSOCIATION", "AUTRE_SECTEUR", "PROMOTION_NATIONALE", "VOLONTAIRE_ETRANGER");
     static final Set<String> SITUATIONS = Set.of("CELIBATAIRE", "MARIE", "DIVORCE", "VEUF");
     static final Set<String> NIVEAUX = Set.of("AUCUN", "PRIMAIRE", "COLLEGE", "LYCEE", "BAC", "BAC2", "BAC3", "BAC5", "DOCTORAT");
     static final Set<String> DIPLOMES = Set.of("AUCUN", "CERTIFICAT", "TECHNICIEN", "TECHNICIEN_SUPERIEUR", "LICENCE", "MASTER", "INGENIEUR", "DOCTORAT", "AUTRE");
@@ -36,11 +37,13 @@ public class PersonnelService {
                                String email, String telephone, String niveauScolaire, String diplome, String ppr, String matricule,
                                String gradeAr, String gradeFr, String echelle, Long etablissementId, String etablissementNom, String associationNom,
                                Long provinceId, String provinceNomFr, String provinceNomAr, Long programmeId, String programmeNomFr, String programmeNomAr,
-                               Long prestationId, String prestationNomFr, String prestationNomAr, LocalDate dateAffectation) {}
+                               Long prestationId, String prestationNomFr, String prestationNomAr, LocalDate dateAffectation,
+                               String statutAdministratif, String statutSecteur, String statutOrganisme) {}
 
     public record PersonnelRequest(Long etablissementId, String typePersonnel, String nom, String prenom, String cin, String sexe, LocalDate dateNaissance,
                                    String lieuNaissance, String situationFamiliale, Integer nombreEnfants, String email, String telephone,
-                                   String niveauScolaire, String diplome, Long programmeId, Long prestationId, LocalDate dateAffectation) {}
+                                   String niveauScolaire, String diplome, Long programmeId, Long prestationId, LocalDate dateAffectation,
+                                   String statutAdministratif, String statutSecteur, String statutOrganisme) {}
 
     private static final String SELECT = "select pe.*, e.nom_ar etab_nom, a.nom_ar asso_nom, p.id prov_id, p.nom_fr prov_fr, p.nom_ar prov_ar, "
             + "pg.nom_fr pg_fr, pg.nom_ar pg_ar, pt.nom_fr pt_fr, pt.nom_ar pt_ar "
@@ -116,7 +119,8 @@ public class PersonnelService {
                 rs.getString("prov_fr"), rs.getString("prov_ar"),
                 progs ? (Long) rs.getObject("programme_id") : null, progs ? rs.getString("pg_fr") : null, progs ? rs.getString("pg_ar") : null,
                 progs ? (Long) rs.getObject("prestation_id") : null, progs ? rs.getString("pt_fr") : null, progs ? rs.getString("pt_ar") : null,
-                rs.getObject("date_affectation", LocalDate.class));
+                rs.getObject("date_affectation", LocalDate.class),
+                rs.getString("statut_administratif"), rs.getString("statut_secteur"), rs.getString("statut_organisme"));
     }
 
     // ---- write
@@ -147,9 +151,10 @@ public class PersonnelService {
         if (jdbc.queryForObject("select count(*) from personnel where cin = ?", Integer.class, cin) > 0) throw new ApiException(HttpStatus.CONFLICT, "PERSONNEL_CIN_EXISTS");
         Long[] pp = programme(me, e, r.programmeId(), r.prestationId(), null, null);
         Long id = insert("insert into personnel (categorie, type_personnel, nom_complet_fr, nom, prenom, cin, sexe, date_naissance, lieu_naissance, situation_familiale, nombre_enfants, "
-                        + "email, telephone, niveau_scolaire, diplome, etablissement_id, programme_id, prestation_id, date_affectation, created_by) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        + "email, telephone, niveau_scolaire, diplome, etablissement_id, programme_id, prestation_id, date_affectation, statut_administratif, statut_secteur, statut_organisme, created_by) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 EXTERNE, type, nom.toUpperCase() + " " + prenom, nom.toUpperCase(), prenom, cin, r.sexe(), r.dateNaissance(), lieu, blank(r.situationFamiliale()), r.nombreEnfants(),
-                email, blank(r.telephone()), blank(r.niveauScolaire()), blank(r.diplome()), e.getId(), pp[0], pp[1], r.dateAffectation() == null ? LocalDate.now() : r.dateAffectation(), me.email());
+                email, blank(r.telephone()), blank(r.niveauScolaire()), blank(r.diplome()), e.getId(), pp[0], pp[1], r.dateAffectation() == null ? LocalDate.now() : r.dateAffectation(),
+                r.statutAdministratif(), statutSecteur(r), statutOrganisme(r), me.email());
         audit.log(me.email(), "PERSONNEL_CREATED", "Personnel", id, nom + " " + prenom);
         return get(me, id);
     }
@@ -178,9 +183,9 @@ public class PersonnelService {
             validate(r, cin, email);
             if (jdbc.queryForObject("select count(*) from personnel where cin = ? and id <> ?", Integer.class, cin, id) > 0) throw new ApiException(HttpStatus.CONFLICT, "PERSONNEL_CIN_EXISTS");
             jdbc.update("update personnel set type_personnel=?, nom_complet_fr=?, nom=?, prenom=?, cin=?, sexe=?, date_naissance=?, lieu_naissance=?, situation_familiale=?, nombre_enfants=?, "
-                            + "email=?, telephone=?, niveau_scolaire=?, diplome=?, etablissement_id=?, programme_id=?, prestation_id=?, date_affectation=?, updated_at=now(3), updated_by=? where id=?",
+                            + "email=?, telephone=?, niveau_scolaire=?, diplome=?, etablissement_id=?, programme_id=?, prestation_id=?, date_affectation=?, statut_administratif=?, statut_secteur=?, statut_organisme=?, updated_at=now(3), updated_by=? where id=?",
                     type, nom.toUpperCase() + " " + prenom, nom.toUpperCase(), prenom, cin, r.sexe(), r.dateNaissance(), lieu, blank(r.situationFamiliale()), r.nombreEnfants(),
-                    email, blank(r.telephone()), blank(r.niveauScolaire()), blank(r.diplome()), e.getId(), pp[0], pp[1], date, me.email(), id);
+                    email, blank(r.telephone()), blank(r.niveauScolaire()), blank(r.diplome()), e.getId(), pp[0], pp[1], date, r.statutAdministratif(), statutSecteur(r), statutOrganisme(r), me.email(), id);
         }
         // a person who leaves an établissement is no longer its "responsable"
         jdbc.update("update etablissements set responsable_id = null where responsable_id = ? and id <> ?", id, e.getId());
@@ -241,6 +246,19 @@ public class PersonnelService {
         if (blank(r.situationFamiliale()) != null && !SITUATIONS.contains(r.situationFamiliale())) throw invalid("situationFamiliale");
         if (blank(r.niveauScolaire()) != null && !NIVEAUX.contains(r.niveauScolaire())) throw invalid("niveauScolaire");
         if (blank(r.diplome()) != null && !DIPLOMES.contains(r.diplome())) throw invalid("diplome");
+        if (r.statutAdministratif() == null || !STATUTS.contains(r.statutAdministratif())) throw invalid("statutAdministratif");
+        if ("AUTRE_SECTEUR".equals(r.statutAdministratif()) && statutSecteur(r) == null) throw invalid("statutSecteur");
+        if ("VOLONTAIRE_ETRANGER".equals(r.statutAdministratif()) && statutOrganisme(r) == null) throw invalid("statutOrganisme");
+    }
+
+    /** « Secteur » is only kept for "autre secteur", « organisme » only for a foreign volunteer. */
+    private static String statutSecteur(PersonnelRequest r) {
+        String v = "AUTRE_SECTEUR".equals(r.statutAdministratif()) && r.statutSecteur() != null ? Text.clean(r.statutSecteur()) : "";
+        return v.isEmpty() ? null : v.length() > 190 ? v.substring(0, 190) : v;
+    }
+    private static String statutOrganisme(PersonnelRequest r) {
+        String v = "VOLONTAIRE_ETRANGER".equals(r.statutAdministratif()) && r.statutOrganisme() != null ? Text.clean(r.statutOrganisme()) : "";
+        return v.isEmpty() ? null : v.length() > 190 ? v.substring(0, 190) : v;
     }
 
     private static ApiException invalid(String field) { return new ApiException(HttpStatus.BAD_REQUEST, "PERSONNEL_INVALID", Map.of("field", field)); }

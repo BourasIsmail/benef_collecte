@@ -84,6 +84,7 @@ export interface Personnel {
   niveauScolaire?: string; diplome?: string; ppr?: string; matricule?: string; gradeAr?: string; gradeFr?: string; echelle?: string;
   etablissementId: number; etablissementNom: string; associationNom: string; provinceId: number; provinceNomFr: string; provinceNomAr: string;
   programmeId?: number; programmeNomFr?: string; programmeNomAr?: string; prestationId?: number; prestationNomFr?: string; prestationNomAr?: string; dateAffectation: string;
+  statutAdministratif?: string; statutSecteur?: string; statutOrganisme?: string;
 }
 export interface SrhProvince { id: number; nameAr?: string; nameFr?: string }
 export interface SrhPerson { ppr: string; matricule?: string; nameAr?: string; nameFr?: string; gradeAr?: string; gradeFr?: string; echelle?: string; alreadyImported: boolean }

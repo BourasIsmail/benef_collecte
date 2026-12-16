@@ -85,7 +85,7 @@ export default function EtablissementsPage() {
         {error && <div className="alert bad" style={{ marginTop: 12 }} role="alert">{error}</div>}
         <div className="tablewrap">
           <table>
-            <thead><tr><th>{t('colEtablissement')}</th><th>{t('colAssociation')}</th><th>{t('colProvince')}</th><th>{t('colCategories')}</th><th>{t('colType')}</th><th>{t('colLicense')}</th><th>{t('colBeneficiaries')}</th>{admin && <th />}</tr></thead>
+            <thead><tr><th>{t('colEtablissement')}</th><th>{t('colAssociation')}</th><th>{t('colProvince')}</th><th>{t('colCategories')}</th><th>{t('colType')}</th><th>{t('colLicense')}</th><th>{t('colBeneficiaries')}</th><th /></tr></thead>
             <tbody>
               {pg.rows?.map((e) => (
                 <tr key={e.id}>
@@ -96,11 +96,12 @@ export default function EtablissementsPage() {
                   <td className="ar" style={{ color: 'var(--ink)' }}>{e.typeEtablissement ?? '–'}</td>
                   <td dir="ltr" style={{ textAlign: 'start' }}>{e.numeroLicence ?? '–'}</td>
                   <td><span className="pill ok">{e.beneficiaryCount}</span></td>
-                  {admin && <td><div className="row-actions">
-                    {!e.actif && <button className="btn sm" type="button" onClick={() => setActive(e, true)}>{t('unarchive')}</button>}
+                  <td><div className="row-actions">
+                    <Link className="btn sm" href={`/etablissements/${e.id}`}><Icon name="eye" size={14} />{t('details')}</Link>
+                    {admin && <>{!e.actif && <button className="btn sm" type="button" onClick={() => setActive(e, true)}>{t('unarchive')}</button>}
                     <button className="btn sm" type="button" onClick={() => setDlg({ kind: 'edit', e })}><Icon name="edit" size={14} />{t('edit')}</button>
-                    <button className="btn sm danger" type="button" onClick={() => setDlg({ kind: 'delete', e })}><Icon name="trash" size={14} />{t('delete')}</button>
-                  </div></td>}
+                    <button className="btn sm danger" type="button" onClick={() => setDlg({ kind: 'delete', e })}><Icon name="trash" size={14} />{t('delete')}</button></>}
+                  </div></td>
                 </tr>
               ))}
               {list && list.length === 0 && <tr><td colSpan={8} className="muted">{t('empty')}</td></tr>}

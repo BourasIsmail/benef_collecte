@@ -9,7 +9,7 @@ import { Pager } from '@/components/Pager';
 import { SearchSelect } from '@/components/SearchSelect';
 import { usePaged } from '@/lib/paging';
 import { useToast } from '@/lib/toast';
-import { DIPLOMES, NIVEAUX, normName, PERSONNEL_TYPES, SITUATIONS } from '@/lib/personnel';
+import { DIPLOMES, NIVEAUX, normName, PERSONNEL_TYPES, SITUATIONS, STATUTS } from '@/lib/personnel';
 import { canWrite, fmtDate, isAdmin, isProvince, pick, seesProgrammes } from '@/lib/util';
 
 type Dlg = { kind: 'form'; p: Personnel | null } | { kind: 'import' } | { kind: 'delete'; p: Personnel } | null;
@@ -177,6 +177,9 @@ function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: 
   const [children, setChildren] = useState(p?.nombreEnfants != null ? String(p.nombreEnfants) : '');
   const [email, setEmail] = useState(p?.email ?? '');
   const [phone, setPhone] = useState(p?.telephone ?? '');
+  const [statut, setStatut] = useState(p?.statutAdministratif ?? '');
+  const [secteur, setSecteur] = useState(p?.statutSecteur ?? '');
+  const [organisme, setOrganisme] = useState(p?.statutOrganisme ?? '');
   const [niveau, setNiveau] = useState(p?.niveauScolaire ?? '');
   const [diplome, setDiplome] = useState(p?.diplome ?? '');
   const [prog, setProg] = useState(p?.programmeId ? String(p.programmeId) : '');
@@ -193,7 +196,7 @@ function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: 
     const body = {
       etablissementId: Number(etab), typePersonnel: typeP, dateAffectation: date,
       programmeId: prog ? Number(prog) : null, prestationId: prest ? Number(prest) : null,
-      ...(ext ? { nom, prenom, cin, sexe, dateNaissance: dob, lieuNaissance: pob, situationFamiliale: sf || null, nombreEnfants: children === '' ? null : Number(children), email, telephone: phone || null, niveauScolaire: niveau || null, diplome: diplome || null } : {}),
+      ...(ext ? { nom, prenom, cin, sexe, dateNaissance: dob, lieuNaissance: pob, situationFamiliale: sf || null, nombreEnfants: children === '' ? null : Number(children), email, telephone: phone || null, niveauScolaire: niveau || null, diplome: diplome || null, statutAdministratif: statut, statutSecteur: statut === 'AUTRE_SECTEUR' ? secteur : null, statutOrganisme: statut === 'VOLONTAIRE_ETRANGER' ? organisme : null } : {}),
     };
     try {
       if (p) await api('/personnel/' + p.id, { method: 'PUT', body }); else await api('/personnel', { method: 'POST', body });
@@ -228,6 +231,18 @@ function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: 
             <label>{t('pl_children')}<input type="number" min={0} max={30} value={children} onChange={(e) => setChildren(e.target.value)} /></label>
             <label><span>{t('pl_email')}<span className="req" aria-hidden="true">*</span></span><input type="email" dir="ltr" required maxLength={190} placeholder="email@entraide.ma" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
             <label>{t('pl_phone')}<input type="tel" dir="ltr" maxLength={20} placeholder="0600000000" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+          </div>
+          <h3 style={{ margin: 0 }}>{t('pl_statut')}</h3>
+          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend className="hint">{t('pl_statut')}<span className="req" aria-hidden="true">*</span></legend>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+              {STATUTS.map((k) => <label key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, border: '1px solid var(--line, #ddd)', borderRadius: 8, padding: '8px 12px' }}>
+                <input type="radio" name="statut" required style={{ width: 'auto' }} checked={statut === k} onChange={() => setStatut(k)} /><span>{t('pl_st_' + k)}</span></label>)}
+            </div>
+          </fieldset>
+          <div className="grid2">
+            {statut === 'AUTRE_SECTEUR' && <label><span>{t('pl_secteur')}<span className="req" aria-hidden="true">*</span></span><input type="text" required maxLength={190} value={secteur} onChange={(e) => setSecteur(e.target.value)} /></label>}
+            {statut === 'VOLONTAIRE_ETRANGER' && <label><span>{t('pl_organisme')}<span className="req" aria-hidden="true">*</span></span><input type="text" required maxLength={190} value={organisme} onChange={(e) => setOrganisme(e.target.value)} /></label>}
           </div>
           <h3 style={{ margin: 0 }}>{t('pl_formation')}</h3>
           <div className="grid2">
