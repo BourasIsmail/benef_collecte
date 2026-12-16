@@ -9,6 +9,7 @@ import { Modal } from '@/components/Modal';
 import { MapPicker } from '@/components/MapPicker';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useToast } from '@/lib/toast';
+import { FICHE_CATEGORIES } from '@/lib/fiche';
 import { isAdmin, pick, seesProgrammes } from '@/lib/util';
 import { Pager } from '@/components/Pager';
 import { usePaged } from '@/lib/paging';
@@ -140,11 +141,14 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const [payeur, setPayeur] = useState(e?.loyerPayeur ?? '');
   const [montant, setMontant] = useState(e?.loyerMontant != null ? String(e.loyerMontant) : '');
   const [etat, setEtat] = useState(e?.etatConstruction ?? '');
+  const [fd, setFd] = useState(!!e?.ficheDetaillee);
   const [lat, setLat] = useState(e?.latitude != null ? String(e.latitude) : '');
   const [lng, setLng] = useState(e?.longitude != null ? String(e.longitude) : '');
   const [geoMsg, setGeoMsg] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const catCode = ref_.categories.find((c) => c.id === catId)?.code;
+  const showFd = !!catCode && catCode !== 'cape' && !FICHE_CATEGORIES.includes(catCode);
   const curAssoc = assocs.find((a) => String(a.id) === assoc);
   const curProv = ref_.provinces.find((p) => p.id === (curAssoc?.provinceId ?? e?.provinceId));
   const curRegion = ref_.regions.find((r) => r.id === curProv?.regionId);
@@ -177,7 +181,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
     setBusy(true); setError('');
     const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
-      nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp ? Number(resp) : null, milieu, typeLocal, utilisation: util, etatConstruction: etat,
+      nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp ? Number(resp) : null, milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
       loyer: loyer === '' ? null : loyer === 'oui', loyerPayeur: loyer === 'oui' ? payeur : null, loyerMontant: loyer === 'oui' && montant !== '' ? Number(montant) : null,
       latitude: lat === '' ? null : Number(lat), longitude: lng === '' ? null : Number(lng), ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
     try {
@@ -214,6 +218,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
             <select id="etabUtil" required value={util} onChange={(ev) => setUtil(ev.target.value)}><option value="">{t('pl_choose')}</option>{['UTILISE', 'NON_UTILISE', 'PARTIELLEMENT'].map((k) => <option key={k} value={k}>{t('et_ut_' + k)}</option>)}</select></label>
           <label><span>{t('et_etat')}<span className="req" aria-hidden="true">*</span></span>
             <select id="etabEtat" required value={etat} onChange={(ev) => setEtat(ev.target.value)}><option value="">{t('pl_choose')}</option>{['BON', 'MOYEN', 'MAUVAIS'].map((k) => <option key={k} value={k}>{t('et_ec_' + k)}</option>)}</select></label>
+          {showFd && <label className="full" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" style={{ width: 'auto' }} checked={fd} onChange={(ev) => setFd(ev.target.checked)} /><span>{t('et_fd')}</span></label>}
           <label><span>{t('et_loyer')}<span className="req" aria-hidden="true">*</span></span>
             <select id="etabLoyer" required value={loyer} onChange={(ev) => setLoyer(ev.target.value)}><option value="">{t('pl_choose')}</option><option value="oui">{t('et_yes')}</option><option value="non">{t('et_no')}</option></select></label>
           {loyer === 'oui' && <>

@@ -166,6 +166,8 @@ public class EtablissementService {
         } else { e.setLoyerPayeur(null); e.setLoyerMontant(null); }
         if (r.latitude() == null || r.latitude().doubleValue() < 20 || r.latitude().doubleValue() > 36.5) throw invalid("latitude");
         if (r.longitude() == null || r.longitude().doubleValue() < -17.5 || r.longitude().doubleValue() > -0.5) throw invalid("longitude");
+        // exception: asks the detailed fiche although outside the 3 categories (meaningless for CAPE, which has its own fiche)
+        e.setFicheDetaillee(Boolean.TRUE.equals(r.ficheDetaillee()) && !FicheCodec.appliesCape(e) && !(e.getCategory() != null && Fiche.CATEGORIES.contains(e.getCategory().getCode())));
         e.setLatitude(r.latitude().setScale(6, java.math.RoundingMode.HALF_UP));
         e.setLongitude(r.longitude().setScale(6, java.math.RoundingMode.HALF_UP));
         // the person in charge must be part of this établissement's personnel
@@ -197,6 +199,6 @@ public class EtablissementService {
                 e.getProvince().getNomFr(), e.getProvince().getNomAr(), e.getCategory().getId(), e.getNomAr(),
                 e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount, programmeIds, prestationIds,
                 e.getNomFr(), e.getCode(), e.getTelephone(), e.getFax(), e.getAdresse(), e.getResponsableId(), responsableNom, e.getMilieu(),
-                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude());
+                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude(), e.isFicheDetaillee());
     }
 }

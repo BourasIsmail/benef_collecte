@@ -81,7 +81,7 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
 
   const catCode = useMemo(() => (selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId)?.code : undefined), [selectedEtab, ref]);
   const isCape = catCode === CAPE_CODE;
-  const needsFiche = !!catCode && FICHE_CATEGORIES.includes(catCode);
+  const needsFiche = !isCape && ((!!catCode && FICHE_CATEGORIES.includes(catCode)) || !!selectedEtab?.ficheDetaillee);
 
   async function submit(e: FormEvent) {
     e.preventDefault();

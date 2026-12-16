@@ -29,6 +29,7 @@ public class Etablissement {
     @Column(name = "etat_construction") private String etatConstruction;
     private java.math.BigDecimal latitude;
     private java.math.BigDecimal longitude;
+    @Column(name = "fiche_detaillee") private boolean ficheDetaillee;
     private boolean actif = true;
     @Column(name = "created_at") private LocalDateTime createdAt;
     @Column(name = "updated_at") private LocalDateTime updatedAt;

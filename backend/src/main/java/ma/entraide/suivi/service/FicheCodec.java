@@ -18,7 +18,8 @@ public class FicheCodec {
     public FicheCodec(ObjectMapper mapper) { this.mapper = mapper; }
 
     public static boolean applies(Etablissement e) {
-        return e.getCategory() != null && Fiche.CATEGORIES.contains(e.getCategory().getCode());
+        if (e.getCategory() == null || appliesCape(e)) return false;
+        return Fiche.CATEGORIES.contains(e.getCategory().getCode()) || e.isFicheDetaillee();
     }
 
     public static boolean appliesCape(Etablissement e) {
