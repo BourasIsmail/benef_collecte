@@ -29,7 +29,7 @@ public class HistoryService {
         this.assignments = assignments; this.beneficiaries = beneficiaries; this.scope = scope; this.mapper = mapper;
     }
 
-    private static String code(Etablissement e) { return e.getCategory() == null ? null : e.getCategory().getCode(); }
+    private static String code(Etablissement e) { return FicheCodec.categoryCode(e); }
 
     private BeneficiaryAssignment open(Long beneficiaryId, Etablissement e, LocalDate from, String by) {
         BeneficiaryAssignment a = new BeneficiaryAssignment();

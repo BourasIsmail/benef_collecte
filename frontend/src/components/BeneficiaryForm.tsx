@@ -79,7 +79,8 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const complete = f.associationId && f.etablissementId && f.nomFr.trim() && f.prenomFr.trim() && f.nomAr.trim() && f.prenomAr.trim() && f.dateNaissance && f.sexe;
   const catName = useMemo(() => { const c = selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId) : undefined; return c ? pick(lang, c) : ''; }, [selectedEtab, ref, lang]);
 
-  const catCode = useMemo(() => (selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId)?.code : undefined), [selectedEtab, ref]);
+  // a CAPE centre of another category (exception) is handled as CAPE
+  const catCode = useMemo(() => (selectedEtab?.cape ? CAPE_CODE : selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId)?.code : undefined), [selectedEtab, ref]);
   const isCape = catCode === CAPE_CODE;
   const needsFiche = !!catCode && FICHE_CATEGORIES.includes(catCode);
 

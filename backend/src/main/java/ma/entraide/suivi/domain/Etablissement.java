@@ -29,6 +29,8 @@ public class Etablissement {
     @Column(name = "etat_construction") private String etatConstruction;
     private java.math.BigDecimal latitude;
     private java.math.BigDecimal longitude;
+    /** CAPE centre: true for the CAPE category, and for the exceptions flagged by hand. */
+    private boolean cape;
     private boolean actif = true;
     @Column(name = "created_at") private LocalDateTime createdAt;
     @Column(name = "updated_at") private LocalDateTime updatedAt;

@@ -19,8 +19,8 @@ public class StatsService {
     /** Perimeter filter on the province of the établissement (alias p). */
     private static final String SCOPE = "(:all = true or p.id in (:ids))";
     /** Domain filter on the établissement (alias e): ALL, EPS (everything but CAPE) or CAPE only. */
-    private static final String DOM = "(:dom = 'ALL' or (:dom = 'CAPE' and e.category_id = :cape) or (:dom = 'EPS' and e.category_id <> :cape))";
-    private static final String DOM_CAT = "(:dom = 'ALL' or (:dom = 'CAPE' and c.id = :cape) or (:dom = 'EPS' and c.id <> :cape))";
+    private static final String DOM = "(:dom = 'ALL' or (:dom = 'CAPE' and e.cape = 1) or (:dom = 'EPS' and e.cape = 0))";
+    private static final String DOM_CAT = "(:dom = 'ALL' or (:dom = 'EPS' and c.id <> :cape) or (:dom = 'CAPE' and exists (select 1 from etablissements ex where ex.category_id = c.id and ex.cape = 1)))";
 
     @SuppressWarnings("unchecked")
     private List<Object[]> rows(String sql, Scope.View v) {
@@ -29,7 +29,7 @@ public class StatsService {
         q.setParameter("ids", v.ids());
         if (sql.contains(":dom")) {
             q.setParameter("dom", v.dom());
-            q.setParameter("cape", capeId());
+            if (sql.contains(":cape")) q.setParameter("cape", capeId());
         }
         return q.getResultList();
     }

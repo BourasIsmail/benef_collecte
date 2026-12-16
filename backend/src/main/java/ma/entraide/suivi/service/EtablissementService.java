@@ -63,6 +63,7 @@ public class EtablissementService {
         if (repo.existsByAssociationIdAndNomAr(a.getId(), nom)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
         Etablissement e = new Etablissement();
         fill(e, a, c, nom, r);
+        e.setCape(capeFlag(me, c, r.cape(), false));
         details(e, r, false);
         repo.save(e);
         catalog.setLinks(e.getId(), c.getId(), Scope.seesProgrammes(me) ? r.programmeIds() : null, Scope.seesProgrammes(me) ? r.prestationIds() : null, false);
@@ -78,7 +79,11 @@ public class EtablissementService {
         Category c = category(me, r.categoryId());
         String nom = Text.clean(r.nomAr());
         if (repo.existsByAssociationIdAndNomArAndIdNot(a.getId(), nom, id)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
+        boolean wasCape = e.isCape();
         fill(e, a, c, nom, r);
+        e.setCape(capeFlag(me, c, r.cape(), wasCape));
+        if (e.isCape() != wasCape)   // the stays already recorded follow the new nature of the centre (the suivi stays readable)
+            jdbc.update("update beneficiary_assignments set category_code = ? where etablissement_id = ?", e.isCape() ? "cape" : c.getCode(), id);
         details(e, r, true);
         catalog.setLinks(id, c.getId(), Scope.seesProgrammes(me) ? r.programmeIds() : null, Scope.seesProgrammes(me) ? r.prestationIds() : null, true);
         audit.log(me.email(), "ETABLISSEMENT_UPDATED", "Etablissement", id, nom);
@@ -112,7 +117,7 @@ public class EtablissementService {
 
     private Category category(AppUserPrincipal me, Long id) {
         Category c = categories.findById(id).filter(Category::isActif).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CATEGORIES"));
-        if (!scope.of(me).domainOk(c.getCode())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
+        if (!scope.of(me).categoryOk(c.getCode())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
         return c;
     }
 
@@ -121,6 +126,19 @@ public class EtablissementService {
         Map<Long, String> m = new HashMap<>();
         jdbc.query("select p.id, p.nom_complet_fr from personnel p join etablissements e on e.responsable_id = p.id", rs -> { m.put(rs.getLong(1), rs.getString(2)); });
         return m;
+    }
+
+    /**
+     * CAPE centre: always for the CAPE category, always for the CAPE administrator, never for the EPS one;
+     * the national ADMIN flags the exceptions (a centre of another category that is a CAPE centre).
+     */
+    private static boolean capeFlag(AppUserPrincipal me, Category c, Boolean asked, boolean current) {
+        if (FicheCape.CODE.equals(c.getCode())) return true;
+        return switch (Scope.domain(me.role())) {
+            case Scope.CAPE -> true;
+            case Scope.EPS -> false;
+            default -> asked == null ? current : asked;
+        };
     }
 
     private static ApiException invalid(String field) { return new ApiException(HttpStatus.BAD_REQUEST, "ETAB_INVALID", Map.of("field", field)); }
@@ -197,6 +215,6 @@ public class EtablissementService {
                 e.getProvince().getNomFr(), e.getProvince().getNomAr(), e.getCategory().getId(), e.getNomAr(),
                 e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount, programmeIds, prestationIds,
                 e.getNomFr(), e.getCode(), e.getTelephone(), e.getFax(), e.getAdresse(), e.getResponsableId(), responsableNom, e.getMilieu(),
-                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude());
+                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude(), e.isCape());
     }
 }

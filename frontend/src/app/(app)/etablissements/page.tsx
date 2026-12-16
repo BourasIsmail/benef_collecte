@@ -91,7 +91,7 @@ export default function EtablissementsPage() {
                   <td><div className="person"><span className="chip c-brand" style={{ width: 36, height: 36 }}><Icon name="etab" /></span><div><Link href={`/etablissements/${e.id}`} title={t('etab_open')}><b className="ar" style={{ color: 'var(--ink)', fontSize: 14 }}>{e.nomAr}</b></Link>{!e.actif && <div><span className="pill off">{t('etabArchivedTag')}</span></div>}</div></div></td>
                   <td className="ar" style={{ color: 'var(--ink)' }}>{e.associationNom}</td>
                   <td>{pick(lang, { nomFr: e.provinceNomFr, nomAr: e.provinceNomAr })}</td>
-                  <td><span className="pill cat">{catName(e.categoryId)}</span></td>
+                  <td><span className="pill cat">{catName(e.categoryId)}</span>{e.cape && ref.categories.find((x) => x.id === e.categoryId)?.code !== 'cape' && <div><span className="pill" style={{ marginTop: 4 }}>{t('et_capeTag')}</span></div>}</td>
                   <td className="ar" style={{ color: 'var(--ink)' }}>{e.typeEtablissement ?? '–'}</td>
                   <td dir="ltr" style={{ textAlign: 'start' }}>{e.numeroLicence ?? '–'}</td>
                   <td><span className="pill ok">{e.beneficiaryCount}</span></td>
@@ -142,6 +142,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const [etat, setEtat] = useState(e?.etatConstruction ?? '');
   const [lat, setLat] = useState(e?.latitude != null ? String(e.latitude) : '');
   const [lng, setLng] = useState(e?.longitude != null ? String(e.longitude) : '');
+  const [capeFlag, setCapeFlag] = useState(!!e?.cape);
   const [geoMsg, setGeoMsg] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -179,7 +180,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
     const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
       nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp ? Number(resp) : null, milieu, typeLocal, utilisation: util, etatConstruction: etat,
       loyer: loyer === '' ? null : loyer === 'oui', loyerPayeur: loyer === 'oui' ? payeur : null, loyerMontant: loyer === 'oui' && montant !== '' ? Number(montant) : null,
-      latitude: lat === '' ? null : Number(lat), longitude: lng === '' ? null : Number(lng), ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
+      latitude: lat === '' ? null : Number(lat), longitude: lng === '' ? null : Number(lng), cape: capeFlag, ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
     try {
       if (e) await api('/etablissements/' + e.id, { method: 'PUT', body }); else await api('/etablissements', { method: 'POST', body });
       onSaved();
@@ -244,6 +245,17 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
             </div>
           ))}
         </fieldset>}
+        {me && (me.role === 'ADMIN' || me.role === 'ADMIN_CAPE') && (() => {
+          const capeCat = ref_.categories.find((c) => c.id === catId)?.code === 'cape';
+          const forced = capeCat || me.role === 'ADMIN_CAPE';
+          return (
+            <fieldset className="catset">
+              <label className="cb"><input id="etabCape" type="checkbox" checked={forced || capeFlag} disabled={forced} onChange={(ev) => setCapeFlag(ev.target.checked)} /><span>{t('et_cape')}</span></label>
+              <small className="hint">{t('et_capeHint')}</small>
+              {e && e.beneficiaryCount > 0 && !forced && capeFlag !== !!e.cape && <div className="alert bad" role="status">{t('et_capeWarn')}</div>}
+            </fieldset>
+          );
+        })()}
         <label>{t('etabType')}<input id="etabType" type="text" dir="rtl" maxLength={255} value={type} onChange={(ev) => setType(ev.target.value)} /></label>
         <label>{t('etabLicense')}<input id="etabLicense" type="text" dir="ltr" maxLength={40} value={lic} onChange={(ev) => setLic(ev.target.value)} /></label>
         <h3 style={{ margin: 0 }}>{t('et_loc')}</h3>

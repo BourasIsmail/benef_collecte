@@ -101,8 +101,8 @@ public class PersonnelService {
             sb.append("p.id in (").append(String.join(",", Collections.nCopies(v.ids().size(), "?"))).append(")");
             args.addAll(v.ids());
         }
-        if (Scope.CAPE.equals(v.dom())) sb.append(" and c.code = 'cape'");
-        else if (Scope.EPS.equals(v.dom())) sb.append(" and c.code <> 'cape'");
+        if (Scope.CAPE.equals(v.dom())) sb.append(" and e.cape = 1");
+        else if (Scope.EPS.equals(v.dom())) sb.append(" and e.cape = 0");
         return new Where(sb.toString(), args);
     }
 

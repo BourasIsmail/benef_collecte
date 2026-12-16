@@ -174,7 +174,7 @@ public class BeneficiaryService {
         var p = e.getProvince();
         return new BeneficiaryDto(b.getId(), e.getId(), e.getNomAr(), e.getAssociation().getId(), e.getAssociation().getNomAr(),
                 p.getId(), p.getNomFr(), p.getNomAr(), b.getNomFr(), b.getPrenomFr(), b.getNomAr(), b.getPrenomAr(),
-                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, e.getCategory() == null ? null : e.getCategory().getCode(), false);
+                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, FicheCodec.categoryCode(e), false);
     }
 
     /** Same as toDto plus the fiche (single-record reads only: the list stays light). */

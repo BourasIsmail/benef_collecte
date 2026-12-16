@@ -15,7 +15,7 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> 
 
     String JOINS = " from Beneficiary b join fetch b.etablissement e join fetch e.association a join fetch a.province p";
     String FILTER = " where b.statut = 'ACTIF' and (:all = true or p.id in :ids)"
-            + " and (:dom = 'ALL' or (:dom = 'CAPE' and e.category.code = 'cape') or (:dom = 'EPS' and e.category.code <> 'cape'))"
+            + " and (:dom = 'ALL' or (:dom = 'CAPE' and e.cape = true) or (:dom = 'EPS' and e.cape = false))"
             + " and (:etabId is null or e.id = :etabId) and (:assoId is null or a.id = :assoId) and (:provId is null or p.id = :provId)"
             + " and (:catId is null or e.category.id = :catId)"
             + " and (:sexe is null or b.sexe = :sexe) and (:q is null or b.searchText like concat('%', :q, '%'))";

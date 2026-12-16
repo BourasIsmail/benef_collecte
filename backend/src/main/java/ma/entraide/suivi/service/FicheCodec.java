@@ -18,12 +18,15 @@ public class FicheCodec {
     public FicheCodec(ObjectMapper mapper) { this.mapper = mapper; }
 
     public static boolean applies(Etablissement e) {
-        return e.getCategory() != null && Fiche.CATEGORIES.contains(e.getCategory().getCode());
+        return !e.isCape() && e.getCategory() != null && Fiche.CATEGORIES.contains(e.getCategory().getCode());
     }
 
     public static boolean appliesCape(Etablissement e) {
-        return e.getCategory() != null && FicheCape.CODE.equals(e.getCategory().getCode());
+        return e.isCape();
     }
+
+    /** Effective category code: "cape" for any CAPE centre (even when its category is another one). */
+    public static String categoryCode(Etablissement e) { return e.isCape() ? FicheCape.CODE : (e.getCategory() == null ? null : e.getCategory().getCode()); }
 
     /** Any category that carries a fiche (the common one or the CAPE one). */
     public static boolean hasFiche(Etablissement e) { return applies(e) || appliesCape(e); }

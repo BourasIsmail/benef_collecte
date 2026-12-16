@@ -35,6 +35,6 @@ public class RefController {
                 regions.findAll().stream().filter(r -> regionIds.contains(r.getId()))
                         .map(r -> new RegionDto(r.getId(), r.getCode(), r.getNomFr(), r.getNomAr())).toList(),
                 provs.stream().map(p -> new ProvinceDto(p.getId(), p.getCode(), p.getRegion().getId(), p.getNomFr(), p.getNomAr())).toList(),
-                categories.findAll().stream().filter(c -> c.isActif() && v.domainOk(c.getCode())).map(c -> new CategoryDto(c.getId(), c.getCode(), c.getNomFr(), c.getNomAr())).toList());
+                categories.findAll().stream().filter(c -> c.isActif() && v.categoryOk(c.getCode())).map(c -> new CategoryDto(c.getId(), c.getCode(), c.getNomFr(), c.getNomAr())).toList());
     }
 }

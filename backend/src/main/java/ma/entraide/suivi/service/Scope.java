@@ -27,8 +27,10 @@ public class Scope {
             boolean cape = FicheCape.CODE.equals(categoryCode);
             return switch (dom) { case CAPE -> cape; case EPS -> !cape; default -> true; };
         }
+        /** A category can be picked: a CAPE account may use any category (a CAPE centre can be of any category), an EPS account not the CAPE one. */
+        public boolean categoryOk(String categoryCode) { return !EPS.equals(dom) || !FicheCape.CODE.equals(categoryCode); }
         public boolean sees(Etablissement e) {
-            return contains(e.getProvince().getId()) && domainOk(e.getCategory() == null ? null : e.getCategory().getCode());
+            return contains(e.getProvince().getId()) && (switch (dom) { case CAPE -> e.isCape(); case EPS -> !e.isCape(); default -> true; });
         }
     }
 

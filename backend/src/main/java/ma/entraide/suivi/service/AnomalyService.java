@@ -21,10 +21,10 @@ public class AnomalyService {
     @Transactional(readOnly = true)
     public AnomalyReport report(AppUserPrincipal me, int limit) {
         var v = scope.of(me);
-        var q = em.createNativeQuery("select b.id, b.nom_fr, b.prenom_fr, b.nom_ar, b.prenom_ar, e.nom_ar, a.nom_ar, p.nom_fr, p.nom_ar, cast(b.fiche as char), c.code "
+        var q = em.createNativeQuery("select b.id, b.nom_fr, b.prenom_fr, b.nom_ar, b.prenom_ar, e.nom_ar, a.nom_ar, p.nom_fr, p.nom_ar, cast(b.fiche as char), case when e.cape = 1 then 'cape' else c.code end "
                 + "from beneficiaires b join etablissements e on e.id = b.etablissement_id join categories c on c.id = e.category_id "
                 + "join associations a on a.id = e.association_id join provinces p on p.id = a.province_id "
-                + "where b.statut = 'ACTIF' and c.code in (:cats) and (:all = true or p.id in (:ids)) and (:dom = 'ALL' or (:dom = 'CAPE' and c.code = 'cape') or (:dom = 'EPS' and c.code <> 'cape')) "
+                + "where b.statut = 'ACTIF' and (c.code in (:cats) or e.cape = 1) and (:all = true or p.id in (:ids)) and (:dom = 'ALL' or (:dom = 'CAPE' and e.cape = 1) or (:dom = 'EPS' and e.cape = 0)) "
                 + "order by p.nom_fr, a.nom_ar, e.nom_ar, b.nom_fr, b.prenom_fr");
         var cats = new java.util.HashSet<>(Fiche.CATEGORIES); cats.add(FicheCape.CODE);
         q.setParameter("cats", cats);
