@@ -48,7 +48,7 @@ export default function PersonnelPage() {
       <div className="top">
         <div><h1>{t('pl_title')}</h1><p className="sub">{t('pl_sub')}</p></div>
         {write && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {(isAdmin(me) || isProvince(me)) && <button className="btn" type="button" onClick={() => setDlg({ kind: 'import' })}><Icon name="users" size={16} />{t('pl_import')}</button>}
+          {(isAdmin(me) || isProvince(me)) && <button className="btn" type="button" onClick={() => setDlg({ kind: 'import' })}><Icon name="user" size={16} />{t('pl_import')}</button>}
           <button className="btn primary" type="button" onClick={() => setDlg({ kind: 'form', p: null })}><Icon name="form" size={16} />{t('pl_add')}</button>
         </div>}
       </div>
