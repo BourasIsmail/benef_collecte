@@ -96,7 +96,7 @@ svg{flex:none}
 .field{position:relative;flex:1 1 170px;display:flex;align-items:center}
 .field svg{position:absolute;inset-inline-start:12px;color:var(--muted);pointer-events:none}
 .field input[type=text]{padding-inline-start:38px}
-input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-width:0;width:100%}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],input[type=tel],select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-width:0;width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--brand);outline:0;background:var(--surface)}
 .filters select{flex:1 1 200px;width:auto;text-overflow:ellipsis}
 .tablewrap{overflow-x:auto;margin-top:14px}
@@ -225,3 +225,6 @@ a{color:inherit;text-decoration:none}
 .tabs .dd-menu a{border:0;border-radius:10px;padding:10px 12px;background:transparent}
 .tabs .dd-menu a:hover{background:var(--bg,#f1f4ee);color:var(--ink)}
 .tabs .dd-menu a[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}

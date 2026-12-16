@@ -75,3 +75,13 @@ export interface Stats {
 }
 export interface UserRow { id: number; email: string; role: Role; provinceNomFr?: string; regionNomFr?: string; enabled: boolean; mustChangePassword: boolean; lastLogin?: string }
 export interface AuditRow { id: number; at: string; userEmail?: string; action: string; entity?: string; entityId?: number; details?: string }
+
+export interface Personnel {
+  id: number; categorie: 'ENTRAIDE' | 'EXTERNE'; typePersonnel: string; nomCompletFr: string; nomCompletAr?: string; nom?: string; prenom?: string;
+  cin?: string; sexe?: string; dateNaissance?: string; lieuNaissance?: string; situationFamiliale?: string; nombreEnfants?: number; email?: string; telephone?: string;
+  niveauScolaire?: string; diplome?: string; ppr?: string; matricule?: string; gradeAr?: string; gradeFr?: string; echelle?: string;
+  etablissementId: number; etablissementNom: string; associationNom: string; provinceId: number; provinceNomFr: string; provinceNomAr: string;
+  programmeId?: number; programmeNomFr?: string; programmeNomAr?: string; prestationId?: number; prestationNomFr?: string; prestationNomAr?: string; dateAffectation: string;
+}
+export interface SrhProvince { id: number; nameAr?: string; nameFr?: string }
+export interface SrhPerson { ppr: string; matricule?: string; nameAr?: string; nameFr?: string; gradeAr?: string; gradeFr?: string; echelle?: string; alreadyImported: boolean }

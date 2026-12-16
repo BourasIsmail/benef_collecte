@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 @SpringBootApplication
-@EnableConfigurationProperties(AppProperties.class)
+@EnableConfigurationProperties({AppProperties.class, ma.entraide.suivi.suivirh.SuiviRhProperties.class})
 public class SuiviApplication {
     public static void main(String[] args) {
         SpringApplication.run(SuiviApplication.class, args);

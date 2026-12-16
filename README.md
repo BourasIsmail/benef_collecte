@@ -210,3 +210,19 @@ Le tableau de bord affiche une carte « Anomalies » : bénéficiaires des caté
 
 Catégorie `cape` ajoutée par la migration `V4__categorie_cape.sql` (elle n'est volontairement pas dans `seed/categories.json`). Ses bénéficiaires ont une **fiche CAPE** (JSON dans `beneficiaires.fiche`, record `FicheCape`) : identité et pièce d'identité (numéro de dossier, alias, nationalité, lieu de naissance, adresse, type de pièce), situation et prise en charge (visites à domicile, date d'accueil/sortie, difficulté, scolaire, familiale, témoignage), santé et comportement, situation sociale et professionnelle (revenu, couverture), famille et tuteur.
 Obligatoires : numéro de dossier, nationalité, visites à domicile, date d'accueil, situations de difficulté / scolaire / familiale / professionnelle, description physique ; « autre situation familiale » à préciser si choisie ; numéro de pièce si le type n'est pas « sans » (un CIN est saisi dans le champ CIN unique de la fiche principale, les autres numéros sont stockés dans la fiche). Les anomalies du tableau de bord couvrent aussi cette fiche. Les sous-dossiers de suivi (médical, judiciaire, etc.) ne sont pas encore développés.
+
+## Personnel des établissements et intégration SUIVI RH
+
+Page **Structures → Personnel** : agents de l'Entraide Nationale (sélectionnés dans SUIVI RH, identité en lecture seule) et personnel externe (formulaire : identité, formation, affectation). Droits : comme les bénéficiaires (régions en lecture seule, gel de la saisie pour les provinces, périmètre EPS/CAPE respecté ; les comptes CAPE ne voient pas programme/prestation).
+
+L'API SUIVI RH (lecture seule, interne) est appelée **uniquement par le backend** ; configuration dans `.env` (jamais dans Git) :
+
+| Variable | Rôle |
+|---|---|
+| `SUIVIRH_BASE_URL` | URL **interne** sans chemin (pas le domaine public, protégé par Cloudflare) |
+| `SUIVIRH_AUTH` | `hmac` (recommandé) ou `token` |
+| `SUIVIRH_SECRET` / `SUIVIRH_TOKEN` | clé HMAC ou jeton statique selon la méthode |
+| `SUIVIRH_CACHE_TTL` | durée du cache, `PT5M` par défaut (limite SUIVI RH : 120 requêtes/min) |
+
+L'adresse IP du serveur de l'application doit être autorisée par l'administrateur de SUIVI RH, et son horloge synchronisée (NTP, tolérance 60 s). Test depuis la VM :
+`curl -s -o /dev/null -w "%{http_code}\n" -H "Accept: application/json" -H "X-Internal-Secret: $SUIVIRH_TOKEN" http://<hôte-interne>/api/internal/v1/provinces` → `200`.

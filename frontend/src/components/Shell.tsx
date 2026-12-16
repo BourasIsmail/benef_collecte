@@ -53,6 +53,7 @@ export function Shell({ children }: { children: ReactNode }) {
     { label: 'nav_structures', icon: 'etab', items: [
       { href: '/associations', icon: 'asso', label: 'nav_associations' },
       { href: '/etablissements', icon: 'etab', label: 'nav_etablissements' },
+      { href: '/personnel', icon: 'users', label: 'nav_personnel' },
       ...(manageCatalog(me) ? [{ href: '/programmes', icon: 'list', label: 'nav_programmes' }] : []),
     ] },
     ...(admin ? [{ label: 'nav_admin', icon: 'shield', items: [

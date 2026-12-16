@@ -39,3 +39,11 @@ app:
   admin-password: ${APP_ADMIN_PASSWORD:}
   email-domain: ${APP_EMAIL_DOMAIN:entraide.ma}
   files-dir: ${APP_FILES_DIR:./data/files}
+cef:
+  suivirh:   # intégration SUIVI RH (lecture seule) ; valeurs uniquement via l'environnement
+    base-url: ${SUIVIRH_BASE_URL:}
+    auth: ${SUIVIRH_AUTH:hmac}
+    token: ${SUIVIRH_TOKEN:}
+    secret: ${SUIVIRH_SECRET:}
+    cache-ttl: ${SUIVIRH_CACHE_TTL:PT5M}
+    timeout: PT20S

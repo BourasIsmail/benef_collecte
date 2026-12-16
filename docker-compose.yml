@@ -17,6 +17,12 @@ services:
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
       APP_EMAIL_DOMAIN: ${APP_EMAIL_DOMAIN:-entraide.ma}
       APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
+      # Intégration SUIVI RH (lecture seule) : facultative, valeurs dans .env uniquement
+      SUIVIRH_BASE_URL: ${SUIVIRH_BASE_URL:-}
+      SUIVIRH_AUTH: ${SUIVIRH_AUTH:-hmac}
+      SUIVIRH_TOKEN: ${SUIVIRH_TOKEN:-}
+      SUIVIRH_SECRET: ${SUIVIRH_SECRET:-}
+      SUIVIRH_CACHE_TTL: ${SUIVIRH_CACHE_TTL:-PT5M}
     volumes:
       - app_files:/data/files   # pièces jointes du suivi CAPE (à sauvegarder : voir le service backup)
     healthcheck:
