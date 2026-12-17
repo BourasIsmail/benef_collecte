@@ -55,8 +55,8 @@ public class Scope {
     public static boolean manages(AppUserPrincipal p) { return isAdmin(p) || p.role() == Role.PROVINCE_CAPE; }
     /** Province-level account (subject to the entry freeze). */
     public static boolean isProvince(AppUserPrincipal p) { return p.role() == Role.PROVINCE || p.role() == Role.PROVINCE_EPS || p.role() == Role.PROVINCE_CAPE; }
-    /** Programmes and prestations of the établissements (the CAPE suivi records the prestations received). */
-    public static boolean seesProgrammes(AppUserPrincipal p) { return true; }
+    /** Programmes and prestations of the établissements: not for the CAPE accounts. */
+    public static boolean seesProgrammes(AppUserPrincipal p) { return !CAPE.equals(domain(p.role())); }
     /** The CAPE suivi: not for the EPS accounts. */
     public static boolean seesSuivi(AppUserPrincipal p) { return !EPS.equals(domain(p.role())); }
 }

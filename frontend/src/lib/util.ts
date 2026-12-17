@@ -15,8 +15,8 @@ export const manages = (me: Me) => isAdmin(me) || me.role === 'PROVINCE_CAPE';
 export const isAdmin = (me: Me) => me.role === 'ADMIN' || me.role === 'ADMIN_EPS' || me.role === 'ADMIN_CAPE';
 export const isProvince = (me: Me) => me.role === 'PROVINCE' || me.role === 'PROVINCE_EPS' || me.role === 'PROVINCE_CAPE';
 /** Programmes and prestations are not shown to the CAPE accounts; the catalogue is managed by ADMIN and ADMIN_EPS. */
-export const seesProgrammes = (_me: Me) => true;
-export const manageCatalog = (me: Me) => me.role === 'ADMIN' || me.role === 'ADMIN_EPS' || me.role === 'ADMIN_CAPE';
+export const seesProgrammes = (me: Me) => me.role !== 'ADMIN_CAPE' && me.role !== 'PROVINCE_CAPE';
+export const manageCatalog = (me: Me) => me.role === 'ADMIN' || me.role === 'ADMIN_EPS';
 export const canWrite = (me: Me) => me.role !== 'REGIONAL' && !(isProvince(me) && !me.entryOpen);
 export const fmtDate = (iso?: string) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 export const fmtDateTime = (iso?: string) => (iso ? `${fmtDate(iso)} ${iso.slice(11, 16)}` : '');
