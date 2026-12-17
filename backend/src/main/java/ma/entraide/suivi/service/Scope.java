@@ -51,6 +51,8 @@ public class Scope {
     public static boolean canWrite(AppUserPrincipal p) { return p.role() != Role.REGIONAL; }
     /** Administrator of a perimeter (national, all or one domain): manages associations and établissements. */
     public static boolean isAdmin(AppUserPrincipal p) { return p.role() == Role.ADMIN || p.role() == Role.ADMIN_EPS || p.role() == Role.ADMIN_CAPE; }
+    /** Who creates, changes and deletes associations and établissements: the administrators and, within their own province, the CAPE provincial accounts. */
+    public static boolean manages(AppUserPrincipal p) { return isAdmin(p) || p.role() == Role.PROVINCE_CAPE; }
     /** Province-level account (subject to the entry freeze). */
     public static boolean isProvince(AppUserPrincipal p) { return p.role() == Role.PROVINCE || p.role() == Role.PROVINCE_EPS || p.role() == Role.PROVINCE_CAPE; }
     /** Programmes, prestations: not for the CAPE accounts. */

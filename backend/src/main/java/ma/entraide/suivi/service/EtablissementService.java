@@ -28,10 +28,11 @@ public class EtablissementService {
     private final AuditService audit;
     private final CatalogService catalog;
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+    private final SettingsService settings;
 
     public EtablissementService(EtablissementRepository repo, AssociationRepository associations,
-                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc, SettingsService settings) {
+        this.jdbc = jdbc; this.settings = settings;
         this.repo = repo; this.associations = associations; this.categories = categories;
         this.beneficiaries = beneficiaries; this.scope = scope; this.audit = audit; this.catalog = catalog;
     }
@@ -56,8 +57,9 @@ public class EtablissementService {
 
     @Transactional
     public EtablissementDto create(AppUserPrincipal me, EtablissementRequest r) {
-        AssociationService.requireAdmin(me);
+        guard(me);
         Association a = associations.findWithProvince(r.associationId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "ASSOCIATION_NOT_FOUND"));
+        inScope(me, a);
         Category c = category(me, r.categoryId());
         String nom = Text.clean(r.nomAr());
         if (repo.existsByAssociationIdAndNomAr(a.getId(), nom)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
@@ -72,9 +74,10 @@ public class EtablissementService {
 
     @Transactional
     public EtablissementDto update(AppUserPrincipal me, Long id, EtablissementRequest r) {
-        AssociationService.requireAdmin(me);
+        guard(me);
         Etablissement e = find(me, id);
         Association a = associations.findWithProvince(r.associationId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "ASSOCIATION_NOT_FOUND"));
+        inScope(me, a);
         Category c = category(me, r.categoryId());
         String nom = Text.clean(r.nomAr());
         if (repo.existsByAssociationIdAndNomArAndIdNot(a.getId(), nom, id)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
@@ -87,7 +90,7 @@ public class EtablissementService {
 
     @Transactional
     public void setActive(AppUserPrincipal me, Long id, boolean actif) {
-        AssociationService.requireAdmin(me);
+        guard(me);
         Etablissement e = find(me, id);
         e.setActif(actif);
         audit.log(me.email(), actif ? "ETABLISSEMENT_UNARCHIVED" : "ETABLISSEMENT_ARCHIVED", "Etablissement", id, e.getNomAr());
@@ -95,12 +98,22 @@ public class EtablissementService {
 
     @Transactional
     public void delete(AppUserPrincipal me, Long id) {
-        AssociationService.requireAdmin(me);
+        guard(me);
         Etablissement e = find(me, id);
         long n = beneficiaries.countByEtablissementId(id);
         if (n > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_BENEFICIARIES", n);
         repo.delete(e);
         audit.log(me.email(), "ETABLISSEMENT_DELETED", "Etablissement", id, e.getNomAr());
+    }
+
+    /** Writers: administrators, and the CAPE provincial accounts (own province, CAPE category, while the province entry is open). */
+    private void guard(AppUserPrincipal me) {
+        if (!Scope.manages(me)) throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
+        if (Scope.isProvince(me) && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
+    }
+
+    private void inScope(AppUserPrincipal me, Association a) {
+        if (!scope.of(me).contains(a.getProvince().getId())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
     }
 
     /** An établissement outside the caller's domain is invisible to them. */

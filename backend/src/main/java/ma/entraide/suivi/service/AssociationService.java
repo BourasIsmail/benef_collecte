@@ -26,9 +26,11 @@ public class AssociationService {
     private final ProvinceRepository provinces;
     private final Scope scope;
     private final AuditService audit;
+    private final SettingsService settings;
 
     public AssociationService(AssociationRepository repo, EtablissementRepository etablissements, ProvinceRepository provinces,
-                              Scope scope, AuditService audit) {
+                              Scope scope, AuditService audit, SettingsService settings) {
+        this.settings = settings;
         this.repo = repo; this.etablissements = etablissements; this.provinces = provinces; this.scope = scope; this.audit = audit;
     }
 
@@ -40,7 +42,7 @@ public class AssociationService {
         Map<Long, Long> benefCounts = toMap(repo.countBeneficiaries(v.all(), v.ids(), v.dom()));
         String term = Text.normAr(q);
         var withCategory = categoryId == null ? null : repo.idsWithCategory(categoryId);
-        return repo.findScoped(v.all(), v.ids(), pick && Scope.isAdmin(me) ? Scope.ALL : v.dom()).stream()
+        return repo.findScoped(v.all(), v.ids(), pick && Scope.manages(me) ? Scope.ALL : v.dom()).stream()
                 .filter(a -> provinceId == null || a.getProvince().getId().equals(provinceId))
                 .filter(a -> withCategory == null || withCategory.contains(a.getId()))
                 .filter(a -> term.isEmpty() || Text.normAr(a.getNomAr()).contains(term))
@@ -49,8 +51,9 @@ public class AssociationService {
 
     @Transactional
     public AssociationDto create(AppUserPrincipal me, AssociationRequest r) {
-        requireAdmin(me);
+        guard(me);
         Province p = provinces.findById(r.provinceId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "PROVINCE_NOT_FOUND"));
+        inProvince(me, p);
         String nom = Text.clean(r.nomAr());
         if (repo.existsByProvinceIdAndNomAr(p.getId(), nom)) throw new ApiException(HttpStatus.CONFLICT, "ASSOCIATION_EXISTS");
         Association a = new Association();
@@ -63,9 +66,10 @@ public class AssociationService {
 
     @Transactional
     public AssociationDto update(AppUserPrincipal me, Long id, AssociationRequest r) {
-        requireAdmin(me);
+        guard(me);
         Association a = visible(me, id);
         Province p = provinces.findById(r.provinceId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "PROVINCE_NOT_FOUND"));
+        inProvince(me, p);
         String nom = Text.clean(r.nomAr());
         if (repo.existsByProvinceIdAndNomArAndIdNot(p.getId(), nom, id)) throw new ApiException(HttpStatus.CONFLICT, "ASSOCIATION_EXISTS");
         a.setProvince(p);   // its établissements and their beneficiaries follow the association
@@ -76,7 +80,7 @@ public class AssociationService {
 
     @Transactional
     public void delete(AppUserPrincipal me, Long id) {
-        requireAdmin(me);
+        guard(me);
         Association a = visible(me, id);
         long n = etablissements.countByAssociationId(id);
         if (n > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_ETABLISSEMENTS", n);
@@ -86,8 +90,18 @@ public class AssociationService {
 
     private Association visible(AppUserPrincipal me, Long id) {
         Association a = repo.findWithProvince(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
-        if (!repo.inDomain(id, scope.of(me).dom())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        if (!repo.inDomain(id, scope.of(me).dom()) || !scope.of(me).contains(a.getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
         return a;
+    }
+
+    /** Writers: administrators, and the CAPE provincial accounts (while the province entry is open). */
+    private void guard(AppUserPrincipal me) {
+        if (!Scope.manages(me)) throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
+        if (Scope.isProvince(me) && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
+    }
+
+    private void inProvince(AppUserPrincipal me, Province p) {
+        if (!scope.of(me).contains(p.getId())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
     }
 
     static void requireAdmin(AppUserPrincipal me) {

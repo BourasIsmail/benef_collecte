@@ -10,7 +10,7 @@ import { MapPicker } from '@/components/MapPicker';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useToast } from '@/lib/toast';
 import { FICHE_CATEGORIES } from '@/lib/fiche';
-import { isAdmin, pick, seesProgrammes } from '@/lib/util';
+import { manages, pick, seesProgrammes } from '@/lib/util';
 import { Pager } from '@/components/Pager';
 import { usePaged } from '@/lib/paging';
 
@@ -34,7 +34,7 @@ export default function EtablissementsPage() {
   const [error, setError] = useState('');
 
   useEffect(() => { api<RefData>('/ref').then(setRef); api<Association[]>('/associations').then(setAssos); }, []);
-  useEffect(() => { if (me && isAdmin(me)) api<Association[]>('/associations?pick=true').then(setPickAssos).catch(() => {}); }, [me]);
+  useEffect(() => { if (me && manages(me)) api<Association[]>('/associations?pick=true').then(setPickAssos).catch(() => {}); }, [me]);
   const load = useCallback(() => {
     const p = new URLSearchParams();
     if (q.trim()) p.set('q', q.trim());
@@ -55,7 +55,7 @@ export default function EtablissementsPage() {
   }
 
   if (!me || !ref) return <div className="center"><div className="spinner" /></div>;
-  const admin = isAdmin(me);
+  const admin = manages(me);
   const catName = (id: number) => { const c = ref.categories.find((x) => x.id === id); return c ? pick(lang, c) : ''; };
 
   return (
