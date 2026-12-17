@@ -41,7 +41,7 @@ export default function ChangePasswordPage() {
         </div>
         <p className="muted">{t('changePwdIntro')}</p>
         <label>{t('currentPwd')}<input id="current" type="password" autoComplete="current-password" required value={cur} onChange={(e) => setCur(e.target.value)} dir="ltr" /></label>
-        <label>{t('newPwd')}<input id="new" type="password" autoComplete="new-password" required minLength={10} value={next} onChange={(e) => setNext(e.target.value)} dir="ltr" /></label>
+        <label>{t('newPwd')}<input id="new" type="password" autoComplete="new-password" required minLength={12} value={next} onChange={(e) => setNext(e.target.value)} dir="ltr" /></label>
         <label>{t('confirmPwd')}<input id="again" type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} dir="ltr" /></label>
         <p className="hint">{t('pwdRules')}</p>
         {error && <div className="alert bad" role="alert">{error}</div>}

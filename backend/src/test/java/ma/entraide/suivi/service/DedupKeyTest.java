@@ -50,7 +50,8 @@ class DedupKeyTest {
     @Test
     void passwordPolicy() {
         assertTrue(PasswordPolicy.isStrong("Taza#Secure2026"));
-        assertFalse(PasswordPolicy.isStrong("short1A"));
+        assertTrue(PasswordPolicy.isStrong("Abcdefgh1234"));
+        assertFalse(PasswordPolicy.isStrong("Short1Abcde"));
         assertFalse(PasswordPolicy.isStrong("alllowercase123"));
         assertFalse(PasswordPolicy.isStrong("ALLUPPERCASE123"));
         assertFalse(PasswordPolicy.isStrong("NoDigitsHereAtAll"));
