@@ -14,7 +14,7 @@ public enum SuiviType {
     /** Legacy "besoins exprimés": no longer offered by the interface, existing entries are kept. */
     BESOIN(List.of("libelle", "description"), Set.of(), null, false),
     /** Prestations received: programme and prestation come from the catalogue (names are filled in by the server). */
-    PRESTATION(List.of("programmeId", "prestationId", "programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr", "orientation", "serviceInterne", "dateDebut", "statut", "description"), Set.of("dateDebut"), "dateDebut", true);
+    PRESTATION(List.of("etablissementId", "etablissementNom", "etablissementNomFr", "programmeId", "prestationId", "programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr", "orientation", "serviceInterne", "dateDebut", "statut", "description"), Set.of("dateDebut"), "dateDebut", true);
 
     public final List<String> keys;
     public final Set<String> dateKeys;
@@ -28,6 +28,7 @@ public enum SuiviType {
             case SOCIAL -> Map.of("situationDifficulte", Set.of("VIOLENCE", "ABANDON", "NEGLIGENCE", "EXPLOITATION"));
             case JUDICIAIRE -> Map.of("peine", Set.of("CRIMINELLES", "CORRECTIONNELLES", "DE_POLICE"),
                     "peinesCriminelles", Set.of("PEINE_DE_MORT", "RECLUSION", "DETENTION_CRIMINELLE"));
+            case PRESTATION -> Map.of("orientation", Set.of("INTERNE", "EXTERNE"));
             case SCOLAIRE -> Map.of("type", Set.of("MEDICALE", "SCOLAIRE", "JUDICIAIRE", "SOCIAL"));
             default -> Map.of();
         };

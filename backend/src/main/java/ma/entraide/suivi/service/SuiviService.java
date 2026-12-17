@@ -199,19 +199,24 @@ public class SuiviService {
         e.setUpdatedBy(me.email());
     }
 
-    /** Programme and prestation are required, must belong together and to the category of the beneficiary's centre; their names are stored with the entry. */
+    /** Établissement (any of the beneficiary's province), programme and prestation (linked to that établissement) are required; names are stored with the entry. */
     private void prestation(SuiviEntry e, Map<String, String> clean, Map<String, String> bad) {
-        for (String k : List.of("programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr")) clean.remove(k);
-        Long catId = e.getBeneficiary().getEtablissement().getCategory().getId();
-        Long prog = idOf(clean.get("programmeId")), prest = idOf(clean.get("prestationId"));
+        for (String k : List.of("etablissementNom", "etablissementNomFr", "programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr")) clean.remove(k);
+        Long provinceId = e.getBeneficiary().getEtablissement().getProvince().getId();
+        Long etab = idOf(clean.get("etablissementId")), prog = idOf(clean.get("programmeId")), prest = idOf(clean.get("prestationId"));
+        if (etab == null) bad.put("etablissementId", "required");
         if (prog == null) bad.put("programmeId", "required");
         if (prest == null) bad.put("prestationId", "required");
-        if (prog == null || prest == null) return;
-        var rows = jdbc.queryForList("select pg.nom_fr pf, pg.nom_ar pa, pt.nom_fr tf, pt.nom_ar ta from prestations pt join programmes pg on pg.id = pt.programme_id "
-                + "where pt.id = ? and pg.id = ? and pg.category_id = ?", prest, prog, catId);
+        if (etab == null || prog == null || prest == null) return;
+        var rows = jdbc.queryForList("select et.nom_ar ea, et.nom_fr ef, pg.nom_fr pf, pg.nom_ar pa, pt.nom_fr tf, pt.nom_ar ta from etablissements et "
+                + "join associations a on a.id = et.association_id "
+                + "join etablissement_programmes ep on ep.etablissement_id = et.id and ep.programme_id = ? join programmes pg on pg.id = ep.programme_id "
+                + "join etablissement_prestations es on es.etablissement_id = et.id and es.prestation_id = ? join prestations pt on pt.id = es.prestation_id and pt.programme_id = pg.id "
+                + "where et.id = ? and a.province_id = ? and et.actif = true", prog, prest, etab, provinceId);
         if (rows.isEmpty()) { bad.put("prestationId", "invalid"); return; }
         var r = rows.get(0);
-        clean.put("programmeId", String.valueOf(prog)); clean.put("prestationId", String.valueOf(prest));
+        clean.put("etablissementId", String.valueOf(etab)); clean.put("programmeId", String.valueOf(prog)); clean.put("prestationId", String.valueOf(prest));
+        clean.put("etablissementNom", String.valueOf(r.get("ea"))); clean.put("etablissementNomFr", String.valueOf(r.get("ef") == null ? r.get("ea") : r.get("ef")));
         clean.put("programmeNomFr", String.valueOf(r.get("pf"))); clean.put("programmeNomAr", String.valueOf(r.get("pa") == null ? r.get("pf") : r.get("pa")));
         clean.put("prestationNomFr", String.valueOf(r.get("tf"))); clean.put("prestationNomAr", String.valueOf(r.get("ta") == null ? r.get("tf") : r.get("ta")));
     }
@@ -222,19 +227,28 @@ public class SuiviService {
 
     public record PrestationOption(Long id, String nomFr, String nomAr) {}
     public record ProgrammeOption(Long id, String nomFr, String nomAr, List<PrestationOption> prestations) {}
+    public record EtabOption(Long id, String nomAr, String nomFr, String associationNom, List<ProgrammeOption> programmes) {}
 
-    /** Active programmes (with their prestations) of the category of the beneficiary's centre, for the prestation form. */
+    /** Every active établissement of the beneficiary's province (whatever its category) with its programmes and prestations. */
     @Transactional(readOnly = true)
-    public List<ProgrammeOption> prestationOptions(AppUserPrincipal me, Long beneficiaryId) {
+    public List<EtabOption> prestationOptions(AppUserPrincipal me, Long beneficiaryId) {
         Beneficiary b = readable(me, beneficiaryId);
-        Long catId = b.getEtablissement().getCategory().getId();
-        Map<Long, List<PrestationOption>> byProg = new HashMap<>();
-        jdbc.query("select pt.id, pt.programme_id, pt.nom_fr, pt.nom_ar from prestations pt join programmes pg on pg.id = pt.programme_id "
-                + "where pt.actif = true and pg.actif = true and pg.category_id = ? order by pt.nom_fr",
-                rs -> { byProg.computeIfAbsent(rs.getLong(2), k -> new ArrayList<>()).add(new PrestationOption(rs.getLong(1), rs.getString(3), rs.getString(4))); }, catId);
-        return jdbc.query("select id, nom_fr, nom_ar from programmes where actif = true and category_id = ? order by nom_fr",
-                (rs, i) -> new ProgrammeOption(rs.getLong(1), rs.getString(2), rs.getString(3), byProg.getOrDefault(rs.getLong(1), List.of())), catId)
-                .stream().filter(p -> !p.prestations().isEmpty()).toList();
+        Long provinceId = b.getEtablissement().getProvince().getId();
+        Map<Long, Map<Long, List<PrestationOption>>> links = new HashMap<>(); // etab -> programme -> prestations
+        Map<Long, ProgrammeOption> progs = new HashMap<>();
+        jdbc.query("select ep.etablissement_id, pg.id, pg.nom_fr, pg.nom_ar from etablissement_programmes ep join programmes pg on pg.id = ep.programme_id "
+                + "join etablissements et on et.id = ep.etablissement_id join associations a on a.id = et.association_id where a.province_id = ? and pg.actif = true order by pg.nom_fr",
+                rs -> { links.computeIfAbsent(rs.getLong(1), k -> new LinkedHashMap<>()).put(rs.getLong(2), new ArrayList<>());
+                        progs.put(rs.getLong(2), new ProgrammeOption(rs.getLong(2), rs.getString(3), rs.getString(4), null)); }, provinceId);
+        jdbc.query("select es.etablissement_id, pt.programme_id, pt.id, pt.nom_fr, pt.nom_ar from etablissement_prestations es join prestations pt on pt.id = es.prestation_id "
+                + "join etablissements et on et.id = es.etablissement_id join associations a on a.id = et.association_id where a.province_id = ? and pt.actif = true order by pt.nom_fr",
+                rs -> { var m = links.get(rs.getLong(1)); if (m != null && m.containsKey(rs.getLong(2))) m.get(rs.getLong(2)).add(new PrestationOption(rs.getLong(3), rs.getString(4), rs.getString(5))); }, provinceId);
+        return jdbc.query("select et.id, et.nom_ar, et.nom_fr, a.nom_ar from etablissements et join associations a on a.id = et.association_id "
+                + "where a.province_id = ? and et.actif = true order by a.nom_ar, et.nom_ar", (rs, i) -> {
+                    List<ProgrammeOption> list = new ArrayList<>();
+                    links.getOrDefault(rs.getLong(1), Map.of()).forEach((pid, prests) -> { if (!prests.isEmpty()) { var p = progs.get(pid); list.add(new ProgrammeOption(p.id(), p.nomFr(), p.nomAr(), prests)); } });
+                    return new EtabOption(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), list);
+                }, provinceId);
     }
 
     private SuiviEntryDto toDto(SuiviEntry e, List<SuiviFile> fs) {

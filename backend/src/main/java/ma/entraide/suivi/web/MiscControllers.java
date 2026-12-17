@@ -63,7 +63,7 @@ public class MiscControllers {
         }
 
         @GetMapping("/beneficiaries/{id}/prestation-options")
-        public java.util.List<SuiviService.ProgrammeOption> prestationOptions(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.prestationOptions(me, id); }
+        public java.util.List<SuiviService.EtabOption> prestationOptions(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.prestationOptions(me, id); }
         @GetMapping("/beneficiaries/{id}/suivi")
         public Map<String, Long> counts(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.counts(me, id); }
         @GetMapping("/beneficiaries/{id}/suivi/{type}")

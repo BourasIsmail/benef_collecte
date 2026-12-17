@@ -9,7 +9,7 @@ import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/lib/toast';
 import { canWrite, fmtDateTime, fmtDate, todayIso } from '@/lib/util';
-import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, SUIVI, SuiviDef, SuiviEntry, SuiviKind, ProgrammeOption } from '@/lib/suivi';
+import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, SUIVI, SuiviDef, SuiviEntry, SuiviKind, EtabOption } from '@/lib/suivi';
 
 export default function SuiviPage() {
   const { me } = useAuth();
@@ -139,10 +139,11 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
   const { t, lang, err } = useI18n();
   const [data, setData] = useState<Record<string, string>>(entry?.data ?? {});
   const [pending, setPending] = useState<File[]>([]);
-  const [progs, setProgs] = useState<ProgrammeOption[] | null>(def.kind === 'PRESTATION' ? null : []);
-  useEffect(() => { if (def.kind === 'PRESTATION') api<ProgrammeOption[]>(`/beneficiaries/${beneficiaryId}/prestation-options`).then(setProgs).catch(() => setProgs([])); }, [def.kind, beneficiaryId]);
+  const [etabs, setEtabs] = useState<EtabOption[] | null>(def.kind === 'PRESTATION' ? null : []);
+  useEffect(() => { if (def.kind === 'PRESTATION') api<EtabOption[]>(`/beneficiaries/${beneficiaryId}/prestation-options`).then(setEtabs).catch(() => setEtabs([])); }, [def.kind, beneficiaryId]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const curEtab = etabs?.find((x) => String(x.id) === data.etablissementId);
   const room = MAX_FILES_PER_ENTRY - (entry?.files.length ?? 0);
 
   function pick(list: FileList | null) {
@@ -169,17 +170,22 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
     <Modal title={`${lang === 'ar' ? def.ar : def.fr} · ${t(entry ? 'sv_editEntry' : 'sv_newEntry')}`} onClose={onClose}>
       <div className="fields" style={{ maxHeight: '60vh', overflowY: 'auto', paddingInlineEnd: 4 }}>
         {def.kind === 'PRESTATION' && <>
-          <label><span>{t('sv_programme')}<span className="req" aria-hidden="true">*</span></span>
-            <select required value={data.programmeId ?? ''} onChange={(e) => setData({ ...data, programmeId: e.target.value, prestationId: '' })}>
+          <label className="full"><span>{t('sv_etab')}<span className="req" aria-hidden="true">*</span></span>
+            <select required value={data.etablissementId ?? ''} onChange={(e) => setData({ ...data, etablissementId: e.target.value, programmeId: '', prestationId: '' })}>
               <option value="">{t('pl_choose')}</option>
-              {progs?.map((p) => <option key={p.id} value={p.id}>{lang === 'ar' && p.nomAr ? p.nomAr : p.nomFr}</option>)}
+              {etabs?.map((x) => <option key={x.id} value={x.id}>{lang === 'ar' || !x.nomFr ? x.nomAr : x.nomFr} — {x.associationNom}</option>)}
+            </select></label>
+          <label><span>{t('sv_programme')}<span className="req" aria-hidden="true">*</span></span>
+            <select required value={data.programmeId ?? ''} disabled={!data.etablissementId} onChange={(e) => setData({ ...data, programmeId: e.target.value, prestationId: '' })}>
+              <option value="">{t('pl_choose')}</option>
+              {curEtab?.programmes.map((p) => <option key={p.id} value={p.id}>{lang === 'ar' && p.nomAr ? p.nomAr : p.nomFr}</option>)}
             </select></label>
           <label><span>{t('sv_prestation')}<span className="req" aria-hidden="true">*</span></span>
             <select required value={data.prestationId ?? ''} disabled={!data.programmeId} onChange={(e) => setData({ ...data, prestationId: e.target.value })}>
               <option value="">{t('pl_choose')}</option>
-              {progs?.find((p) => String(p.id) === data.programmeId)?.prestations.map((p) => <option key={p.id} value={p.id}>{lang === 'ar' && p.nomAr ? p.nomAr : p.nomFr}</option>)}
+              {curEtab?.programmes.find((p) => String(p.id) === data.programmeId)?.prestations.map((p) => <option key={p.id} value={p.id}>{lang === 'ar' && p.nomAr ? p.nomAr : p.nomFr}</option>)}
             </select></label>
-          {progs && progs.length === 0 && <p className="hint full">{t('sv_noCatalog')}</p>}
+          {curEtab && curEtab.programmes.length === 0 && <p className="hint full">{t('sv_noCatalog')}</p>}
         </>}
         {def.fields.filter((f) => !f.display).map((f) => (
           <label key={f.key} className={f.kind === 'long' ? 'full' : ''}><span>{lang === 'ar' ? f.ar : f.fr}</span>

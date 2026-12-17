@@ -3,6 +3,7 @@ export type SuiviKind = 'MEDICAL' | 'SOCIAL' | 'JUDICIAIRE' | 'SCOLAIRE' | 'ACCO
 export interface SuiviField { key: string; fr: string; ar: string; kind: 'text' | 'long' | 'date' | 'email' | 'select'; options?: SuiviOpt[]; arKey?: string; display?: boolean }
 export interface PrestationOption { id: number; nomFr: string; nomAr?: string }
 export interface ProgrammeOption { id: number; nomFr: string; nomAr?: string; prestations: PrestationOption[] }
+export interface EtabOption { id: number; nomAr: string; nomFr?: string; associationNom: string; programmes: ProgrammeOption[] }
 export interface SuiviOpt { v: string; fr: string; ar: string }
 export interface SuiviDef { kind: SuiviKind; fr: string; ar: string; files: boolean; fields: SuiviField[] }
 
@@ -27,8 +28,8 @@ export const SUIVI: SuiviDef[] = [
     f('preciserAccompagnement', 'Préciser l’accompagnement', 'تحديد المواكبة'), f('nomAccompagnement', 'Nom', 'الاسم'), f('prenomAccompagnement', 'Prénom', 'النسب'),
     f('adresseAccompagnement', 'Adresse', 'العنوان'), f('telephoneAccompagnement', 'Téléphone', 'الهاتف'), f('emailAccompagnement', 'E-mail', 'البريد الإلكتروني', 'email') ] },
   { kind: 'PRESTATION', fr: 'Mes prestations', ar: 'الخدمات', files: true, fields: [
-    { ...f('programmeNomFr', 'Programme', 'البرنامج'), arKey: 'programmeNomAr', display: true }, { ...f('prestationNomFr', 'Prestation', 'الخدمة'), arKey: 'prestationNomAr', display: true },
-    f('orientation', 'Orientation', 'التوجيه'), f('serviceInterne', 'Service interne', 'المصلحة الداخلية'), f('dateDebut', 'Date début', 'تاريخ البداية', 'date'),
+    { ...f('etablissementNomFr', 'Établissement', 'المؤسسة'), arKey: 'etablissementNom', display: true }, { ...f('programmeNomFr', 'Programme', 'البرنامج'), arKey: 'programmeNomAr', display: true }, { ...f('prestationNomFr', 'Prestation', 'الخدمة'), arKey: 'prestationNomAr', display: true },
+    f('orientation', 'Orientation', 'التوجيه', 'select', [o('INTERNE', 'Service interne', 'مصلحة داخلية'), o('EXTERNE', 'Service externe', 'مصلحة خارجية')]), f('serviceInterne', 'Service', 'المصلحة'), f('dateDebut', 'Date début', 'تاريخ البداية', 'date'),
     f('statut', 'Statut prestation', 'حالة الخدمة'), f('description', 'Description', 'الوصف', 'long') ] },
 ];
 
