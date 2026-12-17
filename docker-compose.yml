@@ -17,6 +17,9 @@ services:
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
       APP_EMAIL_DOMAIN: ${APP_EMAIL_DOMAIN:-entraide.ma}
       APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
+      # Provisionnement ponctuel des comptes CAPE provinciaux (voir README) : à retirer après usage
+      APP_PROVISION_CAPE_FILE: ${APP_PROVISION_CAPE_FILE:-}
+      APP_PROVISION_PURGE: ${APP_PROVISION_PURGE:-false}
       # Intégration SUIVI RH (lecture seule) : facultative, valeurs dans .env uniquement
       SUIVIRH_BASE_URL: ${SUIVIRH_BASE_URL:-}
       SUIVIRH_AUTH: ${SUIVIRH_AUTH:-hmac}
@@ -24,6 +27,7 @@ services:
       SUIVIRH_SECRET: ${SUIVIRH_SECRET:-}
       SUIVIRH_CACHE_TTL: ${SUIVIRH_CACHE_TTL:-PT5M}
     volumes:
+      - ./provision:/data/provision:ro   # fichiers de provisionnement ponctuel (hors dépôt)
       - app_files:/data/files   # pièces jointes du suivi CAPE (à sauvegarder : voir le service backup)
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]

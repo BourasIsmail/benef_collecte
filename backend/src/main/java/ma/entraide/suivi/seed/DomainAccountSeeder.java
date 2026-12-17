@@ -16,7 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Accounts of the EPS / CAPE perimeters, created on any start when missing (so an existing database gets them too):
- * admin.eps@ and admin.cape@ (national), and per province {code}.eps@ and {code}.cape@.
+ * admin.eps@ and admin.cape@ (national). Province accounts are not generated any more (see AccountProvisioner).
  * Default password, change mandatory at first login.
  */
 @Component @Order(3)
@@ -42,10 +42,7 @@ public class DomainAccountSeeder implements ApplicationRunner {
             String d = "@" + props.emailDomain();
             add("admin.eps" + d, Role.ADMIN_EPS, null, hash, created);
             add("admin.cape" + d, Role.ADMIN_CAPE, null, hash, created);
-            for (var p : provinces.findAll()) {
-                add(p.getCode() + ".eps" + d, Role.PROVINCE_EPS, p, hash, created);
-                add(p.getCode() + ".cape" + d, Role.PROVINCE_CAPE, p, hash, created);
-            }
+            // province-level EPS / CAPE accounts are no longer generated: the CAPE ones come from AccountProvisioner
         });
         if (created[0] > 0) log.info("{} comptes EPS/CAPE créés (mot de passe par défaut, changement obligatoire).", created[0]);
     }

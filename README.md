@@ -135,6 +135,20 @@ Chaque changement d'établissement d'un bénéficiaire est conservé (table `ben
 - **Audits** : plusieurs par établissement, avec une recommandation et des pièces jointes (PDF, JPEG, PNG, 10 Mo, 5 par audit ; même stockage et mêmes sauvegardes que le suivi CAPE).
 - Subventions et audits : lecture pour tout le périmètre (les régions en lecture seule) ; saisie par l'administrateur et par la province de l'établissement (bloquée si la saisie provinciale est gelée). Ils s'ouvrent depuis le nom de l'établissement dans la liste.
 
+## Comptes CAPE provinciaux (provisionnement ponctuel)
+
+Les comptes par province ne sont plus générés automatiquement (seuls `admin@`, `admin.eps@` et `admin.cape@` existent par défaut). Les comptes `PROVINCE_CAPE` se créent depuis un CSV **hors dépôt** (adresses personnelles), lignes `email;code-province` :
+
+```bash
+mkdir -p provision && cp cape-coordinators.csv provision/     # fichier fourni séparément
+# dans .env :
+#   APP_PROVISION_CAPE_FILE=/data/provision/cape-coordinators.csv
+#   APP_PROVISION_PURGE=true        # supprime TOUS les comptes sauf ADMIN / ADMIN_EPS / ADMIN_CAPE (irréversible : sauvegarde d'abord)
+docker compose up -d --build backend
+```
+
+Les comptes créés reçoivent `APP_DEFAULT_PASSWORD` et doivent le changer à la première connexion. Retirez ensuite les deux variables du `.env` (sans `PURGE`, le fichier ne fait que créer les comptes manquants).
+
 ## Sécurité
 - Cookie de session `HttpOnly`, `SameSite=Strict` (`Secure` si `APP_COOKIE_SECURE=true`, à activer dès que le site est servi en HTTPS). Pas de CSRF classique : API JSON uniquement, cookie `SameSite=Strict`.
 - Chaque requête est filtrée **côté serveur** par périmètre (province / région) ; un compte désactivé ou réinitialisé est effectif immédiatement.
