@@ -9,7 +9,7 @@ import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/lib/toast';
 import { canWrite, fmtDateTime, fmtDate, todayIso } from '@/lib/util';
-import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, SUIVI, SuiviDef, SuiviEntry, SuiviKind } from '@/lib/suivi';
+import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, SUIVI, SuiviDef, SuiviEntry, SuiviKind, ProgrammeOption } from '@/lib/suivi';
 
 export default function SuiviPage() {
   const { me } = useAuth();
@@ -86,12 +86,12 @@ export default function SuiviPage() {
                 </div>}
               </div>
               <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,230px),1fr))', gap: '10px 18px', margin: 0 }}>
-                {def.fields.filter((f) => e.data[f.key]).map((f) => (
+                {def.fields.filter((f) => e.data[f.key]).map((f) => { const raw = lang === 'ar' && f.arKey && e.data[f.arKey] ? e.data[f.arKey] : e.data[f.key]; return (
                   <div key={f.key} style={f.kind === 'long' ? { gridColumn: '1/-1' } : undefined}>
                     <dt className="muted" style={{ fontSize: 12 }}>{lbl(f)}</dt>
-                    <dd style={{ margin: 0, whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{f.kind === 'date' ? fmtDate(e.data[f.key]) : f.kind === 'select' ? (() => { const x = f.options?.find((q) => q.v === e.data[f.key]); return x ? lbl(x) : e.data[f.key]; })() : e.data[f.key]}</dd>
+                    <dd style={{ margin: 0, whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{f.kind === 'date' ? fmtDate(raw) : f.kind === 'select' ? (() => { const x = f.options?.find((q) => q.v === raw); return x ? lbl(x) : raw; })() : raw}</dd>
                   </div>
-                ))}
+                ); })}
               </dl>
               {def.files && (
                 <div>
@@ -139,6 +139,8 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
   const { t, lang, err } = useI18n();
   const [data, setData] = useState<Record<string, string>>(entry?.data ?? {});
   const [pending, setPending] = useState<File[]>([]);
+  const [progs, setProgs] = useState<ProgrammeOption[] | null>(def.kind === 'PRESTATION' ? null : []);
+  useEffect(() => { if (def.kind === 'PRESTATION') api<ProgrammeOption[]>(`/beneficiaries/${beneficiaryId}/prestation-options`).then(setProgs).catch(() => setProgs([])); }, [def.kind, beneficiaryId]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const room = MAX_FILES_PER_ENTRY - (entry?.files.length ?? 0);
@@ -166,7 +168,20 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
   return (
     <Modal title={`${lang === 'ar' ? def.ar : def.fr} · ${t(entry ? 'sv_editEntry' : 'sv_newEntry')}`} onClose={onClose}>
       <div className="fields" style={{ maxHeight: '60vh', overflowY: 'auto', paddingInlineEnd: 4 }}>
-        {def.fields.map((f) => (
+        {def.kind === 'PRESTATION' && <>
+          <label><span>{t('sv_programme')}<span className="req" aria-hidden="true">*</span></span>
+            <select required value={data.programmeId ?? ''} onChange={(e) => setData({ ...data, programmeId: e.target.value, prestationId: '' })}>
+              <option value="">{t('pl_choose')}</option>
+              {progs?.map((p) => <option key={p.id} value={p.id}>{lang === 'ar' && p.nomAr ? p.nomAr : p.nomFr}</option>)}
+            </select></label>
+          <label><span>{t('sv_prestation')}<span className="req" aria-hidden="true">*</span></span>
+            <select required value={data.prestationId ?? ''} disabled={!data.programmeId} onChange={(e) => setData({ ...data, prestationId: e.target.value })}>
+              <option value="">{t('pl_choose')}</option>
+              {progs?.find((p) => String(p.id) === data.programmeId)?.prestations.map((p) => <option key={p.id} value={p.id}>{lang === 'ar' && p.nomAr ? p.nomAr : p.nomFr}</option>)}
+            </select></label>
+          {progs && progs.length === 0 && <p className="hint full">{t('sv_noCatalog')}</p>}
+        </>}
+        {def.fields.filter((f) => !f.display).map((f) => (
           <label key={f.key} className={f.kind === 'long' ? 'full' : ''}><span>{lang === 'ar' ? f.ar : f.fr}</span>
             {f.kind === 'select'
               ? <select value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value })}>

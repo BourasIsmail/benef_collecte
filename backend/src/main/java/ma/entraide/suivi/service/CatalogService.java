@@ -26,7 +26,7 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public List<ProgrammeDto> list(AppUserPrincipal me, Long categoryId, boolean includeInactive) {
-        if (!Scope.seesProgrammes(me)) return List.of();
+        if (!Scope.seesProgrammes(me) && me.role() != ma.entraide.suivi.domain.Role.ADMIN_CAPE) return List.of();
         Map<Long, List<PrestationDto>> byProg = new HashMap<>();
         jdbc.query("select id, programme_id, nom_fr, nom_ar, actif from prestations" + (includeInactive ? "" : " where actif = true") + " order by nom_fr",
                 rs -> { byProg.computeIfAbsent(rs.getLong(2), k -> new ArrayList<>())
@@ -36,6 +36,7 @@ public class CatalogService {
         if (categoryId != null) { sql.append(" and category_id = ?"); args.add(categoryId); }
         if (!includeInactive) sql.append(" and actif = true");
         if (Scope.EPS.equals(Scope.domain(me.role()))) sql.append(" and category_id not in (select id from categories where code = 'cape')");
+        if (Scope.CAPE.equals(Scope.domain(me.role()))) sql.append(" and category_id in (select id from categories where code = 'cape')");
         sql.append(" order by nom_fr");
         return jdbc.query(sql.toString(), (rs, i) -> new ProgrammeDto(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getBoolean(5),
                 byProg.getOrDefault(rs.getLong(1), List.of())), args.toArray());
@@ -162,7 +163,7 @@ public class CatalogService {
 
     /** The catalogue is managed by the ADMIN and the EPS administrator (never the CAPE accounts). */
     static void requireCatalogAdmin(AppUserPrincipal me) {
-        if (me.role() != ma.entraide.suivi.domain.Role.ADMIN && me.role() != ma.entraide.suivi.domain.Role.ADMIN_EPS)
+        if (me.role() != ma.entraide.suivi.domain.Role.ADMIN && me.role() != ma.entraide.suivi.domain.Role.ADMIN_EPS && me.role() != ma.entraide.suivi.domain.Role.ADMIN_CAPE)
             throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
     }
 
@@ -171,7 +172,7 @@ public class CatalogService {
     }
 
     private void checkCategory(AppUserPrincipal me, Long categoryId) {
-        if (Scope.EPS.equals(Scope.domain(me.role())) && isCape(categoryId)) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
+        if ((Scope.EPS.equals(Scope.domain(me.role())) && isCape(categoryId)) || (Scope.CAPE.equals(Scope.domain(me.role())) && !isCape(categoryId))) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
     }
 
     private void checkProgramme(AppUserPrincipal me, Long programmeId) {

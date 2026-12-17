@@ -42,10 +42,11 @@ public class SuiviService {
     private final FileStorage storage;
     private final ObjectMapper mapper;
     private final HistoryService history;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
-    public SuiviService(BeneficiaryRepository beneficiaries, SuiviEntryRepository entries, SuiviFileRepository files, Scope scope,
+    public SuiviService(org.springframework.jdbc.core.JdbcTemplate jdbc, BeneficiaryRepository beneficiaries, SuiviEntryRepository entries, SuiviFileRepository files, Scope scope,
                         SettingsService settings, AuditService audit, FileStorage storage, ObjectMapper mapper, HistoryService history) {
-        this.beneficiaries = beneficiaries; this.entries = entries; this.files = files; this.scope = scope;
+        this.jdbc = jdbc; this.beneficiaries = beneficiaries; this.entries = entries; this.files = files; this.scope = scope;
         this.settings = settings; this.audit = audit; this.storage = storage; this.mapper = mapper; this.history = history;
     }
 
@@ -190,11 +191,50 @@ public class SuiviService {
             if (k.equals("emailAccompagnement") && !v.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) bad.put(k, "invalid");
             clean.put(k, v);
         }
+        if (type == SuiviType.PRESTATION) prestation(e, clean, bad);
         if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_INVALID", bad);
         if (clean.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_EMPTY");
         try { e.setData(mapper.writeValueAsString(clean)); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
         e.setEntryDate(type.mainDateKey != null && clean.containsKey(type.mainDateKey) ? LocalDate.parse(clean.get(type.mainDateKey)) : null);
         e.setUpdatedBy(me.email());
+    }
+
+    /** Programme and prestation are required, must belong together and to the category of the beneficiary's centre; their names are stored with the entry. */
+    private void prestation(SuiviEntry e, Map<String, String> clean, Map<String, String> bad) {
+        for (String k : List.of("programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr")) clean.remove(k);
+        Long catId = e.getBeneficiary().getEtablissement().getCategory().getId();
+        Long prog = idOf(clean.get("programmeId")), prest = idOf(clean.get("prestationId"));
+        if (prog == null) bad.put("programmeId", "required");
+        if (prest == null) bad.put("prestationId", "required");
+        if (prog == null || prest == null) return;
+        var rows = jdbc.queryForList("select pg.nom_fr pf, pg.nom_ar pa, pt.nom_fr tf, pt.nom_ar ta from prestations pt join programmes pg on pg.id = pt.programme_id "
+                + "where pt.id = ? and pg.id = ? and pg.category_id = ?", prest, prog, catId);
+        if (rows.isEmpty()) { bad.put("prestationId", "invalid"); return; }
+        var r = rows.get(0);
+        clean.put("programmeId", String.valueOf(prog)); clean.put("prestationId", String.valueOf(prest));
+        clean.put("programmeNomFr", String.valueOf(r.get("pf"))); clean.put("programmeNomAr", String.valueOf(r.get("pa") == null ? r.get("pf") : r.get("pa")));
+        clean.put("prestationNomFr", String.valueOf(r.get("tf"))); clean.put("prestationNomAr", String.valueOf(r.get("ta") == null ? r.get("tf") : r.get("ta")));
+    }
+
+    private static Long idOf(String s) {
+        try { return s == null ? null : Long.valueOf(s.trim()); } catch (NumberFormatException ex) { return null; }
+    }
+
+    public record PrestationOption(Long id, String nomFr, String nomAr) {}
+    public record ProgrammeOption(Long id, String nomFr, String nomAr, List<PrestationOption> prestations) {}
+
+    /** Active programmes (with their prestations) of the category of the beneficiary's centre, for the prestation form. */
+    @Transactional(readOnly = true)
+    public List<ProgrammeOption> prestationOptions(AppUserPrincipal me, Long beneficiaryId) {
+        Beneficiary b = readable(me, beneficiaryId);
+        Long catId = b.getEtablissement().getCategory().getId();
+        Map<Long, List<PrestationOption>> byProg = new HashMap<>();
+        jdbc.query("select pt.id, pt.programme_id, pt.nom_fr, pt.nom_ar from prestations pt join programmes pg on pg.id = pt.programme_id "
+                + "where pt.actif = true and pg.actif = true and pg.category_id = ? order by pt.nom_fr",
+                rs -> { byProg.computeIfAbsent(rs.getLong(2), k -> new ArrayList<>()).add(new PrestationOption(rs.getLong(1), rs.getString(3), rs.getString(4))); }, catId);
+        return jdbc.query("select id, nom_fr, nom_ar from programmes where actif = true and category_id = ? order by nom_fr",
+                (rs, i) -> new ProgrammeOption(rs.getLong(1), rs.getString(2), rs.getString(3), byProg.getOrDefault(rs.getLong(1), List.of())), catId)
+                .stream().filter(p -> !p.prestations().isEmpty()).toList();
     }
 
     private SuiviEntryDto toDto(SuiviEntry e, List<SuiviFile> fs) {

@@ -1,6 +1,8 @@
 /** Follow-up sub-folders of CAPE beneficiaries (same keys as the server's SuiviType). */
-export type SuiviKind = 'MEDICAL' | 'SOCIAL' | 'JUDICIAIRE' | 'SCOLAIRE' | 'ACCOMPAGNEMENT' | 'BESOIN';
-export interface SuiviField { key: string; fr: string; ar: string; kind: 'text' | 'long' | 'date' | 'email' | 'select'; options?: SuiviOpt[] }
+export type SuiviKind = 'MEDICAL' | 'SOCIAL' | 'JUDICIAIRE' | 'SCOLAIRE' | 'ACCOMPAGNEMENT' | 'BESOIN' | 'PRESTATION';
+export interface SuiviField { key: string; fr: string; ar: string; kind: 'text' | 'long' | 'date' | 'email' | 'select'; options?: SuiviOpt[]; arKey?: string; display?: boolean }
+export interface PrestationOption { id: number; nomFr: string; nomAr?: string }
+export interface ProgrammeOption { id: number; nomFr: string; nomAr?: string; prestations: PrestationOption[] }
 export interface SuiviOpt { v: string; fr: string; ar: string }
 export interface SuiviDef { kind: SuiviKind; fr: string; ar: string; files: boolean; fields: SuiviField[] }
 
@@ -24,8 +26,10 @@ export const SUIVI: SuiviDef[] = [
   { kind: 'ACCOMPAGNEMENT', fr: 'Accompagnement', ar: 'المواكبة', files: false, fields: [
     f('preciserAccompagnement', 'Préciser l’accompagnement', 'تحديد المواكبة'), f('nomAccompagnement', 'Nom', 'الاسم'), f('prenomAccompagnement', 'Prénom', 'النسب'),
     f('adresseAccompagnement', 'Adresse', 'العنوان'), f('telephoneAccompagnement', 'Téléphone', 'الهاتف'), f('emailAccompagnement', 'E-mail', 'البريد الإلكتروني', 'email') ] },
-  { kind: 'BESOIN', fr: 'Besoins exprimés', ar: 'الحاجيات المعبر عنها', files: false, fields: [
-    f('libelle', 'Libellé', 'العنوان'), f('description', 'Description', 'الوصف', 'long') ] },
+  { kind: 'PRESTATION', fr: 'Mes prestations', ar: 'الخدمات', files: true, fields: [
+    { ...f('programmeNomFr', 'Programme', 'البرنامج'), arKey: 'programmeNomAr', display: true }, { ...f('prestationNomFr', 'Prestation', 'الخدمة'), arKey: 'prestationNomAr', display: true },
+    f('orientation', 'Orientation', 'التوجيه'), f('serviceInterne', 'Service interne', 'المصلحة الداخلية'), f('dateDebut', 'Date début', 'تاريخ البداية', 'date'),
+    f('statut', 'Statut prestation', 'حالة الخدمة'), f('description', 'Description', 'الوصف', 'long') ] },
 ];
 
 export interface SuiviFile { id: number; name: string; contentType: string; size: number; createdAt: string }

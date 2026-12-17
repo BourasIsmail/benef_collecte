@@ -62,6 +62,8 @@ public class MiscControllers {
             try { return SuiviType.valueOf(t.toUpperCase()); } catch (IllegalArgumentException e) { throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"); }
         }
 
+        @GetMapping("/beneficiaries/{id}/prestation-options")
+        public java.util.List<SuiviService.ProgrammeOption> prestationOptions(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.prestationOptions(me, id); }
         @GetMapping("/beneficiaries/{id}/suivi")
         public Map<String, Long> counts(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.counts(me, id); }
         @GetMapping("/beneficiaries/{id}/suivi/{type}")

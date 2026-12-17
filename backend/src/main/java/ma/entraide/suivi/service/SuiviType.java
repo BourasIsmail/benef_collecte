@@ -11,7 +11,10 @@ public enum SuiviType {
     JUDICIAIRE(List.of("peine", "peinesCriminelles", "duree", "lieux", "date", "description"), Set.of("date"), "date", true),
     SCOLAIRE(List.of("type", "date", "decisions"), Set.of("date"), "date", true),
     ACCOMPAGNEMENT(List.of("preciserAccompagnement", "nomAccompagnement", "prenomAccompagnement", "adresseAccompagnement", "telephoneAccompagnement", "emailAccompagnement"), Set.of(), null, false),
-    BESOIN(List.of("libelle", "description"), Set.of(), null, false);
+    /** Legacy "besoins exprimés": no longer offered by the interface, existing entries are kept. */
+    BESOIN(List.of("libelle", "description"), Set.of(), null, false),
+    /** Prestations received: programme and prestation come from the catalogue (names are filled in by the server). */
+    PRESTATION(List.of("programmeId", "prestationId", "programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr", "orientation", "serviceInterne", "dateDebut", "statut", "description"), Set.of("dateDebut"), "dateDebut", true);
 
     public final List<String> keys;
     public final Set<String> dateKeys;
