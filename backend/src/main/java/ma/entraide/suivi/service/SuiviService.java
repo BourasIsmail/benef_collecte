@@ -199,7 +199,7 @@ public class SuiviService {
         e.setUpdatedBy(me.email());
     }
 
-    /** Établissement (non-CAPE, of the beneficiary's province), programme and prestation (linked to that établissement) are required; names are stored with the entry. */
+    /** Établissement (any of the beneficiary's province), programme and prestation (linked to that établissement) are required; names are stored with the entry. */
     private void prestation(SuiviEntry e, Map<String, String> clean, Map<String, String> bad) {
         for (String k : List.of("etablissementNom", "etablissementNomFr", "programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr")) clean.remove(k);
         Long provinceId = e.getBeneficiary().getEtablissement().getProvince().getId();
@@ -212,7 +212,7 @@ public class SuiviService {
                 + "join associations a on a.id = et.association_id "
                 + "join etablissement_programmes ep on ep.etablissement_id = et.id and ep.programme_id = ? join programmes pg on pg.id = ep.programme_id "
                 + "join etablissement_prestations es on es.etablissement_id = et.id and es.prestation_id = ? join prestations pt on pt.id = es.prestation_id and pt.programme_id = pg.id "
-                + "where et.id = ? and a.province_id = ? and et.actif = true and et.category_id not in (select id from categories where code = 'cape')", prog, prest, etab, provinceId);
+                + "where et.id = ? and a.province_id = ? and et.actif = true", prog, prest, etab, provinceId);
         if (rows.isEmpty()) { bad.put("prestationId", "invalid"); return; }
         var r = rows.get(0);
         clean.put("etablissementId", String.valueOf(etab)); clean.put("programmeId", String.valueOf(prog)); clean.put("prestationId", String.valueOf(prest));
@@ -229,7 +229,7 @@ public class SuiviService {
     public record ProgrammeOption(Long id, String nomFr, String nomAr, List<PrestationOption> prestations) {}
     public record EtabOption(Long id, String nomAr, String nomFr, String associationNom, List<ProgrammeOption> programmes) {}
 
-    /** Every active non-CAPE établissement of the beneficiary's province with its programmes and prestations. */
+    /** Every active établissement of the beneficiary's province (whatever its category) with its programmes and prestations. */
     @Transactional(readOnly = true)
     public List<EtabOption> prestationOptions(AppUserPrincipal me, Long beneficiaryId) {
         Beneficiary b = readable(me, beneficiaryId);
@@ -244,7 +244,7 @@ public class SuiviService {
                 + "join etablissements et on et.id = es.etablissement_id join associations a on a.id = et.association_id where a.province_id = ? and pt.actif = true order by pt.nom_fr",
                 rs -> { var m = links.get(rs.getLong(1)); if (m != null && m.containsKey(rs.getLong(2))) m.get(rs.getLong(2)).add(new PrestationOption(rs.getLong(3), rs.getString(4), rs.getString(5))); }, provinceId);
         return jdbc.query("select et.id, et.nom_ar, et.nom_fr, a.nom_ar from etablissements et join associations a on a.id = et.association_id "
-                + "where a.province_id = ? and et.actif = true and et.category_id not in (select id from categories where code = 'cape') order by a.nom_ar, et.nom_ar", (rs, i) -> {
+                + "where a.province_id = ? and et.actif = true order by a.nom_ar, et.nom_ar", (rs, i) -> {
                     List<ProgrammeOption> list = new ArrayList<>();
                     links.getOrDefault(rs.getLong(1), Map.of()).forEach((pid, prests) -> { if (!prests.isEmpty()) { var p = progs.get(pid); list.add(new ProgrammeOption(p.id(), p.nomFr(), p.nomAr(), prests)); } });
                     return new EtabOption(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), list);
