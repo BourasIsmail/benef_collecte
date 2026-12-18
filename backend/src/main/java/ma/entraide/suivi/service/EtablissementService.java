@@ -101,6 +101,13 @@ public class EtablissementService {
         Etablissement e = find(me, id);
         long n = beneficiaries.countByEtablissementId(id);
         if (n > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_BENEFICIARIES", n);
+        Integer staff = jdbc.queryForObject("select count(*) from personnel where etablissement_id = ?", Integer.class, id);
+        if (staff != null && staff > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_PERSONNEL", staff);
+        Integer data = jdbc.queryForObject("select (select count(*) from etablissement_subventions where etablissement_id = ?) + (select count(*) from etablissement_audits where etablissement_id = ?)", Integer.class, id, id);
+        if (data != null && data > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_ETAB_DATA", data);
+        // programme / prestation links go with the centre
+        jdbc.update("delete from etablissement_prestations where etablissement_id = ?", id);
+        jdbc.update("delete from etablissement_programmes where etablissement_id = ?", id);
         repo.delete(e);
         audit.log(me.email(), "ETABLISSEMENT_DELETED", "Etablissement", id, e.getNomAr());
     }

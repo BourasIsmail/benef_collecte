@@ -267,7 +267,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
         <h3 style={{ margin: 0 }}>{t('et_loc')}</h3>
         <div className="grid2">
           <div><span className="muted" style={{ fontSize: 13 }}>{t('et_region')}</span><div><b style={{ color: 'var(--ink)' }}>{curRegion ? pick(lang, curRegion) : '—'}</b></div></div>
-          <div><span className="muted" style={{ fontSize: 13 }}>{t('et_provinceDerived')}</span><div><b style={{ color: 'var(--ink)' }}>{curProv ? pick(lang, curProv) : '—'}</b></div></div>
+          <div><span className="muted" style={{ fontSize: 13 }}>{t(noAssoc ? 'colProvince' : 'et_provinceDerived')}</span><div><b style={{ color: 'var(--ink)' }}>{curProv ? pick(lang, curProv) : '—'}</b></div></div>
           <label><span>{t('et_lat')}<span className="req" aria-hidden="true">*</span></span><input id="etabLat" type="number" dir="ltr" required step="any" placeholder="ex: 33.589" value={lat} onChange={(ev) => setLat(ev.target.value)} /></label>
           <label><span>{t('et_lng')}<span className="req" aria-hidden="true">*</span></span><input id="etabLng" type="number" dir="ltr" required step="any" placeholder="ex: -7.603" value={lng} onChange={(ev) => setLng(ev.target.value)} /></label>
         </div>
