@@ -51,7 +51,7 @@ public class StatsService {
         long total = num(totals[0]), girls = num(totals[1]);
 
         long etabCount = num(rows("select count(*) from etablissements e join associations a on a.id = e.association_id join provinces p on p.id = a.province_id where e.actif = true and " + SCOPE + " and " + DOM, v).get(0));
-        long assoCount = num(rows("select count(*) from associations a join provinces p on p.id = a.province_id where " + SCOPE
+        long assoCount = num(rows("select count(*) from associations a join provinces p on p.id = a.province_id where a.systeme = false and " + SCOPE
                 + " and (:dom = 'ALL' or not exists (select 1 from etablissements x where x.association_id = a.id) or exists (select 1 from etablissements e where e.association_id = a.id and " + DOM + "))", v).get(0));
         long provCount = num(rows("select count(*) from provinces p where " + SCOPE, v).get(0));
 

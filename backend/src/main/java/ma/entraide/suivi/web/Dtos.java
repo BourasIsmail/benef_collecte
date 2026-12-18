@@ -27,7 +27,7 @@ public final class Dtos {
     public record AssociationDto(Long id, Long provinceId, String provinceNomFr, String provinceNomAr, String nomAr,
                                  long etablissementCount, long beneficiaryCount) {}
 
-    public record EtablissementRequest(@NotNull Long associationId, @NotNull Long categoryId,
+    public record EtablissementRequest(Long associationId, Long provinceId, @NotNull Long categoryId,
                                        @NotBlank @Size(max = 255) String nomAr, @Size(max = 255) String typeEtablissement,
                                        @Size(max = 40) String numeroLicence, List<Long> programmeIds, List<Long> prestationIds,
                                        String nomFr, String code, String telephone, String fax, String adresse, Long responsableId, String milieu,
@@ -38,7 +38,7 @@ public final class Dtos {
                                    String numeroLicence, boolean actif, long beneficiaryCount, List<Long> programmeIds, List<Long> prestationIds,
                                    String nomFr, String code, String telephone, String fax, String adresse, Long responsableId, String responsableNom, String milieu,
                                    String typeLocal, String utilisation, Boolean loyer, String loyerPayeur, java.math.BigDecimal loyerMontant,
-                                   String etatConstruction, java.math.BigDecimal latitude, java.math.BigDecimal longitude, Boolean ficheDetaillee) {}
+                                   String etatConstruction, java.math.BigDecimal latitude, java.math.BigDecimal longitude, Boolean ficheDetaillee, boolean associationSysteme) {}
 
     // ---- beneficiaries (a beneficiary belongs to an établissement)
     public record BeneficiaryRequest(

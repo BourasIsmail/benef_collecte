@@ -29,10 +29,11 @@ public class EtablissementService {
     private final CatalogService catalog;
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final SettingsService settings;
+    private final ProvinceRepository provinces;
 
     public EtablissementService(EtablissementRepository repo, AssociationRepository associations,
-                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc, SettingsService settings) {
-        this.jdbc = jdbc; this.settings = settings;
+                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc, SettingsService settings, ProvinceRepository provinces) {
+        this.jdbc = jdbc; this.settings = settings; this.provinces = provinces;
         this.repo = repo; this.associations = associations; this.categories = categories;
         this.beneficiaries = beneficiaries; this.scope = scope; this.audit = audit; this.catalog = catalog;
     }
@@ -58,9 +59,8 @@ public class EtablissementService {
     @Transactional
     public EtablissementDto create(AppUserPrincipal me, EtablissementRequest r) {
         guard(me);
-        Association a = associations.findWithProvince(r.associationId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "ASSOCIATION_NOT_FOUND"));
-        inScope(me, a);
         Category c = category(me, r.categoryId());
+        Association a = resolveAssociation(me, r, c, null);
         String nom = Text.clean(r.nomAr());
         if (repo.existsByAssociationIdAndNomAr(a.getId(), nom)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
         Etablissement e = new Etablissement();
@@ -76,9 +76,8 @@ public class EtablissementService {
     public EtablissementDto update(AppUserPrincipal me, Long id, EtablissementRequest r) {
         guard(me);
         Etablissement e = find(me, id);
-        Association a = associations.findWithProvince(r.associationId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "ASSOCIATION_NOT_FOUND"));
-        inScope(me, a);
         Category c = category(me, r.categoryId());
+        Association a = resolveAssociation(me, r, c, id);
         String nom = Text.clean(r.nomAr());
         if (repo.existsByAssociationIdAndNomArAndIdNot(a.getId(), nom, id)) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_EXISTS");
         fill(e, a, c, nom, r);
@@ -110,6 +109,42 @@ public class EtablissementService {
     private void guard(AppUserPrincipal me) {
         if (!Scope.manages(me)) throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
         if (Scope.isProvince(me) && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");
+    }
+
+    /**
+     * A CAPE-category centre whose programmes include "CAPE" (and not "UPE") has no association of its own: it is held by the technical
+     * association "Entraide Nationale" of its province (the province is then given by the request). Otherwise the association is required.
+     */
+    private Association resolveAssociation(AppUserPrincipal me, EtablissementRequest r, Category c, Long etabId) {
+        if (FicheCape.CODE.equals(c.getCode()) && withoutAssociation(r, etabId)) {
+            var v = scope.of(me);
+            Long pid = r.provinceId() != null ? r.provinceId() : (!v.all() && v.ids().size() == 1 ? v.ids().get(0) : null);
+            if (pid == null) throw invalid("provinceId");
+            var p = provinces.findById(pid).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "PROVINCE_NOT_FOUND"));
+            if (!v.contains(p.getId())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
+            return associations.findByProvinceIdAndSystemeTrue(p.getId()).orElseGet(() -> {
+                Association a = new Association();
+                a.setProvince(p); a.setNomAr(SYSTEM_ASSOCIATION); a.setSysteme(true);
+                return associations.save(a);
+            });
+        }
+        if (r.associationId() == null) throw new ApiException(HttpStatus.BAD_REQUEST, "ASSOCIATION_NOT_FOUND");
+        Association a = associations.findWithProvince(r.associationId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "ASSOCIATION_NOT_FOUND"));
+        if (a.isSysteme()) throw new ApiException(HttpStatus.BAD_REQUEST, "ASSOCIATION_NOT_FOUND");
+        inScope(me, a);
+        return a;
+    }
+
+    private static final String SYSTEM_ASSOCIATION = "التعاون الوطني";
+
+    private boolean withoutAssociation(EtablissementRequest r, Long etabId) {
+        List<Long> ids = r.programmeIds() != null ? r.programmeIds()
+                : (etabId == null ? List.of() : jdbc.queryForList("select programme_id from etablissement_programmes where etablissement_id = ?", Long.class, etabId));
+        if (ids.isEmpty()) return false;
+        List<String> names = jdbc.queryForList("select nom_fr from programmes where id in (" + String.join(",", java.util.Collections.nCopies(ids.size(), "?")) + ")", String.class, ids.toArray());
+        boolean cape = names.stream().anyMatch(n -> "CAPE".equalsIgnoreCase(n.trim()));
+        boolean upe = names.stream().anyMatch(n -> "UPE".equalsIgnoreCase(n.trim()));
+        return cape && !upe;
     }
 
     private void inScope(AppUserPrincipal me, Association a) {
@@ -212,6 +247,6 @@ public class EtablissementService {
                 e.getProvince().getNomFr(), e.getProvince().getNomAr(), e.getCategory().getId(), e.getNomAr(),
                 e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount, programmeIds, prestationIds,
                 e.getNomFr(), e.getCode(), e.getTelephone(), e.getFax(), e.getAdresse(), e.getResponsableId(), responsableNom, e.getMilieu(),
-                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude(), e.isFicheDetaillee());
+                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude(), e.isFicheDetaillee(), e.getAssociation().isSysteme());
     }
 }

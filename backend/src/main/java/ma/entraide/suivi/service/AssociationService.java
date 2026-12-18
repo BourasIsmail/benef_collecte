@@ -90,7 +90,7 @@ public class AssociationService {
 
     private Association visible(AppUserPrincipal me, Long id) {
         Association a = repo.findWithProvince(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
-        if (!repo.inDomain(id, scope.of(me).dom()) || !scope.of(me).contains(a.getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        if (a.isSysteme() || !repo.inDomain(id, scope.of(me).dom()) || !scope.of(me).contains(a.getProvince().getId())) throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
         return a;
     }
 

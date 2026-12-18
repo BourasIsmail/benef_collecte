@@ -120,7 +120,8 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const { t, lang, err } = useI18n();
   const { me } = useAuth();
   const withProgs = !!me && seesProgrammes(me);
-  const [assoc, setAssoc] = useState(e ? String(e.associationId) : '');
+  const [assoc, setAssoc] = useState(e && !e.associationSysteme ? String(e.associationId) : '');
+  const [provId, setProvId] = useState(e ? String(e.provinceId) : ref_.provinces.length === 1 ? String(ref_.provinces[0].id) : '');
   const [catId, setCatId] = useState<number | null>(e?.categoryId ?? null);
   const [nom, setNom] = useState(e?.nomAr ?? '');
   const [type, setType] = useState(e?.typeEtablissement ?? '');
@@ -150,8 +151,11 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const [busy, setBusy] = useState(false);
   const catCode = ref_.categories.find((c) => c.id === catId)?.code;
   const showFd = !!catCode && catCode !== 'cape' && !FICHE_CATEGORIES.includes(catCode);
+  // a CAPE-category centre with the programme "CAPE" (and not "UPE") has no association: its province is chosen instead
+  const progName = (id: number) => (progs.find((p) => p.id === id)?.nomFr ?? '').trim().toUpperCase();
+  const noAssoc = catCode === 'cape' && progIds.some((id) => progName(id) === 'CAPE') && !progIds.some((id) => progName(id) === 'UPE');
   const curAssoc = assocs.find((a) => String(a.id) === assoc);
-  const curProv = ref_.provinces.find((p) => p.id === (curAssoc?.provinceId ?? e?.provinceId));
+  const curProv = ref_.provinces.find((p) => p.id === (noAssoc ? Number(provId) : (curAssoc?.provinceId ?? e?.provinceId)));
   const curRegion = ref_.regions.find((r) => r.id === curProv?.regionId);
 
   useEffect(() => { if (e) api<Personnel[]>('/personnel?etablissementId=' + e.id).then(setStaff).catch(() => {}); }, [e]);
@@ -178,10 +182,10 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
 
   async function submit(ev: FormEvent) {
     ev.preventDefault();
-    if (!assoc) { setError(err('ASSOCIATION_NOT_FOUND')); return; }
+    if (noAssoc ? !provId : !assoc) { setError(err(noAssoc ? 'PROVINCE_NOT_FOUND' : 'ASSOCIATION_NOT_FOUND')); return; }
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
     setBusy(true); setError('');
-    const body = { associationId: Number(assoc), categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
+    const body = { associationId: noAssoc ? null : Number(assoc), provinceId: noAssoc ? Number(provId) : null, categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
       nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp ? Number(resp) : null, milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
       loyer: loyer === '' ? null : loyer === 'oui', loyerPayeur: loyer === 'oui' ? payeur : null, loyerMontant: loyer === 'oui' && montant !== '' ? Number(montant) : null,
       latitude: lat === '' ? null : Number(lat), longitude: lng === '' ? null : Number(lng), ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
@@ -195,7 +199,11 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   return (
     <Modal title={e ? t('etabEdit') : t('etabAdd')} onClose={onClose} wide>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <label><span>{t('fAssociation')}<span className="req" aria-hidden="true">*</span></span><SearchSelect id="etabAssociation" options={assocOptions} value={assoc} onChange={setAssoc} placeholder={t('chooseAssociation')} /></label>
+        {noAssoc
+          ? <label><span>{t('colProvince')}<span className="req" aria-hidden="true">*</span></span>
+              <select id="etabProvince" required value={provId} onChange={(ev) => setProvId(ev.target.value)} disabled={ref_.provinces.length === 1}><option value="">{t('pl_choose')}</option>{ref_.provinces.map((p) => <option key={p.id} value={p.id}>{pick(lang, p)}</option>)}</select>
+              <small className="hint">{t('et_noAssoc')}</small></label>
+          : <label><span>{t('fAssociation')}<span className="req" aria-hidden="true">*</span></span><SearchSelect id="etabAssociation" options={assocOptions} value={assoc} onChange={setAssoc} placeholder={t('chooseAssociation')} /></label>}
         <h3 style={{ margin: 0 }}>{t('et_ident')}</h3>
         <div className="grid2">
           <label><span>{t('et_nomFr')}<span className="req" aria-hidden="true">*</span></span><input id="etabNomFr" type="text" required maxLength={255} value={nomFr} onChange={(ev) => setNomFr(ev.target.value)} /></label>
