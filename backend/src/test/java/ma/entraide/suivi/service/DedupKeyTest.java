@@ -50,11 +50,24 @@ class DedupKeyTest {
     @Test
     void passwordPolicy() {
         assertTrue(PasswordPolicy.isStrong("Taza#Secure2026"));
-        assertTrue(PasswordPolicy.isStrong("Abcdefgh1234"));
+        assertFalse(PasswordPolicy.isStrong("Abcdefgh1234"));
+        assertTrue(PasswordPolicy.isStrong("Zk7!mWq2#Lp9"));
         assertFalse(PasswordPolicy.isStrong("Short1Abcde"));
         assertFalse(PasswordPolicy.isStrong("alllowercase123"));
         assertFalse(PasswordPolicy.isStrong("ALLUPPERCASE123"));
         assertFalse(PasswordPolicy.isStrong("NoDigitsHereAtAll"));
         assertFalse(PasswordPolicy.isStrong(null));
+    }
+
+    @Test
+    void predictablePasswords() {
+        String e = "cape.taza@entraide.ma";
+        assertTrue(PasswordPolicy.isPredictable("Entraide2026!", e, "Taza"));
+        assertTrue(PasswordPolicy.isPredictable("Zk7!Taza#Lp9x", e, "Taza"));
+        assertTrue(PasswordPolicy.isPredictable("Zk7!T4z4#Lp9x", e, "Taza"));
+        assertTrue(PasswordPolicy.isPredictable("Zk7!Qwerty#9", null));
+        assertTrue(PasswordPolicy.isPredictable("Zk7!1234#Lpx", null));
+        assertTrue(PasswordPolicy.isPredictable("Zk7!aaaa#Lp9", null));
+        assertFalse(PasswordPolicy.isPredictable("Zk7!mWq2#Lp9", e, "Taza"));
     }
 }

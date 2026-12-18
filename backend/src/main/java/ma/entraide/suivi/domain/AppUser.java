@@ -18,6 +18,7 @@ public class AppUser {
     @Column(name = "must_change_password") private boolean mustChangePassword = true;
     @Column(name = "failed_attempts") private int failedAttempts;
     @Column(name = "locked_until") private LocalDateTime lockedUntil;
+    @Column(name = "password_changed_at") private LocalDateTime passwordChangedAt = LocalDateTime.now();
     @Column(name = "last_login") private LocalDateTime lastLogin;
     @Column(name = "created_at") private LocalDateTime createdAt = LocalDateTime.now();
 }

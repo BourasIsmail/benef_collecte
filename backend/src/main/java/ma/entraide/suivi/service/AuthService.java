@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class AuthService {
     private static final int MAX_ATTEMPTS = 5;
     private static final int LOCK_MINUTES = 15;
+    private static final int RENEW_MONTHS = 6;
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
@@ -49,6 +50,7 @@ public class AuthService {
         u.setFailedAttempts(0);
         u.setLockedUntil(null);
         u.setLastLogin(now);
+        if (u.getPasswordChangedAt() != null && u.getPasswordChangedAt().plusMonths(RENEW_MONTHS).isBefore(now)) u.setMustChangePassword(true);
         audit.log(u.getEmail(), "LOGIN", "User", u.getId(), null);
         return users.findWithScopeById(u.getId()).orElseThrow();
     }
@@ -58,10 +60,14 @@ public class AuthService {
         AppUser u = users.findById(me.id()).orElseThrow();
         if (!encoder.matches(current, u.getPasswordHash())) throw new ApiException(HttpStatus.BAD_REQUEST, "WRONG_CURRENT_PASSWORD");
         if (!PasswordPolicy.isStrong(next)) throw new ApiException(HttpStatus.BAD_REQUEST, "WEAK_PASSWORD");
+        var pr = u.getProvince();
+        if (PasswordPolicy.isPredictable(next, u.getEmail(), pr == null ? null : pr.getNomFr(), pr == null ? null : pr.getNomAr()))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "COMMON_PASSWORD");
         if (encoder.matches(next, u.getPasswordHash()) || next.equals(props.defaultPassword()))
             throw new ApiException(HttpStatus.BAD_REQUEST, "PASSWORD_REUSED");
         u.setPasswordHash(encoder.encode(next));
         u.setMustChangePassword(false);
+        u.setPasswordChangedAt(LocalDateTime.now());
         audit.log(u.getEmail(), "PASSWORD_CHANGED", "User", u.getId(), null);
     }
 
