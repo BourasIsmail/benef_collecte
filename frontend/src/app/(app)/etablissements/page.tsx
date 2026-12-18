@@ -199,6 +199,29 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   return (
     <Modal title={e ? t('etabEdit') : t('etabAdd')} onClose={onClose} wide>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <fieldset className="catset">
+          <legend>{t('assocCategories')}<span className="req" aria-hidden="true">*</span> <small>({t('assocCategoriesHint')})</small></legend>
+          {ref_.categories.map((c) => (
+            <label key={c.id} className="cb radio"><input type="radio" name="cat" checked={catId === c.id} onChange={() => chooseCat(c.id)} /><span>{pick(lang, c)}</span></label>
+          ))}
+        </fieldset>
+        {withProgs && <fieldset className="catset">
+          <legend>{t('etab_programmes')}</legend>
+          {catId === null && <p className="muted" style={{ margin: 0 }}>{t('etab_chooseCat')}</p>}
+          {catId !== null && catProgs.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('etab_noProgramme')}</p>}
+          {catProgs.map((p) => (
+            <div key={p.id}>
+              <label className="cb"><input type="checkbox" checked={progIds.includes(p.id)} onChange={(ev) => toggleProg(p, ev.target.checked)} /><span>{pick(lang, p)}</span></label>
+              {progIds.includes(p.id) && (
+                <div style={{ paddingInlineStart: 24, display: 'grid' }}>
+                  {p.prestations.filter((r) => r.actif || prestIds.includes(r.id)).map((r) => (
+                    <label key={r.id} className="cb"><input type="checkbox" checked={prestIds.includes(r.id)} onChange={(ev) => setPrestIds(toggle(prestIds, r.id, ev.target.checked))} /><span>{pick(lang, r)}</span></label>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </fieldset>}
         {noAssoc
           ? <label><span>{t('colProvince')}<span className="req" aria-hidden="true">*</span></span>
               <select id="etabProvince" required value={provId} onChange={(ev) => setProvId(ev.target.value)} disabled={ref_.provinces.length === 1}><option value="">{t('pl_choose')}</option>{ref_.provinces.map((p) => <option key={p.id} value={p.id}>{pick(lang, p)}</option>)}</select>
@@ -235,29 +258,6 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
             <label><span>{t('et_montant')}<span className="req" aria-hidden="true">*</span></span><input id="etabMontant" type="number" dir="ltr" required min={0} step="0.01" value={montant} onChange={(ev) => setMontant(ev.target.value)} /></label>
           </>}
         </div>
-        <fieldset className="catset">
-          <legend>{t('assocCategories')}<span className="req" aria-hidden="true">*</span> <small>({t('assocCategoriesHint')})</small></legend>
-          {ref_.categories.map((c) => (
-            <label key={c.id} className="cb radio"><input type="radio" name="cat" checked={catId === c.id} onChange={() => chooseCat(c.id)} /><span>{pick(lang, c)}</span></label>
-          ))}
-        </fieldset>
-        {withProgs && <fieldset className="catset">
-          <legend>{t('etab_programmes')}</legend>
-          {catId === null && <p className="muted" style={{ margin: 0 }}>{t('etab_chooseCat')}</p>}
-          {catId !== null && catProgs.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('etab_noProgramme')}</p>}
-          {catProgs.map((p) => (
-            <div key={p.id}>
-              <label className="cb"><input type="checkbox" checked={progIds.includes(p.id)} onChange={(ev) => toggleProg(p, ev.target.checked)} /><span>{pick(lang, p)}</span></label>
-              {progIds.includes(p.id) && (
-                <div style={{ paddingInlineStart: 24, display: 'grid' }}>
-                  {p.prestations.filter((r) => r.actif || prestIds.includes(r.id)).map((r) => (
-                    <label key={r.id} className="cb"><input type="checkbox" checked={prestIds.includes(r.id)} onChange={(ev) => setPrestIds(toggle(prestIds, r.id, ev.target.checked))} /><span>{pick(lang, r)}</span></label>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </fieldset>}
         <label>{t('etabType')}<input id="etabType" type="text" dir="rtl" maxLength={255} value={type} onChange={(ev) => setType(ev.target.value)} /></label>
         <label>{t('etabLicense')}<input id="etabLicense" type="text" dir="ltr" maxLength={40} value={lic} onChange={(ev) => setLic(ev.target.value)} /></label>
         <h3 style={{ margin: 0 }}>{t('et_loc')}</h3>
