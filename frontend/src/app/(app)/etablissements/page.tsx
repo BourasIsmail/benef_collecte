@@ -10,7 +10,7 @@ import { MapPicker } from '@/components/MapPicker';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useToast } from '@/lib/toast';
 import { FICHE_CATEGORIES } from '@/lib/fiche';
-import { manages, pick, seesProgrammes } from '@/lib/util';
+import { isProvince, manages, pick, seesProgrammes } from '@/lib/util';
 import { Pager } from '@/components/Pager';
 import { usePaged } from '@/lib/paging';
 
@@ -121,7 +121,9 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const { me } = useAuth();
   const withProgs = !!me && seesProgrammes(me);
   const [assoc, setAssoc] = useState(e && !e.associationSysteme ? String(e.associationId) : '');
-  const [provId, setProvId] = useState(e ? String(e.provinceId) : ref_.provinces.length === 1 ? String(ref_.provinces[0].id) : '');
+  // a province account always works in its own province: automatic, not editable
+  const ownProv = me && isProvince(me) && me.provinceId ? me.provinceId : null;
+  const [provId, setProvId] = useState(ownProv ? String(ownProv) : e ? String(e.provinceId) : '');
   const [catId, setCatId] = useState<number | null>(e?.categoryId ?? null);
   const [nom, setNom] = useState(e?.nomAr ?? '');
   const [type, setType] = useState(e?.typeEtablissement ?? '');
@@ -223,8 +225,10 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
           ))}
         </fieldset>}
         {noAssoc
-          ? <label><span>{t('colProvince')}<span className="req" aria-hidden="true">*</span></span>
-              <select id="etabProvince" required value={provId} onChange={(ev) => setProvId(ev.target.value)} disabled={ref_.provinces.length === 1}><option value="">{t('pl_choose')}</option>{ref_.provinces.map((p) => <option key={p.id} value={p.id}>{pick(lang, p)}</option>)}</select>
+          ? <label><span>{t('colProvince')}{!ownProv && <span className="req" aria-hidden="true">*</span>}</span>
+              {ownProv
+                ? <input id="etabProvince" type="text" readOnly value={pick(lang, { nomFr: me?.provinceNomFr ?? '', nomAr: me?.provinceNomAr ?? '' })} />
+                : <select id="etabProvince" required value={provId} onChange={(ev) => setProvId(ev.target.value)}><option value="">{t('pl_choose')}</option>{ref_.provinces.map((p) => <option key={p.id} value={p.id}>{pick(lang, p)}</option>)}</select>}
               <small className="hint">{t('et_noAssoc')}</small></label>
           : <label><span>{t('fAssociation')}<span className="req" aria-hidden="true">*</span></span><SearchSelect id="etabAssociation" options={assocOptions} value={assoc} onChange={setAssoc} placeholder={t('chooseAssociation')} /></label>}
         <h3 style={{ margin: 0 }}>{t('et_ident')}</h3>
