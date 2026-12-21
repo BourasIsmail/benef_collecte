@@ -229,6 +229,8 @@ Obligatoires : numéro de dossier, nationalité, visites à domicile, date d'acc
 
 Page **Structures → Personnel** : agents de l'Entraide Nationale (sélectionnés dans SUIVI RH, identité en lecture seule) et personnel externe (formulaire : identité, formation, affectation). Droits : comme les bénéficiaires (régions en lecture seule, gel de la saisie pour les provinces, périmètre EPS/CAPE respecté ; les comptes CAPE ne voient pas programme/prestation).
 
+**Responsable du centre** : dans le formulaire d'un établissement, la liste propose le personnel déjà affecté et les agents de la province issus de SUIVI RH ; l'agent choisi est importé, affecté à l'établissement et désigné responsable dans la même transaction (tout est annulé en cas d'erreur ; un agent déjà affecté à un autre établissement est refusé). Si SUIVI RH est indisponible, le champ reste facultatif.
+
 L'API SUIVI RH (lecture seule, interne) est appelée **uniquement par le backend** ; configuration dans `.env` (jamais dans Git) :
 
 | Variable | Rôle |

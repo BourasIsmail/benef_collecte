@@ -30,10 +30,11 @@ public class EtablissementService {
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final SettingsService settings;
     private final ProvinceRepository provinces;
+    private final ma.entraide.suivi.suivirh.SuiviRhService suiviRh;
 
     public EtablissementService(EtablissementRepository repo, AssociationRepository associations,
-                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc, SettingsService settings, ProvinceRepository provinces) {
-        this.jdbc = jdbc; this.settings = settings; this.provinces = provinces;
+                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc, SettingsService settings, ProvinceRepository provinces, ma.entraide.suivi.suivirh.SuiviRhService suiviRh) {
+        this.suiviRh = suiviRh; this.jdbc = jdbc; this.settings = settings; this.provinces = provinces;
         this.repo = repo; this.associations = associations; this.categories = categories;
         this.beneficiaries = beneficiaries; this.scope = scope; this.audit = audit; this.catalog = catalog;
     }
@@ -68,6 +69,7 @@ public class EtablissementService {
         details(e, r, false);
         repo.save(e);
         catalog.setLinks(e.getId(), c.getId(), Scope.seesProgrammes(me) ? r.programmeIds() : null, Scope.seesProgrammes(me) ? r.prestationIds() : null, false);
+        responsableFromSuiviRh(me, e, r);
         audit.log(me.email(), "ETABLISSEMENT_CREATED", "Etablissement", e.getId(), nom);
         return dtoWithLinks(me, e, 0);
     }
@@ -83,6 +85,7 @@ public class EtablissementService {
         fill(e, a, c, nom, r);
         details(e, r, true);
         catalog.setLinks(id, c.getId(), Scope.seesProgrammes(me) ? r.programmeIds() : null, Scope.seesProgrammes(me) ? r.prestationIds() : null, true);
+        responsableFromSuiviRh(me, e, r);
         audit.log(me.email(), "ETABLISSEMENT_UPDATED", "Etablissement", id, nom);
         return dtoWithLinks(me, e, beneficiaries.countByEtablissementId(id));
     }
@@ -113,6 +116,13 @@ public class EtablissementService {
     }
 
     /** Writers: administrators, and the CAPE provincial accounts (own province, CAPE category, while the province entry is open). */
+    /** Optional: responsible chosen in the SUIVI RH list of the province; imported as personnel of this établissement, then designated. */
+    private void responsableFromSuiviRh(AppUserPrincipal me, Etablissement e, EtablissementRequest r) {
+        if (r.responsablePpr() == null || r.responsablePpr().isBlank()) return;
+        e.setResponsableId(suiviRh.importResponsable(me, e, r.responsableSuiviRhProvinceId(), r.responsablePpr().trim()));
+        repo.saveAndFlush(e);
+    }
+
     private void guard(AppUserPrincipal me) {
         if (!Scope.manages(me)) throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ONLY");
         if (Scope.isProvince(me) && !settings.provinceEntryOpen()) throw new ApiException(HttpStatus.FORBIDDEN, "ENTRY_FROZEN");

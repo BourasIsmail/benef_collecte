@@ -59,4 +59,22 @@ public class SuiviRhService {
         audit.log(me.email(), "PERSONNEL_IMPORT_SUIVIRH", "Etablissement", etab.getId(), created + " créés, " + skipped.size() + " ignorés");
         return new ImportResult(created, skipped);
     }
+
+    /**
+     * Person in charge chosen from SUIVI RH when saving an établissement: identity is re-read server-side, the agent is imported
+     * (affected to this établissement) unless already there, and its personnel id is returned. Runs in the caller's transaction.
+     */
+    public Long importResponsable(AppUserPrincipal me, ma.entraide.suivi.domain.Etablissement etab, Long suiviRhProvinceId, String ppr) {
+        if (suiviRhProvinceId == null || ppr == null || ppr.isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "PERSONNEL_INVALID", Map.of("field", "responsablePpr"));
+        Long[] existing = personnel.findByPpr(ppr);
+        if (existing != null) {
+            if (!existing[1].equals(etab.getId())) throw new ApiException(HttpStatus.CONFLICT, "RESPONSABLE_ELSEWHERE");
+            return existing[0];
+        }
+        Person p = client.persons(suiviRhProvinceId).stream().filter(x -> ppr.equals(x.ppr())).findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "PERSONNEL_INVALID", Map.of("field", "responsablePpr")));
+        Long id = personnel.insertImported(me, etab, "DIRECTEUR", ppr, p.matricule(), p.nameFr(), p.nameAr(), p.gradeAr(), p.gradeFr(), p.echelle(), null, null, null);
+        audit.log(me.email(), "PERSONNEL_IMPORT_SUIVIRH", "Etablissement", etab.getId(), "responsable " + ppr);
+        return id;
+    }
 }

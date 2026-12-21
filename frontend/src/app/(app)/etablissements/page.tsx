@@ -1,7 +1,8 @@
 'use client';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { api, ApiError, Association, Etablissement, Personnel, Programme, RefData } from '@/lib/api';
+import { api, ApiError, Association, Etablissement, Personnel, Programme, RefData, SrhPerson, SrhProvince } from '@/lib/api';
+import { normName } from '@/lib/personnel';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
@@ -136,7 +137,12 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const [tel, setTel] = useState(e?.telephone ?? '');
   const [fax, setFax] = useState(e?.fax ?? '');
   const [adresse, setAdresse] = useState(e?.adresse ?? '');
-  const [resp, setResp] = useState(e?.responsableId ? String(e.responsableId) : '');
+  const [resp, setResp] = useState(e?.responsableId ? 'p:' + e.responsableId : '');
+  const [srhOn, setSrhOn] = useState(false);
+  const [srhProv, setSrhProv] = useState<number | null>(null);
+  const [srhPersons, setSrhPersons] = useState<SrhPerson[]>([]);
+  const [srhFail, setSrhFail] = useState(false);
+  const [respQ, setRespQ] = useState('');
   const [staff, setStaff] = useState<Personnel[]>([]);
   const [milieu, setMilieu] = useState(e?.milieu ?? '');
   const [typeLocal, setTypeLocal] = useState(e?.typeLocal ?? '');
@@ -161,6 +167,27 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const curRegion = ref_.regions.find((r) => r.id === curProv?.regionId);
 
   useEffect(() => { if (e) api<Personnel[]>('/personnel?etablissementId=' + e.id).then(setStaff).catch(() => {}); }, [e]);
+  // agents of the province from SUIVI RH (when configured): the chosen one is imported with the établissement
+  const provKey = curProv ? curProv.id : null;
+  useEffect(() => {
+    setSrhPersons([]); setSrhProv(null); setSrhFail(false);
+    if (!curProv) return;
+    let alive = true;
+    api<{ configured: boolean }>('/suivi-rh/status').then((st) => {
+      if (!alive || !st.configured) return;
+      setSrhOn(true);
+      return api<SrhProvince[]>('/suivi-rh/provinces').then((list) => {
+        const keys = [normName(curProv.nomFr), normName(curProv.nomAr)].filter(Boolean);
+        const m = list.find((x) => keys.includes(normName(x.nameFr)) || keys.includes(normName(x.nameAr)));
+        if (!m || !alive) return;
+        setSrhProv(m.id);
+        return api<SrhPerson[]>('/suivi-rh/persons?provinceId=' + m.id).then((ps) => { if (alive) setSrhPersons(ps); });
+      });
+    }).catch(() => { if (alive) setSrhFail(true); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [provKey]);
+  const srhChoices = srhPersons.filter((p) => !p.alreadyImported && (!respQ || normName(p.nameFr).includes(normName(respQ)) || normName(p.nameAr).includes(normName(respQ)) || normName(p.matricule).includes(normName(respQ))));
   function myPosition() {
     setGeoMsg('');
     if (!navigator.geolocation) { setGeoMsg(t('et_posDenied')); return; }
@@ -188,7 +215,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
     setBusy(true); setError('');
     const body = { associationId: noAssoc ? null : Number(assoc), provinceId: noAssoc ? Number(provId) : null, categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
-      nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp ? Number(resp) : null, milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
+      nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp.startsWith('p:') ? Number(resp.slice(2)) : null, ...(resp.startsWith('s:') ? { responsablePpr: resp.slice(2), responsableSuiviRhProvinceId: srhProv } : {}), milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
       loyer: loyer === '' ? null : loyer === 'oui', loyerPayeur: loyer === 'oui' ? payeur : null, loyerMontant: loyer === 'oui' && montant !== '' ? Number(montant) : null,
       latitude: lat === '' ? null : Number(lat), longitude: lng === '' ? null : Number(lng), ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
     try {
@@ -240,11 +267,15 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
           <label>{t('et_tel')}<input type="tel" dir="ltr" maxLength={20} placeholder="0600000000" value={tel} onChange={(ev) => setTel(ev.target.value)} /></label>
           <label>{t('et_fax')}<input type="tel" dir="ltr" maxLength={20} value={fax} onChange={(ev) => setFax(ev.target.value)} /></label>
           <label>{t('et_resp')}
-            <select value={resp} disabled={!e} onChange={(ev) => setResp(ev.target.value)}>
+            {srhOn && srhProv != null && <input type="search" placeholder={t('et_respSearch')} value={respQ} onChange={(ev) => setRespQ(ev.target.value)} />}
+            <select id="etabResp" value={resp} disabled={!e && !(srhOn && srhProv != null)} onChange={(ev) => setResp(ev.target.value)}>
               <option value="">{t('pl_choose')}</option>
-              {staff.map((p) => <option key={p.id} value={p.id}>{p.nomCompletFr}</option>)}
+              {staff.length > 0 && <optgroup label={t('et_respStaff')}>{staff.map((p) => <option key={p.id} value={'p:' + p.id}>{p.nomCompletFr}</option>)}</optgroup>}
+              {srhChoices.length > 0 && <optgroup label={t('et_respSrh')}>{srhChoices.slice(0, 200).map((p) => <option key={p.ppr} value={'s:' + p.ppr}>{p.nameFr || p.nameAr} · {p.matricule ?? p.ppr}{p.gradeFr ? ' · ' + p.gradeFr : ''}</option>)}</optgroup>}
             </select>
-            {!e && <small className="hint">{t('et_respHint')}</small>}
+            {srhFail && <small className="hint">{t('et_respSrhFail')}</small>}
+            {!e && !(srhOn && srhProv != null) && <small className="hint">{t('et_respHint')}</small>}
+            {resp.startsWith('s:') && <small className="hint">{t('et_respImport')}</small>}
           </label>
           <label><span>{t('et_milieu')}<span className="req" aria-hidden="true">*</span></span>
             <select id="etabMilieu" required value={milieu} onChange={(ev) => setMilieu(ev.target.value)}><option value="">{t('pl_choose')}</option>{['URBAIN', 'RURAL'].map((k) => <option key={k} value={k}>{t('et_milieu_' + k)}</option>)}</select></label>

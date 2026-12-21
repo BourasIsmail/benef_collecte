@@ -202,13 +202,20 @@ public class PersonnelService {
     }
 
     /** Inserts an agent read from SUIVI RH (identity comes from the server-side read, never from the browser). */
-    public void insertImported(AppUserPrincipal me, Etablissement e, String type, String ppr, String matricule, String nameFr, String nameAr,
+    public Long insertImported(AppUserPrincipal me, Etablissement e, String type, String ppr, String matricule, String nameFr, String nameAr,
                                String gradeAr, String gradeFr, String echelle, Long programmeId, Long prestationId, LocalDate date) {
         Long id = insert("insert into personnel (categorie, type_personnel, nom_complet_fr, nom_complet_ar, ppr, matricule, grade_ar, grade_fr, echelle, etablissement_id, programme_id, prestation_id, date_affectation, created_by) "
                         + "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 ENTRAIDE, type, nameFr != null ? nameFr : (nameAr != null ? nameAr : ppr), nameAr, ppr, matricule, gradeAr, gradeFr, echelle, e.getId(), programmeId, prestationId,
                 date == null ? LocalDate.now() : date, me.email());
         audit.log(me.email(), "PERSONNEL_IMPORTED", "Personnel", id, ppr);
+        return id;
+    }
+
+    /** {id, etablissement_id} of the person already imported with this PPR, or null. */
+    public Long[] findByPpr(String ppr) {
+        var l = jdbc.query("select id, etablissement_id from personnel where ppr = ?", (rs, i) -> new Long[]{rs.getLong(1), rs.getLong(2)}, ppr);
+        return l.isEmpty() ? null : l.get(0);
     }
 
     public Set<String> importedPprs() {
