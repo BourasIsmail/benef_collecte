@@ -2,6 +2,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError, Beneficiary, CheckResult, Etablissement, Match, RefData } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { useToast } from '@/lib/toast';
@@ -23,6 +24,9 @@ function Req() { return <span className="req" aria-hidden="true">*</span>; }
 
 export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const { t, lang, err } = useI18n();
+  const { me } = useAuth();
+  // provincial CAPE account: the association is always « Entraide Nationale » (technical one) and cannot be changed
+  const capeLocked = me?.role === 'PROVINCE_CAPE';
   const toast = useToast();
   const router = useRouter();
   const [ref, setRef] = useState<RefData | null>(null);
@@ -43,7 +47,12 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const seq = useRef(0);
 
   useEffect(() => { if (existing) { setFiche(toFormFiche(existing.fiche as never)); if (existing.ficheCape) setCape(toFormCape(existing.ficheCape)); } }, [existing]);
-  useEffect(() => { api<RefData>('/ref').then(setRef); api<Etablissement[]>('/etablissements').then(setEtabs); }, []);
+  useEffect(() => { api<RefData>('/ref').then(setRef); api<Etablissement[]>('/etablissements').then((l) => setEtabs(capeLocked ? l.filter((e) => e.associationSysteme) : l)); }, [capeLocked]);
+  useEffect(() => {
+    if (!capeLocked || existing || f.associationId || !etabs.length) return;
+    chooseAssociation(String(etabs[0].associationId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [capeLocked, etabs]);
 
   // association filter first, then the établissement of that association
   const assocOptions = useMemo(() => {
@@ -115,7 +124,9 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
         <div className="fields">
           <div className="sect"><Icon name="asso" size={16} />{t('secAssociation')}</div>
           <label className="span2"><span>{t('fAssociation')}<Req /></span>
-            <SearchSelect id="association" options={assocOptions} value={f.associationId} onChange={chooseAssociation} placeholder={t('chooseAssociation')} required />
+            {capeLocked
+              ? <input id="association" type="text" dir="rtl" readOnly value={assocOptions[0]?.label ?? ''} />
+              : <SearchSelect id="association" options={assocOptions} value={f.associationId} onChange={chooseAssociation} placeholder={t('chooseAssociation')} required />}
           </label>
           <label className="span2"><span>{t('fEtablissement')}<Req /></span>
             <select id="etablissement" required value={f.etablissementId} onChange={set('etablissementId')} disabled={!f.associationId}>

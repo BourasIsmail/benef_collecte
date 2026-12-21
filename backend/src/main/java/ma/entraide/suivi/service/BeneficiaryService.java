@@ -145,6 +145,8 @@ public class BeneficiaryService {
         Etablissement e = etablissements.findWithRefs(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ETABLISSEMENT_NOT_FOUND"));
         if (!scope.of(me).sees(e)) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
         if (!e.isActif()) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_ARCHIVED");
+        // provincial CAPE accounts only register beneficiaries of CAPE centres (those run by Entraide Nationale itself, without association)
+        if (me.role() == Role.PROVINCE_CAPE && !e.getAssociation().isSysteme()) throw new ApiException(HttpStatus.FORBIDDEN, "CAPE_CENTRE_ONLY");
         return e;
     }
 
