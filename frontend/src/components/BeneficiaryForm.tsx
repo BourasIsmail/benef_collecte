@@ -123,7 +123,7 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
       <div className="card">
         <div className="fields">
           <div className="sect"><Icon name="asso" size={16} />{t('secAssociation')}</div>
-          <label className="span2"><span>{t('fAssociation')}<Req /></span>
+          <label className="span2"><span>{capeLocked ? t('fAssociationCape') : t('fAssociation')}<Req /></span>
             {capeLocked
               ? <input id="association" type="text" dir="rtl" readOnly value={assocOptions[0]?.label ?? ''} />
               : <SearchSelect id="association" options={assocOptions} value={f.associationId} onChange={chooseAssociation} placeholder={t('chooseAssociation')} required />}
