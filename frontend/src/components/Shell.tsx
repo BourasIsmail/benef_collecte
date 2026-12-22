@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useRef, useState } from 'react';
+import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
@@ -14,7 +15,7 @@ export function LangButton() {
   return <button className="btn sm" onClick={() => setLang(lang === 'fr' ? 'ar' : 'fr')} type="button"><Icon name="globe" size={16} />{lang === 'fr' ? 'العربية' : 'Français'}</button>;
 }
 
-function NavGroup({ g, path, active, t }: { g: { label: string; icon: string; items: { href: string; icon: string; label: string; exact?: boolean }[] }; path: string; active: (h: string, e?: boolean) => boolean; t: (k: string) => string }) {
+function NavGroup({ g, path, active, t }: { g: { label: string; icon: string; items: { href: string; icon: string; label: string; exact?: boolean; badge?: number }[] }; path: string; active: (h: string, e?: boolean) => boolean; t: (k: string) => string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const cur = g.items.some((i) => active(i.href, i.exact));
@@ -31,7 +32,7 @@ function NavGroup({ g, path, active, t }: { g: { label: string; icon: string; it
         <Icon name={g.icon} />{t(g.label)}<span className="car" aria-hidden>▾</span>
       </button>
       {open && <div className="dd-menu" role="menu">
-        {g.items.map((i) => <Link key={i.href} href={i.href} role="menuitem" aria-current={active(i.href, i.exact) ? 'page' : undefined}><Icon name={i.icon} />{t(i.label)}</Link>)}
+        {g.items.map((i) => <Link key={i.href} href={i.href} role="menuitem" aria-current={active(i.href, i.exact) ? 'page' : undefined}><Icon name={i.icon} />{t(i.label)}{!!i.badge && <span className="pill" style={{ marginInlineStart: 6 }}>{i.badge}</span>}</Link>)}
       </div>}
     </div>
   );
@@ -41,14 +42,24 @@ export function Shell({ children }: { children: ReactNode }) {
   const { me, logout } = useAuth();
   const { t, lang } = useI18n();
   const path = usePathname();
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!me) return;
+    const load = () => api<{ pending: number }>('/orientations/count').then((r) => setPending(r.pending)).catch(() => undefined);
+    load();
+    window.addEventListener('orientations-changed', load);
+    const timer = window.setInterval(load, 120000);
+    return () => { window.removeEventListener('orientations-changed', load); window.clearInterval(timer); };
+  }, [me, path]);
   if (!me) return null;
-  type Item = { href: string; icon: string; label: string; exact?: boolean };
+  type Item = { href: string; icon: string; label: string; exact?: boolean; badge?: number };
   const admin = me.role === 'ADMIN';
   const groups: { label: string; icon: string; items: Item[] }[] = [
     { label: 'nav_dashboard', icon: 'dash', items: [{ href: '/dashboard', icon: 'dash', label: 'nav_dashboard' }] },
     { label: 'nav_beneficiaries', icon: 'list', items: [
       { href: '/beneficiaries', icon: 'list', label: 'nav_list', exact: true },
       ...(canWrite(me) ? [{ href: '/beneficiaries/new', icon: 'form', label: 'nav_new' }] : []),
+      { href: '/orientations', icon: 'check', label: 'nav_orientations', badge: pending },
     ] },
     { label: 'nav_structures', icon: 'etab', items: [
       { href: '/associations', icon: 'asso', label: 'nav_associations' },

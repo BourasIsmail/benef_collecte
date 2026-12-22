@@ -64,6 +64,8 @@ public class MiscControllers {
 
         @GetMapping("/beneficiaries/{id}/prestation-options")
         public java.util.List<SuiviService.EtabOption> prestationOptions(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.prestationOptions(me, id); }
+        @GetMapping("/beneficiaries/{id}/orientation-options")
+        public java.util.List<SuiviService.EtabOption> orientationOptions(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.orientationOptions(me, id); }
         @GetMapping("/beneficiaries/{id}/suivi")
         public Map<String, Long> counts(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) { return suivi.counts(me, id); }
         @GetMapping("/beneficiaries/{id}/suivi/{type}")
@@ -90,6 +92,16 @@ public class MiscControllers {
                     .contentLength(d.size())
                     .body(new FileSystemResource(d.path()));
         }
+    }
+
+    @RestController @RequestMapping("/api/orientations")
+    public static class OrientationController {
+        private final ma.entraide.suivi.service.OrientationService orientations;
+        public OrientationController(ma.entraide.suivi.service.OrientationService orientations) { this.orientations = orientations; }
+        @GetMapping public List<ma.entraide.suivi.service.OrientationService.Item> inbox(@AuthenticationPrincipal AppUserPrincipal me, @RequestParam(required = false) String statut) { return orientations.inbox(me, statut); }
+        @GetMapping("/count") public Map<String, Long> count(@AuthenticationPrincipal AppUserPrincipal me) { return Map.of("pending", orientations.pending(me)); }
+        @PostMapping("/{entryId}/decision")
+        public ma.entraide.suivi.service.OrientationService.Item decide(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long entryId, @RequestBody ma.entraide.suivi.service.OrientationService.Decision d) { return orientations.decide(me, entryId, d); }
     }
 
     @RestController @RequestMapping("/api/users") @PreAuthorize("hasRole('ADMIN')")

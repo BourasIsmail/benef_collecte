@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api, ApiError, Beneficiary, uploadFile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -9,7 +9,7 @@ import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/lib/toast';
 import { canWrite, fmtDateTime, fmtDate, todayIso } from '@/lib/util';
-import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, SUIVI, SuiviDef, SuiviEntry, SuiviKind, EtabOption } from '@/lib/suivi';
+import { ALLOWED_FILE_TYPES, fmtSize, MAX_FILE_BYTES, MAX_FILES_PER_ENTRY, MENU, SUIVI, SuiviDef, SuiviEntry, SuiviKind, EtabOption } from '@/lib/suivi';
 
 export default function SuiviPage() {
   const { me } = useAuth();
@@ -19,7 +19,7 @@ export default function SuiviPage() {
   const { id } = useParams<{ id: string }>();
   const [b, setB] = useState<Beneficiary | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [tab, setTab] = useState<SuiviKind>('MEDICAL');
+  const [tab, setTab] = useState<SuiviKind>('PRESTATION');
   const [entries, setEntries] = useState<SuiviEntry[] | null>(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<{ entry?: SuiviEntry } | null>(null);
@@ -56,7 +56,7 @@ export default function SuiviPage() {
   return (
     <>
       <div className="top">
-        <div><h1>{t('sv_title')}</h1><p className="sub">{b.nomFr} {b.prenomFr} · <span className="ar">{b.etablissementNom}</span></p></div>
+        <div><h1>{t('sv_title')}</h1><p className="sub">{b.nomFr} {b.prenomFr} · <span className="ar">{b.etablissementNom}</span>{b.orientePar && <> · {t('sv_orientedBy')} <span className="ar">{b.orientePar}</span></>}</p></div>
         <div className="row-actions">
           {write && <Link className="btn" href={`/beneficiaries/${b.id}`}><Icon name="edit" size={14} />{t('edit')}</Link>}
           <Link className="btn" href="/beneficiaries">{t('sv_back')}</Link>
@@ -64,7 +64,7 @@ export default function SuiviPage() {
       </div>
       {b.categoryCode !== 'cape' && <p className="hint" role="status" style={{ marginBottom: 12 }}>{t('sv_frozen')}</p>}
       <div className="tabs" role="tablist">
-        {SUIVI.map((d) => (
+        {MENU.map((k) => SUIVI.find((x) => x.kind === k)!).map((d) => (
           <button key={d.kind} type="button" role="tab" aria-selected={d.kind === tab} aria-current={d.kind === tab ? 'page' : undefined} onClick={() => setTab(d.kind)}>
             {lbl(d)}<span className="pill" style={{ marginInlineStart: 6 }}>{counts[d.kind] ?? 0}</span>
           </button>
@@ -86,7 +86,7 @@ export default function SuiviPage() {
                 </div>}
               </div>
               <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,230px),1fr))', gap: '10px 18px', margin: 0 }}>
-                {def.fields.filter((f) => e.data[f.key]).map((f) => { const raw = lang === 'ar' && f.arKey && e.data[f.arKey] ? e.data[f.arKey] : e.data[f.key]; return (
+                {def.fields.filter((f) => e.data[f.key] && (!f.showIf || f.showIf(e.data))).map((f) => { const raw = lang === 'ar' && f.arKey && e.data[f.arKey] ? e.data[f.arKey] : e.data[f.key]; return (
                   <div key={f.key} style={f.kind === 'long' ? { gridColumn: '1/-1' } : undefined}>
                     <dt className="muted" style={{ fontSize: 12 }}>{lbl(f)}</dt>
                     <dd style={{ margin: 0, whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{f.kind === 'date' ? fmtDate(raw) : f.kind === 'select' ? (() => { const x = f.options?.find((q) => q.v === raw); return x ? lbl(x) : raw; })() : raw}</dd>
@@ -139,8 +139,9 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
   const { t, lang, err } = useI18n();
   const [data, setData] = useState<Record<string, string>>(entry?.data ?? {});
   const [pending, setPending] = useState<File[]>([]);
-  const [etabs, setEtabs] = useState<EtabOption[] | null>(def.kind === 'PRESTATION' ? null : []);
-  useEffect(() => { if (def.kind === 'PRESTATION') api<EtabOption[]>(`/beneficiaries/${beneficiaryId}/prestation-options`).then(setEtabs).catch(() => setEtabs([])); }, [def.kind, beneficiaryId]);
+  const optPath = def.kind === 'PRESTATION' ? 'prestation-options' : def.kind === 'ORIENTATION' ? 'orientation-options' : '';
+  const [etabs, setEtabs] = useState<EtabOption[] | null>(optPath ? null : []);
+  useEffect(() => { if (optPath) api<EtabOption[]>(`/beneficiaries/${beneficiaryId}/${optPath}`).then(setEtabs).catch(() => setEtabs([])); }, [optPath, beneficiaryId]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const curEtab = etabs?.find((x) => String(x.id) === data.etablissementId);
@@ -187,10 +188,11 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
             </select></label>
           {curEtab && curEtab.programmes.length === 0 && <p className="hint full">{t('sv_noCatalog')}</p>}
         </>}
-        {def.fields.filter((f) => !f.display).map((f) => (
-          <label key={f.key} className={f.kind === 'long' ? 'full' : ''}><span>{lang === 'ar' ? f.ar : f.fr}</span>
+        {def.fields.filter((f) => !f.display && (!f.showIf || f.showIf(data))).map((f) => (
+          <Fragment key={f.key}>
+          <label className={f.kind === 'long' ? 'full' : ''}><span>{lang === 'ar' ? f.ar : f.fr}{(f.required || (def.kind === 'ORIENTATION' && (f.key === 'orientation' || f.key === 'dateOrientation'))) && <span className="req" aria-hidden="true">*</span>}</span>
             {f.kind === 'select'
-              ? <select value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value })}>
+              ? <select value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value, ...(f.key === 'situationMedicale' && e.target.value !== 'HANDICAP' ? { typeHandicap: '' } : {}) })}>
                   <option value="">—</option>
                   {f.options?.map((q) => <option key={q.v} value={q.v}>{lang === 'ar' ? q.ar : q.fr}</option>)}
                 </select>
@@ -199,6 +201,15 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
               : <input type={f.kind === 'date' ? 'date' : f.kind === 'email' ? 'email' : 'text'} max={f.kind === 'date' ? todayIso() : undefined} min={f.kind === 'date' ? '1900-01-01' : undefined} maxLength={4000}
                   value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value })} />}
           </label>
+          {f.key === 'orientation' && data.orientation === 'INTERNE' && (
+
+          <label className="full"><span>{t('sv_etabAccueil')}<span className="req" aria-hidden="true">*</span></span>
+            <select required value={data.etablissementId ?? ''} onChange={(e) => setData({ ...data, etablissementId: e.target.value })}>
+              <option value="">{t('pl_choose')}</option>
+              {etabs?.map((x) => <option key={x.id} value={x.id}>{lang === 'ar' || !x.nomFr ? x.nomAr : x.nomFr} — {x.associationNom}</option>)}
+            </select></label>
+          )}
+          </Fragment>
         ))}
         {def.files && room > 0 && (
           <div className="full"><span className="lbl">{t('sv_files')}</span>

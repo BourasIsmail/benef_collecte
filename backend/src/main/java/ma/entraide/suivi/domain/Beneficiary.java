@@ -19,6 +19,9 @@ public class Beneficiary {
     private String sexe;
     private String cin;
     @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON) private String fiche;
+    /** CAPE centre that oriented the beneficiary towards his current établissement (kept for good). */
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "oriente_par_id") private Etablissement orientePar;
+    @Column(name = "oriente_le") private java.time.LocalDate orienteLe;
     @Column(name = "dedup_key") private String dedupKey;
     @Column(name = "search_text") private String searchText;
     private String statut = "ACTIF";

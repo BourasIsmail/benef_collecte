@@ -54,7 +54,8 @@ public final class Dtos {
     public record BeneficiaryDto(Long id, Long etablissementId, String etablissementNom, Long associationId, String associationNom,
                                  Long provinceId, String provinceNomFr, String provinceNomAr, String nomFr, String prenomFr,
                                  String nomAr, String prenomAr, LocalDate dateNaissance, String sexe, String cin,
-                                 ma.entraide.suivi.service.Fiche fiche, boolean ficheRequise, ma.entraide.suivi.service.FicheCape ficheCape, String categoryCode, boolean suiviAvailable) {}
+                                 ma.entraide.suivi.service.Fiche fiche, boolean ficheRequise, ma.entraide.suivi.service.FicheCape ficheCape, String categoryCode, boolean suiviAvailable,
+                                 String orientePar, java.time.LocalDate orienteLe) {}
     public record AssignmentDto(Long id, Long etablissementId, String etablissementNom, String associationNom, String provinceNomFr, String provinceNomAr,
                                 String categoryNomFr, String categoryNomAr, String categoryCode, java.time.LocalDate startDate, java.time.LocalDate endDate,
                                 Object fiche, String createdBy) {}

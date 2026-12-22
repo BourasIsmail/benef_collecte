@@ -95,6 +95,7 @@ public class SuiviService {
     public void delete(AppUserPrincipal me, Long entryId) {
         SuiviEntry e = entry(entryId);
         writableCape(me, e.getBeneficiary().getId());
+        if ("ORIENTATION".equals(e.getType()) && e.getData() != null && e.getData().contains("\"REJOINT\"")) throw new ApiException(HttpStatus.CONFLICT, "ORIENTATION_DECIDED");
         e.setDeleted(true);
         e.setUpdatedBy(me.email());
         audit.log(me.email(), "SUIVI_DELETED", "Beneficiary", e.getBeneficiary().getId(), e.getType() + " #" + e.getId());
@@ -192,6 +193,11 @@ public class SuiviService {
             clean.put(k, v);
         }
         if (type == SuiviType.PRESTATION) prestation(e, clean, bad);
+        if (type == SuiviType.ORIENTATION) orientation(e, clean, bad);
+        if (type == SuiviType.MEDICAL) {
+            if ("HANDICAP".equals(clean.get("situationMedicale"))) { if (!clean.containsKey("typeHandicap")) bad.put("typeHandicap", "required"); }
+            else clean.remove("typeHandicap");
+        }
         if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_INVALID", bad);
         if (clean.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "SUIVI_EMPTY");
         try { e.setData(mapper.writeValueAsString(clean)); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
@@ -212,6 +218,7 @@ public class SuiviService {
                 + "join associations a on a.id = et.association_id "
                 + "join etablissement_programmes ep on ep.etablissement_id = et.id and ep.programme_id = ? join programmes pg on pg.id = ep.programme_id "
                 + "join etablissement_prestations es on es.etablissement_id = et.id and es.prestation_id = ? join prestations pt on pt.id = es.prestation_id and pt.programme_id = pg.id "
+                + "join categories cg on cg.id = et.category_id and cg.code = 'cape' "
                 + "where et.id = ? and a.province_id = ? and et.actif = true", prog, prest, etab, provinceId);
         if (rows.isEmpty()) { bad.put("prestationId", "invalid"); return; }
         var r = rows.get(0);
@@ -219,6 +226,42 @@ public class SuiviService {
         clean.put("etablissementNom", String.valueOf(r.get("ea"))); clean.put("etablissementNomFr", String.valueOf(r.get("ef") == null ? r.get("ea") : r.get("ef")));
         clean.put("programmeNomFr", String.valueOf(r.get("pf"))); clean.put("programmeNomAr", String.valueOf(r.get("pa") == null ? r.get("pf") : r.get("pa")));
         clean.put("prestationNomFr", String.valueOf(r.get("tf"))); clean.put("prestationNomAr", String.valueOf(r.get("ta") == null ? r.get("tf") : r.get("ta")));
+    }
+
+    private static final List<String> ORIENTATION_SERVER_KEYS = List.of("etablissementNom", "etablissementNomFr", "origineId", "statutOrientation", "dateDecision", "decisionPar");
+
+    /**
+     * INTERNE: an active établissement of the beneficiary's province (not the current one), the answer (statutOrientation) comes later from the receiving account;
+     * EXTERNE: free text structure. Server-managed keys are never taken from the browser.
+     */
+    private void orientation(SuiviEntry e, Map<String, String> clean, Map<String, String> bad) {
+        Map<String, String> old = Map.of();
+        if (e.getData() != null) { try { old = mapper.readValue(e.getData(), new TypeReference<LinkedHashMap<String, String>>() {}); } catch (Exception ex) { old = Map.of(); } }
+        String oldStatut = old.get("statutOrientation");
+        if (e.getId() != null && ("REJOINT".equals(oldStatut) || "NON_REJOINT".equals(oldStatut))) throw new ApiException(HttpStatus.CONFLICT, "ORIENTATION_DECIDED");
+        for (String k : ORIENTATION_SERVER_KEYS) clean.remove(k);
+        String type = clean.get("orientation");
+        if (type == null) { bad.put("orientation", "required"); return; }
+        if (!clean.containsKey("dateOrientation")) bad.put("dateOrientation", "required");
+        if ("EXTERNE".equals(type)) {
+            clean.remove("etablissementId");
+            if (!clean.containsKey("structureExterne")) bad.put("structureExterne", "required");
+            return;
+        }
+        clean.remove("structureExterne");
+        Long etab = idOf(clean.get("etablissementId"));
+        if (etab == null) { bad.put("etablissementId", "required"); return; }
+        var current = e.getBeneficiary().getEtablissement();
+        if (etab.equals(current.getId())) { bad.put("etablissementId", "invalid"); return; }
+        var rows = jdbc.queryForList("select et.nom_ar, et.nom_fr from etablissements et join associations a on a.id = et.association_id where et.id = ? and a.province_id = ? and et.actif = true",
+                etab, current.getProvince().getId());
+        if (rows.isEmpty()) { bad.put("etablissementId", "invalid"); return; }
+        clean.put("etablissementId", String.valueOf(etab));
+        clean.put("etablissementNom", String.valueOf(rows.get(0).get("nom_ar")));
+        clean.put("etablissementNomFr", String.valueOf(rows.get(0).get("nom_fr") == null ? rows.get(0).get("nom_ar") : rows.get(0).get("nom_fr")));
+        clean.put("statutOrientation", oldStatut != null ? oldStatut : "EN_ATTENTE");
+        clean.put("origineId", old.getOrDefault("origineId", String.valueOf(current.getId())));
+        for (String k : List.of("dateDecision", "decisionPar")) if (old.containsKey(k)) clean.put(k, old.get(k));
     }
 
     private static Long idOf(String s) {
@@ -229,7 +272,17 @@ public class SuiviService {
     public record ProgrammeOption(Long id, String nomFr, String nomAr, List<PrestationOption> prestations) {}
     public record EtabOption(Long id, String nomAr, String nomFr, String associationNom, List<ProgrammeOption> programmes) {}
 
-    /** Every active établissement of the beneficiary's province (whatever its category) with its programmes and prestations. */
+    /** Active établissements of the beneficiary's province, except the one he is in: targets of an orientation. */
+    @Transactional(readOnly = true)
+    public List<EtabOption> orientationOptions(AppUserPrincipal me, Long beneficiaryId) {
+        Beneficiary b = readable(me, beneficiaryId);
+        return jdbc.query("select et.id, et.nom_ar, et.nom_fr, a.nom_ar from etablissements et join associations a on a.id = et.association_id "
+                + "where a.province_id = ? and et.actif = true and et.id <> ? order by a.nom_ar, et.nom_ar",
+                (rs, i) -> new EtabOption(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), List.of()),
+                b.getEtablissement().getProvince().getId(), b.getEtablissement().getId());
+    }
+
+    /** Active CAPE centres of the beneficiary's province with their programmes and prestations (the prestations delivered by CAPE). */
     @Transactional(readOnly = true)
     public List<EtabOption> prestationOptions(AppUserPrincipal me, Long beneficiaryId) {
         Beneficiary b = readable(me, beneficiaryId);
@@ -244,6 +297,7 @@ public class SuiviService {
                 + "join etablissements et on et.id = es.etablissement_id join associations a on a.id = et.association_id where a.province_id = ? and pt.actif = true order by pt.nom_fr",
                 rs -> { var m = links.get(rs.getLong(1)); if (m != null && m.containsKey(rs.getLong(2))) m.get(rs.getLong(2)).add(new PrestationOption(rs.getLong(3), rs.getString(4), rs.getString(5))); }, provinceId);
         return jdbc.query("select et.id, et.nom_ar, et.nom_fr, a.nom_ar from etablissements et join associations a on a.id = et.association_id "
+                + "join categories cg on cg.id = et.category_id and cg.code = 'cape' "
                 + "where a.province_id = ? and et.actif = true order by a.nom_ar, et.nom_ar", (rs, i) -> {
                     List<ProgrammeOption> list = new ArrayList<>();
                     links.getOrDefault(rs.getLong(1), Map.of()).forEach((pid, prests) -> { if (!prests.isEmpty()) { var p = progs.get(pid); list.add(new ProgrammeOption(p.id(), p.nomFr(), p.nomAr(), prests)); } });

@@ -176,7 +176,7 @@ public class BeneficiaryService {
         var p = e.getProvince();
         return new BeneficiaryDto(b.getId(), e.getId(), e.getNomAr(), e.getAssociation().getId(), e.getAssociation().getNomAr(),
                 p.getId(), p.getNomFr(), p.getNomAr(), b.getNomFr(), b.getPrenomFr(), b.getNomAr(), b.getPrenomAr(),
-                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, e.getCategory() == null ? null : e.getCategory().getCode(), false);
+                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, e.getCategory() == null ? null : e.getCategory().getCode(), false, null, null);
     }
 
     /** Same as toDto plus the fiche (single-record reads only: the list stays light). */
@@ -185,6 +185,7 @@ public class BeneficiaryService {
         return new BeneficiaryDto(d.id(), d.etablissementId(), d.etablissementNom(), d.associationId(), d.associationNom(), d.provinceId(),
                 d.provinceNomFr(), d.provinceNomAr(), d.nomFr(), d.prenomFr(), d.nomAr(), d.prenomAr(), d.dateNaissance(), d.sexe(), d.cin(),
                 FicheCodec.appliesCape(b.getEtablissement()) ? null : fiches.read(b.getFiche()), d.ficheRequise(),
-                FicheCodec.appliesCape(b.getEtablissement()) ? fiches.readCape(b.getFiche()) : null, d.categoryCode(), suivi && history.hadCape(b.getId()));
+                FicheCodec.appliesCape(b.getEtablissement()) ? fiches.readCape(b.getFiche()) : null, d.categoryCode(), suivi && history.hadCape(b.getId()),
+                b.getOrientePar() == null ? null : b.getOrientePar().getNomAr(), b.getOrienteLe());
     }
 }
