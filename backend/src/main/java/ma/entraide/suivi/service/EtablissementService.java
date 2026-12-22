@@ -222,7 +222,7 @@ public class EtablissementService {
         e.setMilieu(oneOf(r.milieu(), java.util.Set.of("URBAIN", "RURAL"), "milieu"));
         // required: a commune of the province of the association
         if (r.communeId() == null) throw invalid("communeId");
-        var communeRows = jdbc.queryForList("select min_lng, max_lng, min_lat, max_lat from communes where id = ? and province_id = ?", r.communeId(), e.getAssociation().getProvince().getId());
+        var communeRows = jdbc.queryForList("select min_lng, max_lng, min_lat, max_lat, shape from communes where id = ? and province_id = ?", r.communeId(), e.getAssociation().getProvince().getId());
         if (communeRows.isEmpty()) throw invalid("communeId");
         var box = communeRows.get(0);
         e.setCommune(communes.getReferenceById(r.communeId()));
@@ -239,8 +239,10 @@ public class EtablissementService {
         if (r.latitude() == null || r.latitude().doubleValue() < 20 || r.latitude().doubleValue() > 36.5) throw invalid("latitude");
         if (r.longitude() == null || r.longitude().doubleValue() < -17.5 || r.longitude().doubleValue() > -0.5) throw invalid("longitude");
         // exception: asks the detailed fiche although outside the 3 categories (meaningless for CAPE, which has its own fiche)
-        // the position must stay inside the commune (bounding box, ~50 m tolerance); a few communes have no box and are not checked
-        if (box.get("min_lat") != null) {
+        // the position must stay inside the commune (real outline, 30 m tolerance; bounding box if no outline); a few communes have neither and are not checked
+        if (box.get("shape") != null) {
+            if (!CommuneGeo.contains((String) box.get("shape"), r.latitude().doubleValue(), r.longitude().doubleValue(), 30)) throw new ApiException(HttpStatus.BAD_REQUEST, "COORD_OUTSIDE_COMMUNE");
+        } else if (box.get("min_lat") != null) {
             double tol = 0.0005, la = r.latitude().doubleValue(), ln = r.longitude().doubleValue();
             if (la < ((Number) box.get("min_lat")).doubleValue() - tol || la > ((Number) box.get("max_lat")).doubleValue() + tol
                     || ln < ((Number) box.get("min_lng")).doubleValue() - tol || ln > ((Number) box.get("max_lng")).doubleValue() + tol)

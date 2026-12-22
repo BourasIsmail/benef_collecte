@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
+import { Geometry, inShape } from '@/lib/geo';
 
 const TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 const MOROCCO: [number, number] = [31.8, -7.1];
@@ -10,11 +11,13 @@ export type Bounds = { minLat: number; maxLat: number; minLng: number; maxLng: n
 const TOL = 0.0005;
 export const inBounds = (b: Bounds | null | undefined, la: number, ln: number) => !b || (la >= b.minLat - TOL && la <= b.maxLat + TOL && ln >= b.minLng - TOL && ln <= b.maxLng + TOL);
 
-export function MapPicker({ lat, lng, onPick, readOnly, height = 300, bounds, onReject }: { lat: string; lng: string; onPick?: (lat: number, lng: number) => void; readOnly?: boolean; height?: number; bounds?: Bounds | null; onReject?: () => void }) {
+export function MapPicker({ lat, lng, onPick, readOnly, height = 300, bounds, shape, onReject }: { lat: string; lng: string; onPick?: (lat: number, lng: number) => void; readOnly?: boolean; height?: number; bounds?: Bounds | null; shape?: Geometry | null; onReject?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const state = useRef<{ map: any; marker: any; L: any; rect?: any } | null>(null);
   const boundsRef = useRef(bounds);
   boundsRef.current = bounds;
+  const shapeRef = useRef(shape);
+  shapeRef.current = shape;
   const reject = useRef(onReject);
   reject.current = onReject;
   const pick = useRef(onPick);
@@ -30,25 +33,30 @@ export function MapPicker({ lat, lng, onPick, readOnly, height = 300, bounds, on
       state.current = { map, marker: null, L };
       if (!readOnly) map.on('click', (e: any) => {
         const la = Number(e.latlng.lat.toFixed(6)), ln = Number(e.latlng.lng.toFixed(6));
-        if (!inBounds(boundsRef.current, la, ln)) { reject.current?.(); return; }
+        if (!(shapeRef.current ? inShape(shapeRef.current, la, ln) : inBounds(boundsRef.current, la, ln))) { reject.current?.(); return; }
         pick.current?.(la, ln);
       });
-      drawBounds(state.current, boundsRef.current);
-      if (!boundsRef.current) place(state.current, lat, lng, true); else place(state.current, lat, lng, false);
+      drawBounds(state.current, boundsRef.current, shapeRef.current);
+      if (!boundsRef.current && !shapeRef.current) place(state.current, lat, lng, true); else place(state.current, lat, lng, false);
     });
     return () => { dead = true; state.current?.map.remove(); state.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => { if (state.current) place(state.current, lat, lng, false); }, [lat, lng]);
-  useEffect(() => { if (state.current) drawBounds(state.current, bounds ?? null); }, [bounds?.minLat, bounds?.maxLat, bounds?.minLng, bounds?.maxLng]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (state.current) drawBounds(state.current, bounds ?? null, shape ?? null); }, [bounds?.minLat, bounds?.maxLat, bounds?.minLng, bounds?.maxLng, shape]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={box} style={{ height, borderRadius: 12, overflow: 'hidden', border: '1.5px solid var(--line)' }} role="application" aria-label="map" />;
 }
 
 /** The allowed area (commune): a green rectangle the map zooms to. */
-function drawBounds(s: { map: any; L: any; rect?: any }, b: Bounds | null | undefined) {
+function drawBounds(s: { map: any; L: any; rect?: any }, b: Bounds | null | undefined, shape?: Geometry | null) {
   s.rect?.remove(); s.rect = null;
+  if (shape) {
+    s.rect = s.L.geoJSON({ type: 'Feature', properties: {}, geometry: shape }, { style: { color: '#2f8f0f', weight: 2, fillOpacity: 0.06 }, interactive: false }).addTo(s.map);
+    s.map.fitBounds(s.rect.getBounds(), { padding: [20, 20] });
+    return;
+  }
   if (!b) return;
   const bb: [[number, number], [number, number]] = [[b.minLat, b.minLng], [b.maxLat, b.maxLng]];
   s.rect = s.L.rectangle(bb, { color: '#2f8f0f', weight: 2, fillOpacity: 0.06, interactive: false }).addTo(s.map);

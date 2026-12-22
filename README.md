@@ -242,3 +242,9 @@ L'API SUIVI RH (lecture seule, interne) est appelée **uniquement par le backend
 
 L'adresse IP du serveur de l'application doit être autorisée par l'administrateur de SUIVI RH, et son horloge synchronisée (NTP, tolérance 60 s). Test depuis la VM :
 `curl -s -o /dev/null -w "%{http_code}\n" -H "Accept: application/json" -H "X-Internal-Secret: $SUIVIRH_TOKEN" http://<hôte-interne>/api/internal/v1/provinces` → `200`.
+
+## Données géographiques des communes
+
+`backend/src/main/resources/seed/communes-geo.json` contient le contour de 1 477 communes (arrondissements regroupés pour Tanger, Fès et Marrakech), simplifié à ~4 m.
+Source : © contributeurs OpenStreetMap (licence ODbL), via le jeu de données public `zkousama/morocco-communes` (codes HCP). Les contours sont donc soumis à la licence ODbL :
+mention de la source obligatoire, et toute base dérivée qui les redistribue doit rester sous ODbL. 46 communes n'ont pas de contour (codes HCP absents ou douteux dans le fichier d'origine) : leur position n'est pas contrôlée.

@@ -8,6 +8,7 @@ import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
 import { Bounds, inBounds, MapPicker } from '@/components/MapPicker';
+import { Geometry, inShape } from '@/lib/geo';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useToast } from '@/lib/toast';
 import { FICHE_CATEGORIES } from '@/lib/fiche';
@@ -146,9 +147,10 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const [staff, setStaff] = useState<Personnel[]>([]);
   const [milieu, setMilieu] = useState(e?.milieu ?? '');
   const [commune, setCommune] = useState(e?.communeId ? String(e.communeId) : '');
-  type CommuneOpt = { id: number; nomAr: string; minLng?: number | null; maxLng?: number | null; minLat?: number | null; maxLat?: number | null };
+  type CommuneOpt = { id: number; nomAr: string; minLng?: number | null; maxLng?: number | null; minLat?: number | null; maxLat?: number | null; hasShape?: boolean };
   const [communes, setCommunes] = useState<CommuneOpt[]>([]);
   const [outMsg, setOutMsg] = useState(false);
+  const [shape, setShape] = useState<Geometry | null>(null);
   const [typeLocal, setTypeLocal] = useState(e?.typeLocal ?? '');
   const [util, setUtil] = useState(e?.utilisation ?? '');
   const [loyer, setLoyer] = useState<string>(e?.loyer == null ? '' : e.loyer ? 'oui' : 'non');
@@ -172,6 +174,14 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const curCommune = communes.find((c) => String(c.id) === commune);
   const bounds: Bounds | null = curCommune && curCommune.minLat != null && curCommune.maxLat != null && curCommune.minLng != null && curCommune.maxLng != null
     ? { minLat: curCommune.minLat, maxLat: curCommune.maxLat, minLng: curCommune.minLng, maxLng: curCommune.maxLng } : null;
+  useEffect(() => {
+    setShape(null);
+    if (!curCommune?.hasShape) return;
+    let alive = true;
+    api<Geometry>('/ref/communes/' + curCommune.id + '/shape').then((g) => { if (alive) setShape(g); }).catch(() => {});
+    return () => { alive = false; };
+  }, [curCommune?.id, curCommune?.hasShape]); // eslint-disable-line react-hooks/exhaustive-deps
+  const allowed = (la: number, ln: number) => (shape ? inShape(shape, la, ln) : inBounds(bounds, la, ln));
   useEffect(() => {
     if (!curProvId) { setCommunes([]); return; }
     let alive = true;
@@ -227,7 +237,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
     ev.preventDefault();
     if (noAssoc ? !provId : !assoc) { setError(err(noAssoc ? 'PROVINCE_NOT_FOUND' : 'ASSOCIATION_NOT_FOUND')); return; }
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
-    if (lat !== '' && lng !== '' && !inBounds(bounds, Number(lat), Number(lng))) { setError(err('COORD_OUTSIDE_COMMUNE')); return; }
+    if (lat !== '' && lng !== '' && !allowed(Number(lat), Number(lng))) { setError(err('COORD_OUTSIDE_COMMUNE')); return; }
     setBusy(true); setError('');
     const body = { associationId: noAssoc ? null : Number(assoc), provinceId: noAssoc ? Number(provId) : null, categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
       communeId: commune ? Number(commune) : null, nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp.startsWith('p:') ? Number(resp.slice(2)) : null, ...(resp.startsWith('s:') ? { responsablePpr: resp.slice(2), responsableSuiviRhProvinceId: srhProv } : {}), milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
@@ -320,8 +330,8 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
           <label><span>{t('et_lng')}<span className="req" aria-hidden="true">*</span></span><input id="etabLng" type="number" dir="ltr" required step="any" placeholder="ex: -7.603" value={lng} onChange={(ev) => setLng(ev.target.value)} /></label>
         </div>
         <div><button className="btn sm" type="button" onClick={myPosition}><Icon name="pin" size={14} />{t('et_myPos')}</button> <small className="hint">{geoMsg || t('et_mapHint')}</small></div>
-        <MapPicker lat={lat} lng={lng} bounds={bounds} onReject={() => setOutMsg(true)} onPick={(a, b) => { setOutMsg(false); setLat(String(a)); setLng(String(b)); }} />
-        {bounds && <small className={outMsg || (lat !== '' && lng !== '' && !inBounds(bounds, Number(lat), Number(lng))) ? 'hint bad' : 'hint'} style={outMsg || (lat !== '' && lng !== '' && !inBounds(bounds, Number(lat), Number(lng))) ? { color: 'var(--bad, #b3261e)' } : undefined}>{t('et_inCommune')}</small>}
+        <MapPicker lat={lat} lng={lng} bounds={bounds} shape={shape} onReject={() => setOutMsg(true)} onPick={(a, b) => { setOutMsg(false); setLat(String(a)); setLng(String(b)); }} />
+        {(bounds || shape) && <small className={outMsg || (lat !== '' && lng !== '' && !allowed(Number(lat), Number(lng))) ? 'hint bad' : 'hint'} style={outMsg || (lat !== '' && lng !== '' && !allowed(Number(lat), Number(lng))) ? { color: 'var(--bad, #b3261e)' } : undefined}>{t('et_inCommune')}</small>}
         {error && <div className="alert bad" role="alert">{error}</div>}
         <div className="actions" style={{ marginTop: 0 }}>
           <button className="btn" type="button" onClick={onClose}>{t('cancel')}</button>

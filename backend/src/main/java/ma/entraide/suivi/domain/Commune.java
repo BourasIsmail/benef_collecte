@@ -13,4 +13,6 @@ public class Commune {
     @Column(name = "max_lng") private java.math.BigDecimal maxLng;
     @Column(name = "min_lat") private java.math.BigDecimal minLat;
     @Column(name = "max_lat") private java.math.BigDecimal maxLat;
+    @Column(name = "hcp_code") private String hcpCode;
+    @Column(columnDefinition = "LONGTEXT") private String shape;
 }

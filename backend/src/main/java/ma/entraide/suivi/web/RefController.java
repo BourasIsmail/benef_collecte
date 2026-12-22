@@ -26,7 +26,7 @@ public class RefController {
         this.communes = communes; this.regions = regions; this.provinces = provinces; this.categories = categories; this.scope = scope;
     }
 
-    public record CommuneDto(Long id, Long provinceId, String nomAr, Double minLng, Double maxLng, Double minLat, Double maxLat) {}
+    public record CommuneDto(Long id, Long provinceId, String nomAr, Double minLng, Double maxLng, Double minLat, Double maxLat, boolean hasShape) {}
 
     private static Double d(java.math.BigDecimal v) { return v == null ? null : v.doubleValue(); }
 
@@ -35,7 +35,16 @@ public class RefController {
     @Transactional(readOnly = true)
     public java.util.List<CommuneDto> communes(@AuthenticationPrincipal AppUserPrincipal me, @org.springframework.web.bind.annotation.RequestParam Long provinceId) {
         if (!scope.of(me).contains(provinceId)) return java.util.List.of();
-        return communes.findByProvinceIdOrderByNomAr(provinceId).stream().map(c -> new CommuneDto(c.getId(), provinceId, c.getNomAr(), d(c.getMinLng()), d(c.getMaxLng()), d(c.getMinLat()), d(c.getMaxLat()))).toList();
+        return communes.findByProvinceIdOrderByNomAr(provinceId).stream().map(c -> new CommuneDto(c.getId(), provinceId, c.getNomAr(), d(c.getMinLng()), d(c.getMaxLng()), d(c.getMinLat()), d(c.getMaxLat()), c.getShape() != null)).toList();
+    }
+
+    /** Outline (GeoJSON geometry) of a commune of the caller's perimeter. */
+    @GetMapping(value = "/communes/{id}/shape", produces = "application/json")
+    @Transactional(readOnly = true)
+    public org.springframework.http.ResponseEntity<String> shape(@AuthenticationPrincipal AppUserPrincipal me, @org.springframework.web.bind.annotation.PathVariable Long id) {
+        var c = communes.findById(id).filter(x -> scope.of(me).contains(x.getProvince().getId()) && x.getShape() != null);
+        return c.map(x -> org.springframework.http.ResponseEntity.ok().header("Cache-Control", "private, max-age=86400").body(x.getShape()))
+                .orElseGet(() -> org.springframework.http.ResponseEntity.notFound().build());
     }
 
     /** Reference lists, limited to the caller's perimeter. */
