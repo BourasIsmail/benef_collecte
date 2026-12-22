@@ -31,10 +31,11 @@ public class EtablissementService {
     private final SettingsService settings;
     private final ProvinceRepository provinces;
     private final ma.entraide.suivi.suivirh.SuiviRhService suiviRh;
+    private final ma.entraide.suivi.repo.CommuneRepository communes;
 
     public EtablissementService(EtablissementRepository repo, AssociationRepository associations,
-                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc, SettingsService settings, ProvinceRepository provinces, ma.entraide.suivi.suivirh.SuiviRhService suiviRh) {
-        this.suiviRh = suiviRh; this.jdbc = jdbc; this.settings = settings; this.provinces = provinces;
+                                CategoryRepository categories, BeneficiaryRepository beneficiaries, Scope scope, AuditService audit, CatalogService catalog, org.springframework.jdbc.core.JdbcTemplate jdbc, SettingsService settings, ProvinceRepository provinces, ma.entraide.suivi.suivirh.SuiviRhService suiviRh, ma.entraide.suivi.repo.CommuneRepository communes) {
+        this.communes = communes; this.suiviRh = suiviRh; this.jdbc = jdbc; this.settings = settings; this.provinces = provinces;
         this.repo = repo; this.associations = associations; this.categories = categories;
         this.beneficiaries = beneficiaries; this.scope = scope; this.audit = audit; this.catalog = catalog;
     }
@@ -219,6 +220,11 @@ public class EtablissementService {
         e.setTelephone(phone(r.telephone(), "telephone"));
         e.setFax(phone(r.fax(), "fax"));
         e.setMilieu(oneOf(r.milieu(), java.util.Set.of("URBAIN", "RURAL"), "milieu"));
+        // required: a commune of the province of the association
+        if (r.communeId() == null) throw invalid("communeId");
+        var communeRows = jdbc.queryForList("select 1 from communes where id = ? and province_id = ?", r.communeId(), e.getAssociation().getProvince().getId());
+        if (communeRows.isEmpty()) throw invalid("communeId");
+        e.setCommune(communes.getReferenceById(r.communeId()));
         e.setTypeLocal(oneOf(r.typeLocal(), java.util.Set.of("CENTRE_SOCIAL", "DEPOT"), "typeLocal"));
         e.setUtilisation(oneOf(r.utilisation(), java.util.Set.of("UTILISE", "NON_UTILISE", "PARTIELLEMENT"), "utilisation"));
         e.setEtatConstruction(oneOf(r.etatConstruction(), java.util.Set.of("BON", "MOYEN", "MAUVAIS"), "etatConstruction"));
@@ -264,6 +270,7 @@ public class EtablissementService {
                 e.getProvince().getNomFr(), e.getProvince().getNomAr(), e.getCategory().getId(), e.getNomAr(),
                 e.getTypeEtablissement(), e.getNumeroLicence(), e.isActif(), beneficiaryCount, programmeIds, prestationIds,
                 e.getNomFr(), e.getCode(), e.getTelephone(), e.getFax(), e.getAdresse(), e.getResponsableId(), responsableNom, e.getMilieu(),
-                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude(), e.isFicheDetaillee(), e.getAssociation().isSysteme());
+                e.getTypeLocal(), e.getUtilisation(), e.getLoyer(), e.getLoyerPayeur(), e.getLoyerMontant(), e.getEtatConstruction(), e.getLatitude(), e.getLongitude(), e.isFicheDetaillee(), e.getAssociation().isSysteme(),
+                e.getCommune() == null ? null : e.getCommune().getId(), e.getCommune() == null ? null : e.getCommune().getNomAr());
     }
 }

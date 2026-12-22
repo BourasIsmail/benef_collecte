@@ -50,7 +50,7 @@ export interface Association { id: number; provinceId: number; provinceNomFr: st
 export interface Etablissement {
   id: number; associationId: number; associationNom: string; provinceId: number; provinceNomFr: string; provinceNomAr: string;
   categoryId: number; nomAr: string; typeEtablissement?: string; numeroLicence?: string; actif: boolean; beneficiaryCount: number; programmeIds?: number[]; prestationIds?: number[];
-  nomFr?: string; code?: string; telephone?: string; fax?: string; adresse?: string; responsableId?: number; responsableNom?: string; milieu?: string;
+  nomFr?: string; code?: string; telephone?: string; fax?: string; adresse?: string; responsableId?: number; responsableNom?: string; milieu?: string; communeId?: number | null; communeNom?: string | null;
   typeLocal?: string; utilisation?: string; loyer?: boolean; loyerPayeur?: string; loyerMontant?: number; etatConstruction?: string; latitude?: number; longitude?: number; ficheDetaillee?: boolean; associationSysteme?: boolean;
 }
 export interface Prestation { id: number; programmeId: number; nomFr: string; nomAr: string; actif: boolean }

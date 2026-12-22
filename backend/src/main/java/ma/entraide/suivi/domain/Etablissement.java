@@ -21,6 +21,7 @@ public class Etablissement {
     private String adresse;
     @Column(name = "responsable_id") private Long responsableId;
     private String milieu;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "commune_id") private Commune commune;
     @Column(name = "type_local") private String typeLocal;
     private String utilisation;
     private Boolean loyer;

@@ -145,6 +145,8 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const [respQ, setRespQ] = useState('');
   const [staff, setStaff] = useState<Personnel[]>([]);
   const [milieu, setMilieu] = useState(e?.milieu ?? '');
+  const [commune, setCommune] = useState(e?.communeId ? String(e.communeId) : '');
+  const [communes, setCommunes] = useState<{ id: number; nomAr: string }[]>([]);
   const [typeLocal, setTypeLocal] = useState(e?.typeLocal ?? '');
   const [util, setUtil] = useState(e?.utilisation ?? '');
   const [loyer, setLoyer] = useState<string>(e?.loyer == null ? '' : e.loyer ? 'oui' : 'non');
@@ -164,6 +166,13 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const noAssoc = catCode === 'cape' && progIds.some((id) => progName(id) === 'CAPE') && !progIds.some((id) => progName(id) === 'UPE');
   const curAssoc = assocs.find((a) => String(a.id) === assoc);
   const curProv = ref_.provinces.find((p) => p.id === (noAssoc ? Number(provId) : (curAssoc?.provinceId ?? e?.provinceId)));
+  const curProvId = curProv?.id;
+  useEffect(() => {
+    if (!curProvId) { setCommunes([]); return; }
+    let alive = true;
+    api<{ id: number; nomAr: string }[]>('/ref/communes?provinceId=' + curProvId).then((l) => { if (alive) { setCommunes(l); setCommune((c) => (l.some((x) => String(x.id) === c) ? c : '')); } }).catch(() => { if (alive) setCommunes([]); });
+    return () => { alive = false; };
+  }, [curProvId]);
   const curRegion = ref_.regions.find((r) => r.id === curProv?.regionId);
 
   useEffect(() => { if (e) api<Personnel[]>('/personnel?etablissementId=' + e.id).then(setStaff).catch(() => {}); }, [e]);
@@ -215,7 +224,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
     setBusy(true); setError('');
     const body = { associationId: noAssoc ? null : Number(assoc), provinceId: noAssoc ? Number(provId) : null, categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
-      nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp.startsWith('p:') ? Number(resp.slice(2)) : null, ...(resp.startsWith('s:') ? { responsablePpr: resp.slice(2), responsableSuiviRhProvinceId: srhProv } : {}), milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
+      communeId: commune ? Number(commune) : null, nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp.startsWith('p:') ? Number(resp.slice(2)) : null, ...(resp.startsWith('s:') ? { responsablePpr: resp.slice(2), responsableSuiviRhProvinceId: srhProv } : {}), milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
       loyer: loyer === '' ? null : loyer === 'oui', loyerPayeur: loyer === 'oui' ? payeur : null, loyerMontant: loyer === 'oui' && montant !== '' ? Number(montant) : null,
       latitude: lat === '' ? null : Number(lat), longitude: lng === '' ? null : Number(lng), ...(withProgs ? { programmeIds: progIds, prestationIds: prestIds } : {}) };
     try {
@@ -277,6 +286,8 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
             {!e && !(srhOn && srhProv != null) && <small className="hint">{t('et_respHint')}</small>}
             {resp.startsWith('s:') && <small className="hint">{t('et_respImport')}</small>}
           </label>
+          <label><span>{t('et_commune')}<span className="req" aria-hidden="true">*</span></span>
+            <select id="etabCommune" required value={commune} disabled={!curProv} onChange={(ev) => setCommune(ev.target.value)}><option value="">{t('pl_choose')}</option>{communes.map((c) => <option key={c.id} value={c.id}>{c.nomAr}</option>)}</select></label>
           <label><span>{t('et_milieu')}<span className="req" aria-hidden="true">*</span></span>
             <select id="etabMilieu" required value={milieu} onChange={(ev) => setMilieu(ev.target.value)}><option value="">{t('pl_choose')}</option>{['URBAIN', 'RURAL'].map((k) => <option key={k} value={k}>{t('et_milieu_' + k)}</option>)}</select></label>
           <label><span>{t('et_typeLocal')}<span className="req" aria-hidden="true">*</span></span>

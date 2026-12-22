@@ -1,0 +1,6094 @@
+[
+{
+"province": "oued-ed-dahab",
+"nomAr": "ميجيك"
+},
+{
+"province": "oued-ed-dahab",
+"nomAr": "كليبات الفولة"
+},
+{
+"province": "oued-ed-dahab",
+"nomAr": "العرجوب"
+},
+{
+"province": "oued-ed-dahab",
+"nomAr": "الداخلة"
+},
+{
+"province": "oued-ed-dahab",
+"nomAr": "بئر أنزران"
+},
+{
+"province": "oued-ed-dahab",
+"nomAr": "أم الدريكة"
+},
+{
+"province": "oued-ed-dahab",
+"nomAr": "إملالي"
+},
+{
+"province": "aousserd",
+"nomAr": "لكويرة"
+},
+{
+"province": "aousserd",
+"nomAr": "بئر كندوز"
+},
+{
+"province": "aousserd",
+"nomAr": "اكوينيت"
+},
+{
+"province": "aousserd",
+"nomAr": "زوك"
+},
+{
+"province": "aousserd",
+"nomAr": "تيشلة"
+},
+{
+"province": "aousserd",
+"nomAr": "أوسرد"
+},
+{
+"province": "mohammedia",
+"nomAr": "سيدي موسى المجدوب"
+},
+{
+"province": "mohammedia",
+"nomAr": "المحمدية"
+},
+{
+"province": "mohammedia",
+"nomAr": "بني يخلف"
+},
+{
+"province": "mohammedia",
+"nomAr": "سيدي موسى بن علي"
+},
+{
+"province": "mohammedia",
+"nomAr": "الشلالات"
+},
+{
+"province": "mohammedia",
+"nomAr": "عين حرودة"
+},
+{
+"province": "el-jadida",
+"nomAr": "سي حسين بن عبد الرحمن"
+},
+{
+"province": "el-jadida",
+"nomAr": "أولاد سيدي علي بن يوسف"
+},
+{
+"province": "el-jadida",
+"nomAr": "أولاد حسين"
+},
+{
+"province": "el-jadida",
+"nomAr": "أولاد غانم"
+},
+{
+"province": "el-jadida",
+"nomAr": "سيدي علي بن حمدوش"
+},
+{
+"province": "el-jadida",
+"nomAr": "سيدي إسماعيل"
+},
+{
+"province": "el-jadida",
+"nomAr": "أولاد فرج"
+},
+{
+"province": "el-jadida",
+"nomAr": "مولاي عبد الله"
+},
+{
+"province": "el-jadida",
+"nomAr": "سيدي محمد أخديم"
+},
+{
+"province": "el-jadida",
+"nomAr": "زاوية سايس"
+},
+{
+"province": "el-jadida",
+"nomAr": "زاوية لكواسم"
+},
+{
+"province": "el-jadida",
+"nomAr": "سيدي عابد"
+},
+{
+"province": "el-jadida",
+"nomAr": "مكريس"
+},
+{
+"province": "el-jadida",
+"nomAr": "مطوح"
+},
+{
+"province": "el-jadida",
+"nomAr": "الحوزية"
+},
+{
+"province": "el-jadida",
+"nomAr": "شتوكة"
+},
+{
+"province": "el-jadida",
+"nomAr": "شعيبات"
+},
+{
+"province": "el-jadida",
+"nomAr": "بولاون"
+},
+{
+"province": "el-jadida",
+"nomAr": "أزمور"
+},
+{
+"province": "el-jadida",
+"nomAr": "سبت سايس"
+},
+{
+"province": "el-jadida",
+"nomAr": "أولاد رحمون"
+},
+{
+"province": "el-jadida",
+"nomAr": "أولاد حمدان"
+},
+{
+"province": "el-jadida",
+"nomAr": "البير الجديد"
+},
+{
+"province": "el-jadida",
+"nomAr": "لمهارزة الساحل"
+},
+{
+"province": "el-jadida",
+"nomAr": "الغديرة"
+},
+{
+"province": "el-jadida",
+"nomAr": "الجديدة"
+},
+{
+"province": "el-jadida",
+"nomAr": "أولاد عيسى"
+},
+{
+"province": "settat",
+"nomAr": "السكامنة"
+},
+{
+"province": "settat",
+"nomAr": "عين دربان - اللحلاف"
+},
+{
+"province": "settat",
+"nomAr": "كيسر"
+},
+{
+"province": "settat",
+"nomAr": "سيدي ضحبي"
+},
+{
+"province": "settat",
+"nomAr": "سيدي بومهدي"
+},
+{
+"province": "settat",
+"nomAr": "سيدي أحمد الخضر"
+},
+{
+"province": "settat",
+"nomAr": "سيدي عبد الكريم"
+},
+{
+"province": "settat",
+"nomAr": "نخيلة"
+},
+{
+"province": "settat",
+"nomAr": "مزورة"
+},
+{
+"province": "settat",
+"nomAr": "مزمزة الجنوبية"
+},
+{
+"province": "settat",
+"nomAr": "مريزيكة"
+},
+{
+"province": "settat",
+"nomAr": "المنيعة"
+},
+{
+"province": "settat",
+"nomAr": "مسكورة"
+},
+{
+"province": "settat",
+"nomAr": "مشرع بن عبو"
+},
+{
+"province": "settat",
+"nomAr": "مكارطو"
+},
+{
+"province": "settat",
+"nomAr": "كدانة"
+},
+{
+"province": "settat",
+"nomAr": "البروج"
+},
+{
+"province": "settat",
+"nomAr": "دار شفاعي"
+},
+{
+"province": "settat",
+"nomAr": "بوكارقو"
+},
+{
+"province": "settat",
+"nomAr": "بني يكرين"
+},
+{
+"province": "settat",
+"nomAr": "بني خلوق"
+},
+{
+"province": "settat",
+"nomAr": "بن أحمد"
+},
+{
+"province": "settat",
+"nomAr": "عين بلال"
+},
+{
+"province": "settat",
+"nomAr": "سيدي الحجاج"
+},
+{
+"province": "settat",
+"nomAr": "سيدي العايدي"
+},
+{
+"province": "settat",
+"nomAr": "سيدي محمد بن رحال"
+},
+{
+"province": "settat",
+"nomAr": "أولاد سعيد"
+},
+{
+"province": "settat",
+"nomAr": "رأس العين الشاوية"
+},
+{
+"province": "settat",
+"nomAr": "ريمة"
+},
+{
+"province": "settat",
+"nomAr": "توالت"
+},
+{
+"province": "settat",
+"nomAr": "أولاد الصغير"
+},
+{
+"province": "settat",
+"nomAr": "أولاد مراح"
+},
+{
+"province": "settat",
+"nomAr": "أولاد محمد"
+},
+{
+"province": "settat",
+"nomAr": "أولاد فريحة"
+},
+{
+"province": "settat",
+"nomAr": "أولاد فارس الهالة"
+},
+{
+"province": "settat",
+"nomAr": "أولاد فارس"
+},
+{
+"province": "settat",
+"nomAr": "أولاد شبانة"
+},
+{
+"province": "settat",
+"nomAr": "أولاد بوعلي نواجة"
+},
+{
+"province": "settat",
+"nomAr": "أولاد عامر"
+},
+{
+"province": "settat",
+"nomAr": "واد النعناع"
+},
+{
+"province": "settat",
+"nomAr": "لولاد"
+},
+{
+"province": "settat",
+"nomAr": "القراقرة"
+},
+{
+"province": "settat",
+"nomAr": "الخزازرة"
+},
+{
+"province": "settat",
+"nomAr": "لحواز"
+},
+{
+"province": "settat",
+"nomAr": "خميسات الشاوية"
+},
+{
+"province": "settat",
+"nomAr": "سطات"
+},
+{
+"province": "benslimane",
+"nomAr": "زيعيدة"
+},
+{
+"province": "benslimane",
+"nomAr": "سيدي بطاش"
+},
+{
+"province": "benslimane",
+"nomAr": "ردادنة أولاد مالك"
+},
+{
+"province": "benslimane",
+"nomAr": "موالين الواد"
+},
+{
+"province": "benslimane",
+"nomAr": "مليلة"
+},
+{
+"province": "benslimane",
+"nomAr": "فضالة"
+},
+{
+"province": "benslimane",
+"nomAr": "المنصورية"
+},
+{
+"province": "benslimane",
+"nomAr": "الشراط"
+},
+{
+"province": "benslimane",
+"nomAr": "بوزنيقة"
+},
+{
+"province": "benslimane",
+"nomAr": "بئر النصر"
+},
+{
+"province": "benslimane",
+"nomAr": "عين تيزغة"
+},
+{
+"province": "benslimane",
+"nomAr": "أهلاف"
+},
+{
+"province": "benslimane",
+"nomAr": "أولاد يحيى لوطة"
+},
+{
+"province": "benslimane",
+"nomAr": "أولاد علي طوالع"
+},
+{
+"province": "benslimane",
+"nomAr": "بنسليمان"
+},
+{
+"province": "casablanca-anfa",
+"nomAr": "المشور الدار البيضاء"
+},
+{
+"province": "casablanca-anfa",
+"nomAr": "سيدي بليوط"
+},
+{
+"province": "casablanca-anfa",
+"nomAr": "أنفا"
+},
+{
+"province": "casablanca-anfa",
+"nomAr": "المعاريف"
+},
+{
+"province": "hay-hassani",
+"nomAr": "الحي الحسني"
+},
+{
+"province": "ain-chock",
+"nomAr": "عين الشق"
+},
+{
+"province": "sidi-bernoussi",
+"nomAr": "سيدي مومن"
+},
+{
+"province": "sidi-bernoussi",
+"nomAr": "سيدي برنوصي"
+},
+{
+"province": "ben-m-sick-sidi-othmane",
+"nomAr": "سباطة"
+},
+{
+"province": "ben-m-sick-sidi-othmane",
+"nomAr": "بن مسيك"
+},
+{
+"province": "moulay-rachid",
+"nomAr": "مولاي رشيد"
+},
+{
+"province": "moulay-rachid",
+"nomAr": "سيدي عثمان"
+},
+{
+"province": "nouaceur",
+"nomAr": "دار بوعزة"
+},
+{
+"province": "nouaceur",
+"nomAr": "بوسكورة"
+},
+{
+"province": "nouaceur",
+"nomAr": "أولاد صالح"
+},
+{
+"province": "nouaceur",
+"nomAr": "النواصر"
+},
+{
+"province": "nouaceur",
+"nomAr": "أولاد عزوز"
+},
+{
+"province": "mediouna",
+"nomAr": "سيدي الحجاج واد حصار"
+},
+{
+"province": "mediouna",
+"nomAr": "مديونة"
+},
+{
+"province": "mediouna",
+"nomAr": "اللحراويين"
+},
+{
+"province": "mediouna",
+"nomAr": "المجاطية أولاد طالب"
+},
+{
+"province": "mediouna",
+"nomAr": "تيط مليل"
+},
+{
+"province": "al-fida-mers-sultan",
+"nomAr": "مرس السلطان"
+},
+{
+"province": "al-fida-mers-sultan",
+"nomAr": "الفداء"
+},
+{
+"province": "ain-sebaa-hay-mohammadi",
+"nomAr": "الحي المحمدي"
+},
+{
+"province": "ain-sebaa-hay-mohammadi",
+"nomAr": "أصخور أصودة"
+},
+{
+"province": "ain-sebaa-hay-mohammadi",
+"nomAr": "عين السبع"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "المشرق"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "الغربية"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "الغنادرة"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "العتاترة"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "بوحمام"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "الواليدية"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "لعوينات"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "بني تسيريس"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "بني هلال"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "زمامرة"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "أولاد عمران"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "سانية بركيك"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "أولاد سي بوحية"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "أولاد سبيطة"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "أولاد بوساكن"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "متران"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "مطال"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "تامدة"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "العامرية"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "العكاكشة"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "كريديد"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "كودية بني دغوغ"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "خميس القصيبة"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "جبرية"
+},
+{
+"province": "sidi-bennour",
+"nomAr": "سيدي بنور"
+},
+{
+"province": "berrechid",
+"nomAr": "زاوية سيدي بن حمدون"
+},
+{
+"province": "berrechid",
+"nomAr": "سيدي المكي"
+},
+{
+"province": "berrechid",
+"nomAr": "سيدي رحال الشاطئ"
+},
+{
+"province": "berrechid",
+"nomAr": "سيدي عبد الخالق"
+},
+{
+"province": "berrechid",
+"nomAr": "الساحل أولاد حريز"
+},
+{
+"province": "berrechid",
+"nomAr": "الرياح"
+},
+{
+"province": "berrechid",
+"nomAr": "أولاد زيدان"
+},
+{
+"province": "berrechid",
+"nomAr": "أولاد الصباح"
+},
+{
+"province": "berrechid",
+"nomAr": "أولاد زيان"
+},
+{
+"province": "berrechid",
+"nomAr": "البركيين"
+},
+{
+"province": "berrechid",
+"nomAr": "لحساسنة"
+},
+{
+"province": "berrechid",
+"nomAr": "الغنيميين"
+},
+{
+"province": "berrechid",
+"nomAr": "قصبة بن مشيش"
+},
+{
+"province": "berrechid",
+"nomAr": "جقمة"
+},
+{
+"province": "berrechid",
+"nomAr": "حد سوالم"
+},
+{
+"province": "berrechid",
+"nomAr": "فقرة أولاد عامر"
+},
+{
+"province": "berrechid",
+"nomAr": "الكارة"
+},
+{
+"province": "berrechid",
+"nomAr": "دروة"
+},
+{
+"province": "berrechid",
+"nomAr": "برشيد"
+},
+{
+"province": "berrechid",
+"nomAr": "بن معشو"
+},
+{
+"province": "berrechid",
+"nomAr": "أولاد عبو"
+},
+{
+"province": "berrechid",
+"nomAr": "سوالم تريفية"
+},
+{
+"province": "rabat",
+"nomAr": "يعقوب المنصور"
+},
+{
+"province": "rabat",
+"nomAr": "حسان"
+},
+{
+"province": "rabat",
+"nomAr": "اليوسفية"
+},
+{
+"province": "rabat",
+"nomAr": "أكدال الرياض"
+},
+{
+"province": "rabat",
+"nomAr": "طوارق"
+},
+{
+"province": "rabat",
+"nomAr": "السويسي"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "عين العودة"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "عين عتيق"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "أم عزة"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "مرس الخير"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "سيدي يحيى الزاير"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "تمارة"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "الصباح"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "هرهورة"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "المنزه"
+},
+{
+"province": "skhirate-temara",
+"nomAr": "الصخيرات"
+},
+{
+"province": "khemisset",
+"nomAr": "تيداس"
+},
+{
+"province": "khemisset",
+"nomAr": "أولمس"
+},
+{
+"province": "khemisset",
+"nomAr": "عين اسبيت"
+},
+{
+"province": "khemisset",
+"nomAr": "سيدي الغندور"
+},
+{
+"province": "khemisset",
+"nomAr": "سيدي علال لمصادر"
+},
+{
+"province": "khemisset",
+"nomAr": "سيدي علال البحراوي"
+},
+{
+"province": "khemisset",
+"nomAr": "سيدي عبد الرزاق"
+},
+{
+"province": "khemisset",
+"nomAr": "الصفاصف"
+},
+{
+"province": "khemisset",
+"nomAr": "روماني"
+},
+{
+"province": "khemisset",
+"nomAr": "مقام طلبة"
+},
+{
+"province": "khemisset",
+"nomAr": "عين جهرة - سيدي بوخلخال"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت يادين"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت بويحيى الحجامة"
+},
+{
+"province": "khemisset",
+"nomAr": "الزيليكة"
+},
+{
+"province": "khemisset",
+"nomAr": "معازيز"
+},
+{
+"province": "khemisset",
+"nomAr": "مولاي إدريس أغبال"
+},
+{
+"province": "khemisset",
+"nomAr": "مرشوش"
+},
+{
+"province": "khemisset",
+"nomAr": "مجمع طلبة"
+},
+{
+"province": "khemisset",
+"nomAr": "الغوالم"
+},
+{
+"province": "khemisset",
+"nomAr": "هودران"
+},
+{
+"province": "khemisset",
+"nomAr": "الكنزرة"
+},
+{
+"province": "khemisset",
+"nomAr": "براشوة"
+},
+{
+"province": "khemisset",
+"nomAr": "بوقاشمير"
+},
+{
+"province": "khemisset",
+"nomAr": "خميس سيدي يحيى"
+},
+{
+"province": "khemisset",
+"nomAr": "جمعة مول لبلاد"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت سيبرن"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت أوريبل"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت ميمون"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت مالك"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت إيكو"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت إيشو"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت بلقاسم"
+},
+{
+"province": "khemisset",
+"nomAr": "آيت علي أو لحسن"
+},
+{
+"province": "khemisset",
+"nomAr": "تيفلت"
+},
+{
+"province": "khemisset",
+"nomAr": "خميسات"
+},
+{
+"province": "kenitra",
+"nomAr": "أربعاء"
+},
+{
+"province": "kenitra",
+"nomAr": "سيدي محمد بن منصور"
+},
+{
+"province": "kenitra",
+"nomAr": "بن منصور"
+},
+{
+"province": "kenitra",
+"nomAr": "بهارة أولاد عياد"
+},
+{
+"province": "kenitra",
+"nomAr": "أولاد سلامة"
+},
+{
+"province": "kenitra",
+"nomAr": "مولاي بوسلهام"
+},
+{
+"province": "kenitra",
+"nomAr": "سيدي علال الطازي"
+},
+{
+"province": "kenitra",
+"nomAr": "لالة ميمونة"
+},
+{
+"province": "kenitra",
+"nomAr": "سيدي محمد لحمر"
+},
+{
+"province": "kenitra",
+"nomAr": "سيدي بوبكر الحاج"
+},
+{
+"province": "kenitra",
+"nomAr": "المكران"
+},
+{
+"province": "kenitra",
+"nomAr": "المناصرة"
+},
+{
+"province": "kenitra",
+"nomAr": "مهدية"
+},
+{
+"province": "kenitra",
+"nomAr": "قرية بن عودة"
+},
+{
+"province": "kenitra",
+"nomAr": "الحدادة"
+},
+{
+"province": "kenitra",
+"nomAr": "الشوافعة"
+},
+{
+"province": "kenitra",
+"nomAr": "بني مالك"
+},
+{
+"province": "kenitra",
+"nomAr": "عامور السفلى"
+},
+{
+"province": "kenitra",
+"nomAr": "سيدي طيبي"
+},
+{
+"province": "kenitra",
+"nomAr": "واد المخازن"
+},
+{
+"province": "kenitra",
+"nomAr": "سوق الثلاثاء الغرب"
+},
+{
+"province": "kenitra",
+"nomAr": "سوق الأربعاء"
+},
+{
+"province": "kenitra",
+"nomAr": "القنيطرة"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "الشبانات"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "بني وال"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "بئر طالب"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "باب تيوكة"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "الهوافات"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "عين دفالي"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "سيدي أحمد بن عيسى"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "مشرع بلقصيري"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "زيرارة"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "خنيشت"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "سيدي محمد الشلح"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "زاكوطة"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "سيدي عزوز"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "سيدي عامر الهادي"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "سيدي القاضي"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "سلفات"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "الصفصاف"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "رميلات"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "أولاد نويل"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "مولاي عبد القادر"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "لمرابح"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "جرف الملحة"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "حد كرت"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "تكنة"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "تاوغيلت"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "نويرات"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "دار لعسلوجي"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "دار كداري"
+},
+{
+"province": "sidi-kacem",
+"nomAr": "سيدي قاسم"
+},
+{
+"province": "sale",
+"nomAr": "سلا المدينة"
+},
+{
+"province": "sale",
+"nomAr": "سيدي بوقنادل"
+},
+{
+"province": "sale",
+"nomAr": "الشول"
+},
+{
+"province": "sale",
+"nomAr": "عامور"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "سيدي يحيى الغرب"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "أولاد حسين"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "أولاد بن حمادي"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "الصفافعة"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "مساعدة"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "كصيبية"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "دار بل عامري"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "بومعيز"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "أزكار"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "عامور الشمالية"
+},
+{
+"province": "sidi-slimane",
+"nomAr": "سيدي سليمان"
+},
+{
+"province": "oujda-angad",
+"nomAr": "مستفركي"
+},
+{
+"province": "oujda-angad",
+"nomAr": "إسلي"
+},
+{
+"province": "oujda-angad",
+"nomAr": "بصارة"
+},
+{
+"province": "oujda-angad",
+"nomAr": "بني خالد"
+},
+{
+"province": "oujda-angad",
+"nomAr": "بني درار"
+},
+{
+"province": "oujda-angad",
+"nomAr": "أهل أنكاد"
+},
+{
+"province": "oujda-angad",
+"nomAr": "عين الصفا"
+},
+{
+"province": "oujda-angad",
+"nomAr": "سيدي موسى لمهاية"
+},
+{
+"province": "oujda-angad",
+"nomAr": "سيدي بولنوار"
+},
+{
+"province": "oujda-angad",
+"nomAr": "وجدة"
+},
+{
+"province": "oujda-angad",
+"nomAr": "نعيمة"
+},
+{
+"province": "jerada",
+"nomAr": "تويسيت"
+},
+{
+"province": "jerada",
+"nomAr": "رأس عصفور"
+},
+{
+"province": "jerada",
+"nomAr": "مريجة"
+},
+{
+"province": "jerada",
+"nomAr": "لبخاطة"
+},
+{
+"province": "jerada",
+"nomAr": "لعوينات"
+},
+{
+"province": "jerada",
+"nomAr": "كنفودة"
+},
+{
+"province": "jerada",
+"nomAr": "كافايت"
+},
+{
+"province": "jerada",
+"nomAr": "بني ماطر"
+},
+{
+"province": "jerada",
+"nomAr": "عين بني ماطر"
+},
+{
+"province": "jerada",
+"nomAr": "أولاد الغزيل"
+},
+{
+"province": "jerada",
+"nomAr": "سيدي بوبكر"
+},
+{
+"province": "jerada",
+"nomAr": "أولاد سيدي عبد الحكم"
+},
+{
+"province": "jerada",
+"nomAr": "تيولي"
+},
+{
+"province": "jerada",
+"nomAr": "جرادة"
+},
+{
+"province": "berkane",
+"nomAr": "السعيدية"
+},
+{
+"province": "berkane",
+"nomAr": "ريسلان"
+},
+{
+"province": "berkane",
+"nomAr": "فزوان"
+},
+{
+"province": "berkane",
+"nomAr": "شويهية"
+},
+{
+"province": "berkane",
+"nomAr": "أكليم"
+},
+{
+"province": "berkane",
+"nomAr": "عين الركادة"
+},
+{
+"province": "berkane",
+"nomAr": "أحفير"
+},
+{
+"province": "berkane",
+"nomAr": "أغبال"
+},
+{
+"province": "berkane",
+"nomAr": "لعتامنة"
+},
+{
+"province": "berkane",
+"nomAr": "مداغ"
+},
+{
+"province": "berkane",
+"nomAr": "زكزل"
+},
+{
+"province": "berkane",
+"nomAr": "سيدي بوحرية"
+},
+{
+"province": "berkane",
+"nomAr": "تافوغالت"
+},
+{
+"province": "berkane",
+"nomAr": "بوغريبة"
+},
+{
+"province": "berkane",
+"nomAr": "سيدي سليمان الشراع"
+},
+{
+"province": "berkane",
+"nomAr": "بركان"
+},
+{
+"province": "taourirt",
+"nomAr": "أهل واد زا"
+},
+{
+"province": "taourirt",
+"nomAr": "سيدي علي بلقاسم"
+},
+{
+"province": "taourirt",
+"nomAr": "أولاد محمد"
+},
+{
+"province": "taourirt",
+"nomAr": "سيدي الحسن"
+},
+{
+"province": "taourirt",
+"nomAr": "مستكمر"
+},
+{
+"province": "taourirt",
+"nomAr": "ملق الواديان"
+},
+{
+"province": "taourirt",
+"nomAr": "مشرع حمادي"
+},
+{
+"province": "taourirt",
+"nomAr": "كتار"
+},
+{
+"province": "taourirt",
+"nomAr": "العطف"
+},
+{
+"province": "taourirt",
+"nomAr": "العيون سيدي مللوك"
+},
+{
+"province": "taourirt",
+"nomAr": "دبدو"
+},
+{
+"province": "taourirt",
+"nomAr": "عين لحجر"
+},
+{
+"province": "taourirt",
+"nomAr": "تانشرفي"
+},
+{
+"province": "taourirt",
+"nomAr": "تاوريرت"
+},
+{
+"province": "figuig",
+"nomAr": "أبو لكحل"
+},
+{
+"province": "figuig",
+"nomAr": "بني تاجيت"
+},
+{
+"province": "figuig",
+"nomAr": "تندرارة"
+},
+{
+"province": "figuig",
+"nomAr": "بوعنان"
+},
+{
+"province": "figuig",
+"nomAr": "تالسينت"
+},
+{
+"province": "figuig",
+"nomAr": "معتركة"
+},
+{
+"province": "figuig",
+"nomAr": "بومريم"
+},
+{
+"province": "figuig",
+"nomAr": "بوشاون"
+},
+{
+"province": "figuig",
+"nomAr": "بوعرفة"
+},
+{
+"province": "figuig",
+"nomAr": "بني كيل"
+},
+{
+"province": "figuig",
+"nomAr": "عين الشواطر"
+},
+{
+"province": "figuig",
+"nomAr": "عين الشعير"
+},
+{
+"province": "figuig",
+"nomAr": "فجيج"
+},
+{
+"province": "nador",
+"nomAr": "زايو"
+},
+{
+"province": "nador",
+"nomAr": "إيكسان"
+},
+{
+"province": "nador",
+"nomAr": "إيعزانن"
+},
+{
+"province": "nador",
+"nomAr": "بني أوكيل أولاد مهند"
+},
+{
+"province": "nador",
+"nomAr": "رأس الماء"
+},
+{
+"province": "nador",
+"nomAr": "بني شيكر"
+},
+{
+"province": "nador",
+"nomAr": "أركمان"
+},
+{
+"province": "nador",
+"nomAr": "إحدادن"
+},
+{
+"province": "nador",
+"nomAr": "تيزتوتين"
+},
+{
+"province": "nador",
+"nomAr": "زغنغان"
+},
+{
+"province": "nador",
+"nomAr": "حاسي بركان"
+},
+{
+"province": "nador",
+"nomAr": "بوعرك"
+},
+{
+"province": "nador",
+"nomAr": "بني سيدل لوطة"
+},
+{
+"province": "nador",
+"nomAr": "بني سيدل جبل"
+},
+{
+"province": "nador",
+"nomAr": "بني بويفرور"
+},
+{
+"province": "nador",
+"nomAr": "بني أنصار"
+},
+{
+"province": "nador",
+"nomAr": "البركانيين"
+},
+{
+"province": "nador",
+"nomAr": "العروي"
+},
+{
+"province": "nador",
+"nomAr": "أفسو"
+},
+{
+"province": "nador",
+"nomAr": "سلوان"
+},
+{
+"province": "nador",
+"nomAr": "أولاد ستوت"
+},
+{
+"province": "nador",
+"nomAr": "أولاد داود زخنين"
+},
+{
+"province": "nador",
+"nomAr": "الناظور"
+},
+{
+"province": "guercif",
+"nomAr": "صاكة"
+},
+{
+"province": "guercif",
+"nomAr": "رأس لكصر"
+},
+{
+"province": "guercif",
+"nomAr": "أولاد بوريمة"
+},
+{
+"province": "guercif",
+"nomAr": "مازكيتام"
+},
+{
+"province": "guercif",
+"nomAr": "لمريجة"
+},
+{
+"province": "guercif",
+"nomAr": "هوارة أولاد رحو"
+},
+{
+"province": "guercif",
+"nomAr": "قرقيع"
+},
+{
+"province": "guercif",
+"nomAr": "بارين"
+},
+{
+"province": "guercif",
+"nomAr": "أصباب"
+},
+{
+"province": "guercif",
+"nomAr": "تدارت"
+},
+{
+"province": "driouch",
+"nomAr": "أولاد بوبكر"
+},
+{
+"province": "driouch",
+"nomAr": "أولاد أمغار"
+},
+{
+"province": "driouch",
+"nomAr": "مطالسة"
+},
+{
+"province": "driouch",
+"nomAr": "ميضار"
+},
+{
+"province": "driouch",
+"nomAr": "المهاجر"
+},
+{
+"province": "driouch",
+"nomAr": "إيجرماوس"
+},
+{
+"province": "driouch",
+"nomAr": "إيفرني"
+},
+{
+"province": "driouch",
+"nomAr": "دريوش"
+},
+{
+"province": "driouch",
+"nomAr": "بودينار"
+},
+{
+"province": "driouch",
+"nomAr": "دار الكبداني"
+},
+{
+"province": "driouch",
+"nomAr": "آيت مايت"
+},
+{
+"province": "driouch",
+"nomAr": "تافرسيت"
+},
+{
+"province": "driouch",
+"nomAr": "بني مرغنين"
+},
+{
+"province": "driouch",
+"nomAr": "بن طيب"
+},
+{
+"province": "driouch",
+"nomAr": "أزلاف"
+},
+{
+"province": "driouch",
+"nomAr": "أمجاو"
+},
+{
+"province": "driouch",
+"nomAr": "عين زهرة"
+},
+{
+"province": "driouch",
+"nomAr": "تسافت"
+},
+{
+"province": "driouch",
+"nomAr": "تروكوت"
+},
+{
+"province": "driouch",
+"nomAr": "تمسمان"
+},
+{
+"province": "driouch",
+"nomAr": "تاليليت"
+},
+{
+"province": "driouch",
+"nomAr": "وردانة"
+},
+{
+"province": "driouch",
+"nomAr": "تازاغين"
+},
+{
+"province": "es-semara",
+"nomAr": "السمارة"
+},
+{
+"province": "es-semara",
+"nomAr": "سيدي أحمد العروسي"
+},
+{
+"province": "es-semara",
+"nomAr": "الجدرية"
+},
+{
+"province": "es-semara",
+"nomAr": "الحوزة"
+},
+{
+"province": "es-semara",
+"nomAr": "أمكالة"
+},
+{
+"province": "es-semara",
+"nomAr": "تيفاريتي"
+},
+{
+"province": "laayoune",
+"nomAr": "فم الواد"
+},
+{
+"province": "laayoune",
+"nomAr": "المرسى"
+},
+{
+"province": "laayoune",
+"nomAr": "الدشيرة"
+},
+{
+"province": "laayoune",
+"nomAr": "بوكراع"
+},
+{
+"province": "laayoune",
+"nomAr": "العيون"
+},
+{
+"province": "boujdour",
+"nomAr": "لمصيد"
+},
+{
+"province": "boujdour",
+"nomAr": "الجريفية"
+},
+{
+"province": "boujdour",
+"nomAr": "كيلتة زمور"
+},
+{
+"province": "boujdour",
+"nomAr": "بوجدور"
+},
+{
+"province": "tarfaya",
+"nomAr": "الحكونية"
+},
+{
+"province": "tarfaya",
+"nomAr": "أخفنير"
+},
+{
+"province": "tarfaya",
+"nomAr": "طرفاية"
+},
+{
+"province": "tarfaya",
+"nomAr": "طاح"
+},
+{
+"province": "tarfaya",
+"nomAr": "الداورة"
+},
+{
+"province": "beni-mellal",
+"nomAr": "أغبالة"
+},
+{
+"province": "beni-mellal",
+"nomAr": "كطاية"
+},
+{
+"province": "beni-mellal",
+"nomAr": "فم أودي"
+},
+{
+"province": "beni-mellal",
+"nomAr": "فم الأنصر"
+},
+{
+"province": "beni-mellal",
+"nomAr": "القصيبة"
+},
+{
+"province": "beni-mellal",
+"nomAr": "دير القصيبة"
+},
+{
+"province": "beni-mellal",
+"nomAr": "بوتفردة"
+},
+{
+"province": "beni-mellal",
+"nomAr": "آيت أم البخت"
+},
+{
+"province": "beni-mellal",
+"nomAr": "تاغزيرت"
+},
+{
+"province": "beni-mellal",
+"nomAr": "أولاد كناو"
+},
+{
+"province": "beni-mellal",
+"nomAr": "سيدي جابر"
+},
+{
+"province": "beni-mellal",
+"nomAr": "أولاد سعيد لواد"
+},
+{
+"province": "beni-mellal",
+"nomAr": "أولاد يعيش"
+},
+{
+"province": "beni-mellal",
+"nomAr": "أولاد مبارك"
+},
+{
+"province": "beni-mellal",
+"nomAr": "زاوية الشيخ"
+},
+{
+"province": "beni-mellal",
+"nomAr": "سمكت"
+},
+{
+"province": "beni-mellal",
+"nomAr": "أولاد يوسف"
+},
+{
+"province": "beni-mellal",
+"nomAr": "ناور"
+},
+{
+"province": "beni-mellal",
+"nomAr": "تانوغة"
+},
+{
+"province": "beni-mellal",
+"nomAr": "قصبة تادلة"
+},
+{
+"province": "beni-mellal",
+"nomAr": "تيزي نيسلي"
+},
+{
+"province": "beni-mellal",
+"nomAr": "بني ملال"
+},
+{
+"province": "azilal",
+"nomAr": "أفورار"
+},
+{
+"province": "azilal",
+"nomAr": "أكودي نلخير"
+},
+{
+"province": "azilal",
+"nomAr": "سيدي بولخلف"
+},
+{
+"province": "azilal",
+"nomAr": "بني عياط"
+},
+{
+"province": "azilal",
+"nomAr": "واويزغت"
+},
+{
+"province": "azilal",
+"nomAr": "فم الجمعة"
+},
+{
+"province": "azilal",
+"nomAr": "بزو"
+},
+{
+"province": "azilal",
+"nomAr": "زاوية أحنصال"
+},
+{
+"province": "azilal",
+"nomAr": "الرفالة"
+},
+{
+"province": "azilal",
+"nomAr": "واولة"
+},
+{
+"province": "azilal",
+"nomAr": "مولاي عيسى بن إدريس"
+},
+{
+"province": "azilal",
+"nomAr": "إيصكسي"
+},
+{
+"province": "azilal",
+"nomAr": "إيمليل"
+},
+{
+"province": "azilal",
+"nomAr": "دمنات"
+},
+{
+"province": "azilal",
+"nomAr": "بني حسان"
+},
+{
+"province": "azilal",
+"nomAr": "بين الواديان"
+},
+{
+"province": "azilal",
+"nomAr": "أنزو"
+},
+{
+"province": "azilal",
+"nomAr": "أنركي"
+},
+{
+"province": "azilal",
+"nomAr": "آيت تاملال"
+},
+{
+"province": "azilal",
+"nomAr": "آيت تاكيلة"
+},
+{
+"province": "azilal",
+"nomAr": "آيت أوكابلي"
+},
+{
+"province": "azilal",
+"nomAr": "آيت أومديس"
+},
+{
+"province": "azilal",
+"nomAr": "آيت واردة"
+},
+{
+"province": "azilal",
+"nomAr": "آيت مازيغ"
+},
+{
+"province": "azilal",
+"nomAr": "آيت ماجدن"
+},
+{
+"province": "azilal",
+"nomAr": "آيت محمد"
+},
+{
+"province": "azilal",
+"nomAr": "آيت بو أولي"
+},
+{
+"province": "azilal",
+"nomAr": "الطابية"
+},
+{
+"province": "azilal",
+"nomAr": "تاكليفت"
+},
+{
+"province": "azilal",
+"nomAr": "تابارووشت"
+},
+{
+"province": "azilal",
+"nomAr": "تبانت"
+},
+{
+"province": "azilal",
+"nomAr": "تاونزة"
+},
+{
+"province": "azilal",
+"nomAr": "تانانت"
+},
+{
+"province": "azilal",
+"nomAr": "تامدة نومرسيد"
+},
+{
+"province": "azilal",
+"nomAr": "آيت بلال"
+},
+{
+"province": "azilal",
+"nomAr": "آيت عباس"
+},
+{
+"province": "azilal",
+"nomAr": "سيدي يعقوب"
+},
+{
+"province": "azilal",
+"nomAr": "تيصقي"
+},
+{
+"province": "azilal",
+"nomAr": "تيمولالت"
+},
+{
+"province": "azilal",
+"nomAr": "تيلوككيت"
+},
+{
+"province": "azilal",
+"nomAr": "تيفني"
+},
+{
+"province": "azilal",
+"nomAr": "تيفرت نآيت حمزة"
+},
+{
+"province": "azilal",
+"nomAr": "تيديلي فيتواكة"
+},
+{
+"province": "azilal",
+"nomAr": "أزيلال"
+},
+{
+"province": "khenifra",
+"nomAr": "آيت إسحاق"
+},
+{
+"province": "khenifra",
+"nomAr": "الكباب"
+},
+{
+"province": "khenifra",
+"nomAr": "حد بوحسوسن"
+},
+{
+"province": "khenifra",
+"nomAr": "مولاي بوعزة"
+},
+{
+"province": "khenifra",
+"nomAr": "تيغاصالين"
+},
+{
+"province": "khenifra",
+"nomAr": "كروشن"
+},
+{
+"province": "khenifra",
+"nomAr": "أكلموس"
+},
+{
+"province": "khenifra",
+"nomAr": "واومانة"
+},
+{
+"province": "khenifra",
+"nomAr": "سيدي لمين"
+},
+{
+"province": "khenifra",
+"nomAr": "سيدي الحسين"
+},
+{
+"province": "khenifra",
+"nomAr": "سيدي عمار"
+},
+{
+"province": "khenifra",
+"nomAr": "سبت آيت رحو"
+},
+{
+"province": "khenifra",
+"nomAr": "موحى أو حمو الزياني"
+},
+{
+"province": "khenifra",
+"nomAr": "مريرت"
+},
+{
+"province": "khenifra",
+"nomAr": "الهري"
+},
+{
+"province": "khenifra",
+"nomAr": "الحمام"
+},
+{
+"province": "khenifra",
+"nomAr": "البرج"
+},
+{
+"province": "khenifra",
+"nomAr": "أكلمام أزكزا"
+},
+{
+"province": "khenifra",
+"nomAr": "أم الربيع"
+},
+{
+"province": "khenifra",
+"nomAr": "آيت سعادللي"
+},
+{
+"province": "khenifra",
+"nomAr": "سيدي يحيى أو سعد"
+},
+{
+"province": "khenifra",
+"nomAr": "خنيفرة"
+},
+{
+"province": "khouribga",
+"nomAr": "رواشد"
+},
+{
+"province": "khouribga",
+"nomAr": "تشرافات"
+},
+{
+"province": "khouribga",
+"nomAr": "بولنوار"
+},
+{
+"province": "khouribga",
+"nomAr": "معدنة"
+},
+{
+"province": "khouribga",
+"nomAr": "مفاسيس"
+},
+{
+"province": "khouribga",
+"nomAr": "الكناديز"
+},
+{
+"province": "khouribga",
+"nomAr": "أولاد عزوز"
+},
+{
+"province": "khouribga",
+"nomAr": "الكفاف"
+},
+{
+"province": "khouribga",
+"nomAr": "قصبة تروش"
+},
+{
+"province": "khouribga",
+"nomAr": "حطان"
+},
+{
+"province": "khouribga",
+"nomAr": "الفقرة"
+},
+{
+"province": "khouribga",
+"nomAr": "شوكران"
+},
+{
+"province": "khouribga",
+"nomAr": "براكسة"
+},
+{
+"province": "khouribga",
+"nomAr": "بوخريسة"
+},
+{
+"province": "khouribga",
+"nomAr": "بوجنيبة"
+},
+{
+"province": "khouribga",
+"nomAr": "بني زرانتل"
+},
+{
+"province": "khouribga",
+"nomAr": "بني يخلف"
+},
+{
+"province": "khouribga",
+"nomAr": "بني سمير"
+},
+{
+"province": "khouribga",
+"nomAr": "بني باطاو"
+},
+{
+"province": "khouribga",
+"nomAr": "بئر مزوي"
+},
+{
+"province": "khouribga",
+"nomAr": "بجعاد"
+},
+{
+"province": "khouribga",
+"nomAr": "آيت عمار"
+},
+{
+"province": "khouribga",
+"nomAr": "عين كايشر"
+},
+{
+"province": "khouribga",
+"nomAr": "أولاد كواوش"
+},
+{
+"province": "khouribga",
+"nomAr": "أولاد فتاتة"
+},
+{
+"province": "khouribga",
+"nomAr": "أولاد فنان"
+},
+{
+"province": "khouribga",
+"nomAr": "أولاد بوغادي"
+},
+{
+"province": "khouribga",
+"nomAr": "أولاد عبدون"
+},
+{
+"province": "khouribga",
+"nomAr": "واد زم"
+},
+{
+"province": "khouribga",
+"nomAr": "خريبكة"
+},
+{
+"province": "khouribga",
+"nomAr": "أولاد عيسى"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "سوق السبت أولاد نعمة"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "سيدي حمادي"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "سيدي عيسى بن علي"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "أولاد زمام"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "الفقيه بن صالح"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "أولاد ناصر"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "أولاد عياد"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "دار ولد زيدوح"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "برادية"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "أولاد بو رحمون"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "كريفات"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "خالفية"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "هل مربعة"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "حد بوموسى"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "بني أوكيل"
+},
+{
+"province": "fquih-ben-salah",
+"nomAr": "بني شكدال"
+},
+{
+"province": "ouarzazate",
+"nomAr": "خوزامة"
+},
+{
+"province": "ouarzazate",
+"nomAr": "إيزناكن"
+},
+{
+"province": "ouarzazate",
+"nomAr": "إيغرم نأوكدال"
+},
+{
+"province": "ouarzazate",
+"nomAr": "إيدلسان"
+},
+{
+"province": "ouarzazate",
+"nomAr": "كصات"
+},
+{
+"province": "ouarzazate",
+"nomAr": "أمرزكان"
+},
+{
+"province": "ouarzazate",
+"nomAr": "آيت زينب"
+},
+{
+"province": "ouarzazate",
+"nomAr": "تاندوت"
+},
+{
+"province": "ouarzazate",
+"nomAr": "إيمي نأولاون"
+},
+{
+"province": "ouarzazate",
+"nomAr": "تيديلي"
+},
+{
+"province": "ouarzazate",
+"nomAr": "سكورة أهل الوسط"
+},
+{
+"province": "ouarzazate",
+"nomAr": "ويصلصات"
+},
+{
+"province": "ouarzazate",
+"nomAr": "ورزازات"
+},
+{
+"province": "ouarzazate",
+"nomAr": "تلوات"
+},
+{
+"province": "ouarzazate",
+"nomAr": "تازناخت"
+},
+{
+"province": "ouarzazate",
+"nomAr": "سيروا"
+},
+{
+"province": "ouarzazate",
+"nomAr": "تارميكت"
+},
+{
+"province": "zagora",
+"nomAr": "زاكورة"
+},
+{
+"province": "zagora",
+"nomAr": "نكوب"
+},
+{
+"province": "zagora",
+"nomAr": "مزكيطة"
+},
+{
+"province": "zagora",
+"nomAr": "مخاميد الغزلان"
+},
+{
+"province": "zagora",
+"nomAr": "كتاوة"
+},
+{
+"province": "zagora",
+"nomAr": "فزواتة"
+},
+{
+"province": "zagora",
+"nomAr": "الروحة"
+},
+{
+"province": "zagora",
+"nomAr": "بوزروال"
+},
+{
+"province": "zagora",
+"nomAr": "بني زولي"
+},
+{
+"province": "zagora",
+"nomAr": "بلعيدة"
+},
+{
+"province": "zagora",
+"nomAr": "أكدز"
+},
+{
+"province": "zagora",
+"nomAr": "أفرا"
+},
+{
+"province": "zagora",
+"nomAr": "أفيلة ندرا"
+},
+{
+"province": "zagora",
+"nomAr": "تاكونيت"
+},
+{
+"province": "zagora",
+"nomAr": "تاغبالت"
+},
+{
+"province": "zagora",
+"nomAr": "تافتشنا"
+},
+{
+"province": "zagora",
+"nomAr": "تانسيفت"
+},
+{
+"province": "zagora",
+"nomAr": "تامزموت"
+},
+{
+"province": "zagora",
+"nomAr": "تامكروت"
+},
+{
+"province": "zagora",
+"nomAr": "أولاد يحيى لكراير"
+},
+{
+"province": "zagora",
+"nomAr": "آيت بوداود"
+},
+{
+"province": "zagora",
+"nomAr": "تازارين"
+},
+{
+"province": "zagora",
+"nomAr": "آيت واللال"
+},
+{
+"province": "zagora",
+"nomAr": "تنزولين"
+},
+{
+"province": "zagora",
+"nomAr": "ترناتة"
+},
+{
+"province": "errachidia",
+"nomAr": "سيدي علي"
+},
+{
+"province": "errachidia",
+"nomAr": "مولاي علي الشريف"
+},
+{
+"province": "errachidia",
+"nomAr": "ملعب"
+},
+{
+"province": "errachidia",
+"nomAr": "الخنك"
+},
+{
+"province": "errachidia",
+"nomAr": "الجرف"
+},
+{
+"province": "errachidia",
+"nomAr": "كولميمة"
+},
+{
+"province": "errachidia",
+"nomAr": "غريس السفلي"
+},
+{
+"province": "errachidia",
+"nomAr": "غريس العلوي"
+},
+{
+"province": "errachidia",
+"nomAr": "فزنة"
+},
+{
+"province": "errachidia",
+"nomAr": "فركلة العليا"
+},
+{
+"province": "errachidia",
+"nomAr": "الطاووس"
+},
+{
+"province": "errachidia",
+"nomAr": "السيفة"
+},
+{
+"province": "errachidia",
+"nomAr": "السفالات"
+},
+{
+"province": "errachidia",
+"nomAr": "الرطب"
+},
+{
+"province": "errachidia",
+"nomAr": "الريصاني"
+},
+{
+"province": "errachidia",
+"nomAr": "شرفاء مداغرة"
+},
+{
+"province": "errachidia",
+"nomAr": "أرفود"
+},
+{
+"province": "errachidia",
+"nomAr": "أملاكو"
+},
+{
+"province": "errachidia",
+"nomAr": "أغبالو نكردوس"
+},
+{
+"province": "errachidia",
+"nomAr": "عرب سبعة زيز"
+},
+{
+"province": "errachidia",
+"nomAr": "عرب سبعة غريس"
+},
+{
+"province": "errachidia",
+"nomAr": "فركلة السفلى"
+},
+{
+"province": "errachidia",
+"nomAr": "بني محمد سجلماسة"
+},
+{
+"province": "errachidia",
+"nomAr": "أوفوس"
+},
+{
+"province": "errachidia",
+"nomAr": "تادغوست"
+},
+{
+"province": "errachidia",
+"nomAr": "واد نعام"
+},
+{
+"province": "errachidia",
+"nomAr": "بودنيب"
+},
+{
+"province": "errachidia",
+"nomAr": "الرشيدية"
+},
+{
+"province": "errachidia",
+"nomAr": "تنجداد"
+},
+{
+"province": "tinghir",
+"nomAr": "تودغة السفلى"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت حاني"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت سدرات جبل العليا"
+},
+{
+"province": "tinghir",
+"nomAr": "النيف"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت سدرات جبل السفلى"
+},
+{
+"province": "tinghir",
+"nomAr": "إيكنيون"
+},
+{
+"province": "tinghir",
+"nomAr": "إيكيل نأومكون"
+},
+{
+"province": "tinghir",
+"nomAr": "الحسية"
+},
+{
+"province": "tinghir",
+"nomAr": "بومالن داد"
+},
+{
+"province": "tinghir",
+"nomAr": "أصول"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت يول"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت سدرات سهل الغربية"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت سدرات سهل الشرقية"
+},
+{
+"province": "tinghir",
+"nomAr": "أوكليم"
+},
+{
+"province": "tinghir",
+"nomAr": "مسمرير"
+},
+{
+"province": "tinghir",
+"nomAr": "مسيسي"
+},
+{
+"province": "tinghir",
+"nomAr": "تودغة العليا"
+},
+{
+"province": "tinghir",
+"nomAr": "تاغزوت نآيت عطة"
+},
+{
+"province": "tinghir",
+"nomAr": "إيميدر"
+},
+{
+"province": "tinghir",
+"nomAr": "قلعة مكونة"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت واصيف"
+},
+{
+"province": "tinghir",
+"nomAr": "آيت الفارسي"
+},
+{
+"province": "tinghir",
+"nomAr": "سوق الخميس داد"
+},
+{
+"province": "tinghir",
+"nomAr": "تنغير"
+},
+{
+"province": "tinghir",
+"nomAr": "تيلمي"
+},
+{
+"province": "midelt",
+"nomAr": "سيدي عياد"
+},
+{
+"province": "midelt",
+"nomAr": "أوطربات"
+},
+{
+"province": "midelt",
+"nomAr": "ميدلت"
+},
+{
+"province": "midelt",
+"nomAr": "ميبلادن"
+},
+{
+"province": "midelt",
+"nomAr": "مزيزل"
+},
+{
+"province": "midelt",
+"nomAr": "كير"
+},
+{
+"province": "midelt",
+"nomAr": "كرس تيعلالين"
+},
+{
+"province": "midelt",
+"nomAr": "الريش"
+},
+{
+"province": "midelt",
+"nomAr": "النزالة"
+},
+{
+"province": "midelt",
+"nomAr": "سيدي يحيى أو يوسف"
+},
+{
+"province": "midelt",
+"nomAr": "بو عزمو"
+},
+{
+"province": "midelt",
+"nomAr": "بوميا"
+},
+{
+"province": "midelt",
+"nomAr": "زايدة"
+},
+{
+"province": "midelt",
+"nomAr": "إيتزر"
+},
+{
+"province": "midelt",
+"nomAr": "أغبالو"
+},
+{
+"province": "midelt",
+"nomAr": "كورامة"
+},
+{
+"province": "midelt",
+"nomAr": "تونفيت"
+},
+{
+"province": "midelt",
+"nomAr": "زاوية سيدي حمزة"
+},
+{
+"province": "midelt",
+"nomAr": "أنمزي"
+},
+{
+"province": "midelt",
+"nomAr": "أموكر"
+},
+{
+"province": "midelt",
+"nomAr": "أمرسيد"
+},
+{
+"province": "midelt",
+"nomAr": "آيت يحيى"
+},
+{
+"province": "midelt",
+"nomAr": "آيت إيزدك"
+},
+{
+"province": "midelt",
+"nomAr": "آيت بن يعقوب"
+},
+{
+"province": "midelt",
+"nomAr": "آيت عياش"
+},
+{
+"province": "midelt",
+"nomAr": "أكوديم"
+},
+{
+"province": "midelt",
+"nomAr": "تانوردي"
+},
+{
+"province": "midelt",
+"nomAr": "إيملشيل"
+},
+{
+"province": "midelt",
+"nomAr": "تيزي نغاشو"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "أقصري"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "درارعة"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "أورير"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "تاغازوت"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "تادرارت"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "إيمسوان"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "إموزر"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "إيدمين"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "أزيار"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "أمسكرود"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "أكادير"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "تامري"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "تيكيوين"
+},
+{
+"province": "agadir-ida-outanane",
+"nomAr": "تقي"
+},
+{
+"province": "inezgane-ait-melloul",
+"nomAr": "تيمسية"
+},
+{
+"province": "inezgane-ait-melloul",
+"nomAr": "أولاد داحو"
+},
+{
+"province": "inezgane-ait-melloul",
+"nomAr": "لقليعة"
+},
+{
+"province": "inezgane-ait-melloul",
+"nomAr": "دشيرة الجهادية"
+},
+{
+"province": "inezgane-ait-melloul",
+"nomAr": "إنزكان"
+},
+{
+"province": "inezgane-ait-melloul",
+"nomAr": "آيت ملول"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "بيوكرى"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "أوكنز"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "واد الصفا"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "سيدي بيبي"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "سيدي عبد الله البوشواري"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "آيت مزال"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "تاركة نتوشكا"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "آيت عميرة"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "ماسة"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "بلفاع"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "سيدي واصاي"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "سيدي بوشعب"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "إيمي مقورن"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "إيدا أوكنيديف"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "هلالة"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "تانالت"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "إنشادن"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "آيت وادريم"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "آيت ميلك"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "آيت باها"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "تيزي نتاكوشت"
+},
+{
+"province": "chtouka-ait-baha",
+"nomAr": "تاصكدلت"
+},
+{
+"province": "taroudant",
+"nomAr": "الطابية"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي مزال"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي عبد الله أو سعيد"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي موسى الحامري"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي الحسين"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي دحمان"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي بوموسى"
+},
+{
+"province": "taroudant",
+"nomAr": "تومليلين"
+},
+{
+"province": "taroudant",
+"nomAr": "توكمارت"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي وعزيز"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي البرجة"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي بوعل"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي أحمد أو عمر"
+},
+{
+"province": "taroudant",
+"nomAr": "سيدي أحمد أو عبد الله"
+},
+{
+"province": "taroudant",
+"nomAr": "أوزيوا"
+},
+{
+"province": "taroudant",
+"nomAr": "أوناين"
+},
+{
+"province": "taroudant",
+"nomAr": "أولاد تيمة"
+},
+{
+"province": "taroudant",
+"nomAr": "أولاد برحيل"
+},
+{
+"province": "taroudant",
+"nomAr": "مشرع العين"
+},
+{
+"province": "taroudant",
+"nomAr": "لمنيزلة"
+},
+{
+"province": "taroudant",
+"nomAr": "لمهارة"
+},
+{
+"province": "taroudant",
+"nomAr": "لمهادي"
+},
+{
+"province": "taroudant",
+"nomAr": "لخنفيف"
+},
+{
+"province": "taroudant",
+"nomAr": "لكفيفات"
+},
+{
+"province": "taroudant",
+"nomAr": "إسن"
+},
+{
+"province": "taroudant",
+"nomAr": "إيرهرم"
+},
+{
+"province": "taroudant",
+"nomAr": "إيمولاس"
+},
+{
+"province": "taroudant",
+"nomAr": "إيملماس"
+},
+{
+"province": "taroudant",
+"nomAr": "إيمي نتيارت"
+},
+{
+"province": "taroudant",
+"nomAr": "إيماون"
+},
+{
+"province": "taroudant",
+"nomAr": "إيكويدي"
+},
+{
+"province": "taroudant",
+"nomAr": "إيكودار منبهة"
+},
+{
+"province": "taroudant",
+"nomAr": "إيكلي"
+},
+{
+"province": "taroudant",
+"nomAr": "إيدا أوكومادة"
+},
+{
+"province": "taroudant",
+"nomAr": "إيدا أو مومن"
+},
+{
+"province": "taroudant",
+"nomAr": "إيدا أو كايلال"
+},
+{
+"province": "taroudant",
+"nomAr": "فريجة"
+},
+{
+"province": "taroudant",
+"nomAr": "القضية البيضاء"
+},
+{
+"province": "taroudant",
+"nomAr": "الكردان"
+},
+{
+"province": "taroudant",
+"nomAr": "الفايد"
+},
+{
+"province": "taroudant",
+"nomAr": "أدير"
+},
+{
+"province": "taroudant",
+"nomAr": "بونرار"
+},
+{
+"province": "taroudant",
+"nomAr": "بيكودين"
+},
+{
+"province": "taroudant",
+"nomAr": "أزرار"
+},
+{
+"province": "taroudant",
+"nomAr": "أزكار نيرس"
+},
+{
+"province": "taroudant",
+"nomAr": "أصاكي"
+},
+{
+"province": "taroudant",
+"nomAr": "أصايس"
+},
+{
+"province": "taroudant",
+"nomAr": "أصادس"
+},
+{
+"province": "taroudant",
+"nomAr": "أسكاون"
+},
+{
+"province": "taroudant",
+"nomAr": "أركانة"
+},
+{
+"province": "taroudant",
+"nomAr": "أرازان"
+},
+{
+"province": "taroudant",
+"nomAr": "أولوز"
+},
+{
+"province": "taroudant",
+"nomAr": "أمالو"
+},
+{
+"province": "taroudant",
+"nomAr": "آيت مخلوف"
+},
+{
+"province": "taroudant",
+"nomAr": "آيت إيكاس"
+},
+{
+"province": "taroudant",
+"nomAr": "آيت إعزة"
+},
+{
+"province": "taroudant",
+"nomAr": "آيت عبد الله"
+},
+{
+"province": "taroudant",
+"nomAr": "أحمر لكلالشة"
+},
+{
+"province": "taroudant",
+"nomAr": "أهل تيفنوتة"
+},
+{
+"province": "taroudant",
+"nomAr": "أهل رمل"
+},
+{
+"province": "taroudant",
+"nomAr": "أكادير ملول"
+},
+{
+"province": "taroudant",
+"nomAr": "أدار"
+},
+{
+"province": "taroudant",
+"nomAr": "زاوية سيدي طاهر"
+},
+{
+"province": "taroudant",
+"nomAr": "زاكمزن"
+},
+{
+"province": "taroudant",
+"nomAr": "توبقال"
+},
+{
+"province": "taroudant",
+"nomAr": "تازمورت"
+},
+{
+"province": "taroudant",
+"nomAr": "تافراوتن"
+},
+{
+"province": "taroudant",
+"nomAr": "تافينجولت"
+},
+{
+"province": "taroudant",
+"nomAr": "توفلعزت"
+},
+{
+"province": "taroudant",
+"nomAr": "تاويالت"
+},
+{
+"province": "taroudant",
+"nomAr": "تامالوكت"
+},
+{
+"province": "taroudant",
+"nomAr": "تالمكانت"
+},
+{
+"province": "taroudant",
+"nomAr": "تاليوين"
+},
+{
+"province": "taroudant",
+"nomAr": "تالجونت"
+},
+{
+"province": "taroudant",
+"nomAr": "أوالقادي"
+},
+{
+"province": "taroudant",
+"nomAr": "نيهيت"
+},
+{
+"province": "taroudant",
+"nomAr": "أولاد عيسى"
+},
+{
+"province": "taroudant",
+"nomAr": "تيزي نتيست"
+},
+{
+"province": "taroudant",
+"nomAr": "تيزكزاوين"
+},
+{
+"province": "taroudant",
+"nomAr": "تيسراس"
+},
+{
+"province": "taroudant",
+"nomAr": "تيسفان"
+},
+{
+"province": "taroudant",
+"nomAr": "تيوت"
+},
+{
+"province": "taroudant",
+"nomAr": "تينزرت"
+},
+{
+"province": "taroudant",
+"nomAr": "تيندين"
+},
+{
+"province": "taroudant",
+"nomAr": "تيكوكا"
+},
+{
+"province": "taroudant",
+"nomAr": "تيدسي نيسنداليني"
+},
+{
+"province": "taroudant",
+"nomAr": "تاطاوت"
+},
+{
+"province": "taroudant",
+"nomAr": "تاصوصفي"
+},
+{
+"province": "taroudant",
+"nomAr": "تارودانت"
+},
+{
+"province": "tiznit",
+"nomAr": "إيريغ نتحالة"
+},
+{
+"province": "tiznit",
+"nomAr": "المعادر الكبير"
+},
+{
+"province": "tiznit",
+"nomAr": "بوناعمان"
+},
+{
+"province": "tiznit",
+"nomAr": "أرباعة الساحل"
+},
+{
+"province": "tiznit",
+"nomAr": "أرباعة رسموكة"
+},
+{
+"province": "tiznit",
+"nomAr": "أرباعة آيت أحمد"
+},
+{
+"province": "tiznit",
+"nomAr": "أنزي"
+},
+{
+"province": "tiznit",
+"nomAr": "أملن"
+},
+{
+"province": "tiznit",
+"nomAr": "أفيلة إيغير"
+},
+{
+"province": "tiznit",
+"nomAr": "إيدا أو كوكمار"
+},
+{
+"province": "tiznit",
+"nomAr": "سيدي بوعبد اللي"
+},
+{
+"province": "tiznit",
+"nomAr": "سيدي أحمد أو موسى"
+},
+{
+"province": "tiznit",
+"nomAr": "ركادة"
+},
+{
+"province": "tiznit",
+"nomAr": "ويجان"
+},
+{
+"province": "tiznit",
+"nomAr": "تنين أكلو"
+},
+{
+"province": "tiznit",
+"nomAr": "تنين أداي"
+},
+{
+"province": "tiznit",
+"nomAr": "تيزوغران"
+},
+{
+"province": "tiznit",
+"nomAr": "تافراوت المولود"
+},
+{
+"province": "tiznit",
+"nomAr": "تافراوت"
+},
+{
+"province": "tiznit",
+"nomAr": "آيت واوفقة"
+},
+{
+"province": "tiznit",
+"nomAr": "آيت إيصافن"
+},
+{
+"province": "tiznit",
+"nomAr": "تيزنيت"
+},
+{
+"province": "tiznit",
+"nomAr": "تيغمي"
+},
+{
+"province": "tiznit",
+"nomAr": "تاصريرت"
+},
+{
+"province": "tiznit",
+"nomAr": "تارصوات"
+},
+{
+"province": "tata",
+"nomAr": "فم الزكيد"
+},
+{
+"province": "tata",
+"nomAr": "ابن يعقوب"
+},
+{
+"province": "tata",
+"nomAr": "أم الكردان"
+},
+{
+"province": "tata",
+"nomAr": "قصبة سيدي عبد الله بن مبارك"
+},
+{
+"province": "tata",
+"nomAr": "إيصافن"
+},
+{
+"province": "tata",
+"nomAr": "فام الحصن"
+},
+{
+"province": "tata",
+"nomAr": "الوكوم"
+},
+{
+"province": "tata",
+"nomAr": "أكا إيغان"
+},
+{
+"province": "tata",
+"nomAr": "أكا"
+},
+{
+"province": "tata",
+"nomAr": "آيت واوبيلي"
+},
+{
+"province": "tata",
+"nomAr": "أكيناني"
+},
+{
+"province": "tata",
+"nomAr": "أديس"
+},
+{
+"province": "tata",
+"nomAr": "تليت"
+},
+{
+"province": "tata",
+"nomAr": "تيزونين"
+},
+{
+"province": "tata",
+"nomAr": "تاكموت"
+},
+{
+"province": "tata",
+"nomAr": "تامنارت"
+},
+{
+"province": "tata",
+"nomAr": "تيزاغت"
+},
+{
+"province": "tata",
+"nomAr": "تيسينت"
+},
+{
+"province": "tata",
+"nomAr": "تيكزمرت"
+},
+{
+"province": "tata",
+"nomAr": "طاطا"
+},
+{
+"province": "al-hoceima",
+"nomAr": "لوطة"
+},
+{
+"province": "al-hoceima",
+"nomAr": "كتامة"
+},
+{
+"province": "al-hoceima",
+"nomAr": "إزمورن"
+},
+{
+"province": "al-hoceima",
+"nomAr": "إمزورن"
+},
+{
+"province": "al-hoceima",
+"nomAr": "أمرابطن"
+},
+{
+"province": "al-hoceima",
+"nomAr": "شكران"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني كميل مكصولين"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني كميل"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني بونصار"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني بوفراح"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني بوشيبت"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني بواياش"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني بشير"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني عمارت"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني أحمد إموكزان"
+},
+{
+"province": "al-hoceima",
+"nomAr": "عبد الغاية سواحل"
+},
+{
+"province": "al-hoceima",
+"nomAr": "زركت"
+},
+{
+"province": "al-hoceima",
+"nomAr": "زاوية سيدي عبد القادر"
+},
+{
+"province": "al-hoceima",
+"nomAr": "سيدي بوزينب"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني حديفة"
+},
+{
+"province": "al-hoceima",
+"nomAr": "إيساكن"
+},
+{
+"province": "al-hoceima",
+"nomAr": "نكور"
+},
+{
+"province": "al-hoceima",
+"nomAr": "مولاي أحمد الشريف"
+},
+{
+"province": "al-hoceima",
+"nomAr": "سيدي بوتميم"
+},
+{
+"province": "al-hoceima",
+"nomAr": "سنادة"
+},
+{
+"province": "al-hoceima",
+"nomAr": "رواضي"
+},
+{
+"province": "al-hoceima",
+"nomAr": "بني عبد الله"
+},
+{
+"province": "al-hoceima",
+"nomAr": "أربعاء تاوريرت"
+},
+{
+"province": "al-hoceima",
+"nomAr": "تغزوت"
+},
+{
+"province": "al-hoceima",
+"nomAr": "تارجيست"
+},
+{
+"province": "al-hoceima",
+"nomAr": "تامساوت"
+},
+{
+"province": "al-hoceima",
+"nomAr": "آيت يوسف أو علي"
+},
+{
+"province": "al-hoceima",
+"nomAr": "آيت قمرة"
+},
+{
+"province": "al-hoceima",
+"nomAr": "تيفروين"
+},
+{
+"province": "al-hoceima",
+"nomAr": "الحسيمة"
+},
+{
+"province": "al-hoceima",
+"nomAr": "أجدير"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "دار الشاوي"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "طنجة"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "سيدي الليماني"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "سبت زينات"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "الساحل الشمالي"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "العوامة"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "حجر النحال"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "حد الغربية"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "كزناية"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "أصيلة"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "آكواص بريش"
+},
+{
+"province": "tanger-assilah",
+"nomAr": "المنزلة"
+},
+{
+"province": "tetouan",
+"nomAr": "عين لحصن"
+},
+{
+"province": "tetouan",
+"nomAr": "دار بني كريش"
+},
+{
+"province": "tetouan",
+"nomAr": "زيناث"
+},
+{
+"province": "tetouan",
+"nomAr": "زاوية سيدي قاسم"
+},
+{
+"province": "tetouan",
+"nomAr": "الزيتونة"
+},
+{
+"province": "tetouan",
+"nomAr": "صهريين"
+},
+{
+"province": "tetouan",
+"nomAr": "الصعدينة"
+},
+{
+"province": "tetouan",
+"nomAr": "المللانيين"
+},
+{
+"province": "tetouan",
+"nomAr": "بني سعيد"
+},
+{
+"province": "tetouan",
+"nomAr": "بني ليث"
+},
+{
+"province": "tetouan",
+"nomAr": "بني إيدر"
+},
+{
+"province": "tetouan",
+"nomAr": "بني حرشن"
+},
+{
+"province": "tetouan",
+"nomAr": "بغاغزة"
+},
+{
+"province": "tetouan",
+"nomAr": "عزلا"
+},
+{
+"province": "tetouan",
+"nomAr": "الواد"
+},
+{
+"province": "tetouan",
+"nomAr": "الخروب"
+},
+{
+"province": "tetouan",
+"nomAr": "الحمرا"
+},
+{
+"province": "tetouan",
+"nomAr": "أولاد علي منصور"
+},
+{
+"province": "tetouan",
+"nomAr": "واد لاو"
+},
+{
+"province": "tetouan",
+"nomAr": "جبل الحبيب"
+},
+{
+"province": "tetouan",
+"nomAr": "سوق قديم"
+},
+{
+"province": "tetouan",
+"nomAr": "تطوان"
+},
+{
+"province": "larache",
+"nomAr": "العوامرة"
+},
+{
+"province": "larache",
+"nomAr": "زواضة"
+},
+{
+"province": "larache",
+"nomAr": "زعرورة"
+},
+{
+"province": "larache",
+"nomAr": "الساحل"
+},
+{
+"province": "larache",
+"nomAr": "ريصانة الجنوبية"
+},
+{
+"province": "larache",
+"nomAr": "ريصانة الشمالية"
+},
+{
+"province": "larache",
+"nomAr": "تازروت"
+},
+{
+"province": "larache",
+"nomAr": "سوق طلبة"
+},
+{
+"province": "larache",
+"nomAr": "القصر الكبير"
+},
+{
+"province": "larache",
+"nomAr": "قصر بجير"
+},
+{
+"province": "larache",
+"nomAr": "بو جديان"
+},
+{
+"province": "larache",
+"nomAr": "بني كرفط"
+},
+{
+"province": "larache",
+"nomAr": "بني عروس"
+},
+{
+"province": "larache",
+"nomAr": "عياشة"
+},
+{
+"province": "larache",
+"nomAr": "أولاد أوشيح"
+},
+{
+"province": "larache",
+"nomAr": "سوق القلة"
+},
+{
+"province": "larache",
+"nomAr": "سواكن"
+},
+{
+"province": "larache",
+"nomAr": "تاطفت"
+},
+{
+"province": "larache",
+"nomAr": "العرائش"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني سميح"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني سلمان"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني صالح"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني رزين"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني منصور"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني فغلوم"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني دركول"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني بوزرة"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني أحمد الغربية"
+},
+{
+"province": "chefchaouen",
+"nomAr": "بني أحمد الشرقية"
+},
+{
+"province": "chefchaouen",
+"nomAr": "ستها"
+},
+{
+"province": "chefchaouen",
+"nomAr": "أمطار"
+},
+{
+"province": "chefchaouen",
+"nomAr": "باب برد"
+},
+{
+"province": "chefchaouen",
+"nomAr": "باب تازة"
+},
+{
+"province": "chefchaouen",
+"nomAr": "واد ملحا"
+},
+{
+"province": "chefchaouen",
+"nomAr": "واوزكان"
+},
+{
+"province": "chefchaouen",
+"nomAr": "منصورة"
+},
+{
+"province": "chefchaouen",
+"nomAr": "متيوة"
+},
+{
+"province": "chefchaouen",
+"nomAr": "لغدير"
+},
+{
+"province": "chefchaouen",
+"nomAr": "فيفي"
+},
+{
+"province": "chefchaouen",
+"nomAr": "دردارة"
+},
+{
+"province": "chefchaouen",
+"nomAr": "تناقوب"
+},
+{
+"province": "chefchaouen",
+"nomAr": "تامروت"
+},
+{
+"province": "chefchaouen",
+"nomAr": "تالمبوت"
+},
+{
+"province": "chefchaouen",
+"nomAr": "يونان"
+},
+{
+"province": "chefchaouen",
+"nomAr": "تيزكان"
+},
+{
+"province": "chefchaouen",
+"nomAr": "تاسيفت"
+},
+{
+"province": "chefchaouen",
+"nomAr": "شفشاون"
+},
+{
+"province": "fahs-anjra",
+"nomAr": "أنجرة"
+},
+{
+"province": "fahs-anjra",
+"nomAr": "تاغرامت"
+},
+{
+"province": "fahs-anjra",
+"nomAr": "مالوسة"
+},
+{
+"province": "fahs-anjra",
+"nomAr": "قصر الصغير"
+},
+{
+"province": "fahs-anjra",
+"nomAr": "قصر المجاز"
+},
+{
+"province": "fahs-anjra",
+"nomAr": "جوامعة"
+},
+{
+"province": "fahs-anjra",
+"nomAr": "البحراويين"
+},
+{
+"province": "m-diq-fnideq",
+"nomAr": "بليونش"
+},
+{
+"province": "m-diq-fnideq",
+"nomAr": "عليين"
+},
+{
+"province": "m-diq-fnideq",
+"nomAr": "مرتيل"
+},
+{
+"province": "m-diq-fnideq",
+"nomAr": "المضيق"
+},
+{
+"province": "m-diq-fnideq",
+"nomAr": "الفنيدق"
+},
+{
+"province": "ouezzane",
+"nomAr": "سيدي أحمد الشريف"
+},
+{
+"province": "ouezzane",
+"nomAr": "مزفرون"
+},
+{
+"province": "ouezzane",
+"nomAr": "مسمودة"
+},
+{
+"province": "ouezzane",
+"nomAr": "لمجارة"
+},
+{
+"province": "ouezzane",
+"nomAr": "بني قلة"
+},
+{
+"province": "ouezzane",
+"nomAr": "عسجن"
+},
+{
+"province": "ouezzane",
+"nomAr": "عين بيضاء"
+},
+{
+"province": "ouezzane",
+"nomAr": "سيدي بوصبير"
+},
+{
+"province": "ouezzane",
+"nomAr": "زومي"
+},
+{
+"province": "ouezzane",
+"nomAr": "بريكشة"
+},
+{
+"province": "ouezzane",
+"nomAr": "ونانة"
+},
+{
+"province": "ouezzane",
+"nomAr": "مقريصات"
+},
+{
+"province": "ouezzane",
+"nomAr": "زغيرة"
+},
+{
+"province": "ouezzane",
+"nomAr": "وزان"
+},
+{
+"province": "ouezzane",
+"nomAr": "قلعة بوقرة"
+},
+{
+"province": "ouezzane",
+"nomAr": "سيدي رضوان"
+},
+{
+"province": "ouezzane",
+"nomAr": "تروال"
+},
+{
+"province": "taza",
+"nomAr": "جبارنة"
+},
+{
+"province": "taza",
+"nomAr": "غياتة الغربية"
+},
+{
+"province": "taza",
+"nomAr": "كلدمان"
+},
+{
+"province": "taza",
+"nomAr": "الكوزات"
+},
+{
+"province": "taza",
+"nomAr": "برارحة"
+},
+{
+"province": "taza",
+"nomAr": "بويابلان"
+},
+{
+"province": "taza",
+"nomAr": "بورد"
+},
+{
+"province": "taza",
+"nomAr": "بوهلو"
+},
+{
+"province": "taza",
+"nomAr": "بوشفاع"
+},
+{
+"province": "taza",
+"nomAr": "بني لنت"
+},
+{
+"province": "taza",
+"nomAr": "بني فتح"
+},
+{
+"province": "taza",
+"nomAr": "بني فراسن"
+},
+{
+"province": "taza",
+"nomAr": "باب مرزوقة"
+},
+{
+"province": "taza",
+"nomAr": "باب بودير"
+},
+{
+"province": "taza",
+"nomAr": "أكنول"
+},
+{
+"province": "taza",
+"nomAr": "تريبة"
+},
+{
+"province": "taza",
+"nomAr": "كزناية الجنوبية"
+},
+{
+"province": "taza",
+"nomAr": "كاف الغار"
+},
+{
+"province": "taza",
+"nomAr": "واد أمليل"
+},
+{
+"province": "taza",
+"nomAr": "تيزي واسلي"
+},
+{
+"province": "taza",
+"nomAr": "أولاد زبير"
+},
+{
+"province": "taza",
+"nomAr": "مكناسة الغربية"
+},
+{
+"province": "taza",
+"nomAr": "مكناسة الشرقية"
+},
+{
+"province": "taza",
+"nomAr": "أجدير"
+},
+{
+"province": "taza",
+"nomAr": "زراردة"
+},
+{
+"province": "taza",
+"nomAr": "تيناصت"
+},
+{
+"province": "taza",
+"nomAr": "مطمطة"
+},
+{
+"province": "taza",
+"nomAr": "مسيلة"
+},
+{
+"province": "taza",
+"nomAr": "المغراوة"
+},
+{
+"province": "taza",
+"nomAr": "سيدي علي بوراك"
+},
+{
+"province": "taza",
+"nomAr": "ربعة الفوقي"
+},
+{
+"province": "taza",
+"nomAr": "أولاد الشريف"
+},
+{
+"province": "taza",
+"nomAr": "الطايفة"
+},
+{
+"province": "taza",
+"nomAr": "طاهلة"
+},
+{
+"province": "taza",
+"nomAr": "آيت صغروشن"
+},
+{
+"province": "taza",
+"nomAr": "سميعة"
+},
+{
+"province": "taza",
+"nomAr": "تازة"
+},
+{
+"province": "taza",
+"nomAr": "تازارين"
+},
+{
+"province": "taounate",
+"nomAr": "بواديل"
+},
+{
+"province": "taounate",
+"nomAr": "بني سنوس"
+},
+{
+"province": "taounate",
+"nomAr": "بني أونجل تافراوت"
+},
+{
+"province": "taounate",
+"nomAr": "بني أوليد"
+},
+{
+"province": "taounate",
+"nomAr": "عين مديونة"
+},
+{
+"province": "taounate",
+"nomAr": "عين معطوف"
+},
+{
+"province": "taounate",
+"nomAr": "عين اللقدة"
+},
+{
+"province": "taounate",
+"nomAr": "سيدي يحيى بني زروال"
+},
+{
+"province": "taounate",
+"nomAr": "الغفساي"
+},
+{
+"province": "taounate",
+"nomAr": "أورتزاغ"
+},
+{
+"province": "taounate",
+"nomAr": "مولاي بوشتة"
+},
+{
+"province": "taounate",
+"nomAr": "مولاي عبد الكريم"
+},
+{
+"province": "taounate",
+"nomAr": "سيدي العابد"
+},
+{
+"province": "taounate",
+"nomAr": "زريزر"
+},
+{
+"province": "taounate",
+"nomAr": "سيدي مخفي"
+},
+{
+"province": "taounate",
+"nomAr": "سيدي محمد بن لحسن"
+},
+{
+"province": "taounate",
+"nomAr": "سيدي الحاج محمد"
+},
+{
+"province": "taounate",
+"nomAr": "الرواز"
+},
+{
+"province": "taounate",
+"nomAr": "الرغيوة"
+},
+{
+"province": "taounate",
+"nomAr": "الرطبة"
+},
+{
+"province": "taounate",
+"nomAr": "رأس الواد"
+},
+{
+"province": "taounate",
+"nomAr": "أوطابوعبان"
+},
+{
+"province": "taounate",
+"nomAr": "أولاد داود"
+},
+{
+"province": "taounate",
+"nomAr": "أولاد عياد"
+},
+{
+"province": "taounate",
+"nomAr": "واد الجمعة"
+},
+{
+"province": "taounate",
+"nomAr": "أودكة"
+},
+{
+"province": "taounate",
+"nomAr": "مكانسة"
+},
+{
+"province": "taounate",
+"nomAr": "مزراوة"
+},
+{
+"province": "taounate",
+"nomAr": "مصاصة"
+},
+{
+"province": "taounate",
+"nomAr": "الولجة"
+},
+{
+"province": "taounate",
+"nomAr": "كيصان"
+},
+{
+"province": "taounate",
+"nomAr": "خلالفة"
+},
+{
+"province": "taounate",
+"nomAr": "قرية باء محمد"
+},
+{
+"province": "taounate",
+"nomAr": "جبابرة"
+},
+{
+"province": "taounate",
+"nomAr": "كلاز"
+},
+{
+"province": "taounate",
+"nomAr": "فناسة باب الحيط"
+},
+{
+"province": "taounate",
+"nomAr": "البصبصة"
+},
+{
+"province": "taounate",
+"nomAr": "البيبان"
+},
+{
+"province": "taounate",
+"nomAr": "بوهودة"
+},
+{
+"province": "taounate",
+"nomAr": "عين عيشة"
+},
+{
+"province": "taounate",
+"nomAr": "تافرانت"
+},
+{
+"province": "taounate",
+"nomAr": "تابودة"
+},
+{
+"province": "taounate",
+"nomAr": "تامديت"
+},
+{
+"province": "taounate",
+"nomAr": "بوشابل"
+},
+{
+"province": "taounate",
+"nomAr": "بواروس"
+},
+{
+"province": "taounate",
+"nomAr": "تيسة"
+},
+{
+"province": "taounate",
+"nomAr": "تيمزكانة"
+},
+{
+"province": "taounate",
+"nomAr": "ثار السوق"
+},
+{
+"province": "taounate",
+"nomAr": "تاونات"
+},
+{
+"province": "sefrou",
+"nomAr": "سيدي يوسف بن أحمد"
+},
+{
+"province": "sefrou",
+"nomAr": "بئر طمطم"
+},
+{
+"province": "sefrou",
+"nomAr": "إيرحزران"
+},
+{
+"province": "sefrou",
+"nomAr": "مطرناغة"
+},
+{
+"province": "sefrou",
+"nomAr": "عين الشقاق"
+},
+{
+"province": "sefrou",
+"nomAr": "رباط الخير"
+},
+{
+"province": "sefrou",
+"nomAr": "رأس تابودة"
+},
+{
+"province": "sefrou",
+"nomAr": "أولاد مكودو"
+},
+{
+"province": "sefrou",
+"nomAr": "العناصر"
+},
+{
+"province": "sefrou",
+"nomAr": "كندر سيدي الخيار"
+},
+{
+"province": "sefrou",
+"nomAr": "المنزل"
+},
+{
+"province": "sefrou",
+"nomAr": "دار الحمراء"
+},
+{
+"province": "sefrou",
+"nomAr": "بهاليل"
+},
+{
+"province": "sefrou",
+"nomAr": "أزابة"
+},
+{
+"province": "sefrou",
+"nomAr": "آيت سبعة لجروف"
+},
+{
+"province": "sefrou",
+"nomAr": "عين تيمكناي"
+},
+{
+"province": "sefrou",
+"nomAr": "أهل سيدي لحسن"
+},
+{
+"province": "sefrou",
+"nomAr": "أغبالو أكورار"
+},
+{
+"province": "sefrou",
+"nomAr": "أدرج"
+},
+{
+"province": "sefrou",
+"nomAr": "تازوطة"
+},
+{
+"province": "sefrou",
+"nomAr": "تافاجيغت"
+},
+{
+"province": "sefrou",
+"nomAr": "إموزر كندر"
+},
+{
+"province": "sefrou",
+"nomAr": "صفرو"
+},
+{
+"province": "boulemane",
+"nomAr": "سكورة مداز"
+},
+{
+"province": "boulemane",
+"nomAr": "كيكو"
+},
+{
+"province": "boulemane",
+"nomAr": "سيدي بوطيب"
+},
+{
+"province": "boulemane",
+"nomAr": "سركينة"
+},
+{
+"province": "boulemane",
+"nomAr": "أوطاط الحاج"
+},
+{
+"province": "boulemane",
+"nomAr": "أولاد علي يوسف"
+},
+{
+"province": "boulemane",
+"nomAr": "ويزكت"
+},
+{
+"province": "boulemane",
+"nomAr": "ميسور"
+},
+{
+"province": "boulemane",
+"nomAr": "قصابي ملوية"
+},
+{
+"province": "boulemane",
+"nomAr": "فريطيسة"
+},
+{
+"province": "boulemane",
+"nomAr": "أرميلة"
+},
+{
+"province": "boulemane",
+"nomAr": "أنجيل"
+},
+{
+"province": "boulemane",
+"nomAr": "الأرجان"
+},
+{
+"province": "boulemane",
+"nomAr": "المرس"
+},
+{
+"province": "boulemane",
+"nomAr": "ألميس مرموشة"
+},
+{
+"province": "boulemane",
+"nomAr": "آيت المان"
+},
+{
+"province": "boulemane",
+"nomAr": "تالزمت"
+},
+{
+"province": "boulemane",
+"nomAr": "إموزر مرموشة"
+},
+{
+"province": "boulemane",
+"nomAr": "آيت بزة"
+},
+{
+"province": "boulemane",
+"nomAr": "تيصاف"
+},
+{
+"province": "boulemane",
+"nomAr": "بولمان"
+},
+{
+"province": "el-hajeb",
+"nomAr": "سبع عيون"
+},
+{
+"province": "el-hajeb",
+"nomAr": "رأس إجري"
+},
+{
+"province": "el-hajeb",
+"nomAr": "القصير"
+},
+{
+"province": "el-hajeb",
+"nomAr": "إيقدار"
+},
+{
+"province": "el-hajeb",
+"nomAr": "بيتيت"
+},
+{
+"province": "el-hajeb",
+"nomAr": "آيت يعزم"
+},
+{
+"province": "el-hajeb",
+"nomAr": "آيت ويخالفن"
+},
+{
+"province": "el-hajeb",
+"nomAr": "آيت نعمان"
+},
+{
+"province": "el-hajeb",
+"nomAr": "آيت حرز الله"
+},
+{
+"province": "el-hajeb",
+"nomAr": "أكوراي"
+},
+{
+"province": "el-hajeb",
+"nomAr": "عين تاوجطات"
+},
+{
+"province": "el-hajeb",
+"nomAr": "جهجوه"
+},
+{
+"province": "el-hajeb",
+"nomAr": "تامشاشات"
+},
+{
+"province": "el-hajeb",
+"nomAr": "آيت بورزوين"
+},
+{
+"province": "el-hajeb",
+"nomAr": "آيت بوبيدمان"
+},
+{
+"province": "el-hajeb",
+"nomAr": "الحاجب"
+},
+{
+"province": "ifrane",
+"nomAr": "دايت عوا"
+},
+{
+"province": "ifrane",
+"nomAr": "بن سميم"
+},
+{
+"province": "ifrane",
+"nomAr": "آزرو"
+},
+{
+"province": "ifrane",
+"nomAr": "تيمحضيت"
+},
+{
+"province": "ifrane",
+"nomAr": "عين اللوح"
+},
+{
+"province": "ifrane",
+"nomAr": "سيدي المخفي"
+},
+{
+"province": "ifrane",
+"nomAr": "واد إيفران"
+},
+{
+"province": "ifrane",
+"nomAr": "تيزكيت"
+},
+{
+"province": "ifrane",
+"nomAr": "تيكريكرة"
+},
+{
+"province": "ifrane",
+"nomAr": "إفران"
+},
+{
+"province": "fes",
+"nomAr": "المشور فاس الجديد"
+},
+{
+"province": "fes",
+"nomAr": "فاس"
+},
+{
+"province": "fes",
+"nomAr": "أولاد الطيب"
+},
+{
+"province": "fes",
+"nomAr": "سيدي حرازم"
+},
+{
+"province": "fes",
+"nomAr": "عين بيضاء"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "عين قنصرة"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "سيدي داود"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "سبت لودية"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "سبع رواضي"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "مولاي يعقوب"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "ميكس"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "الواديان"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "العجاجرة"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "عين شقف"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "عين بو علي"
+},
+{
+"province": "moulay-yaacoub",
+"nomAr": "أولاد ميمون"
+},
+{
+"province": "meknes",
+"nomAr": "مهاية"
+},
+{
+"province": "meknes",
+"nomAr": "عين أورمة"
+},
+{
+"province": "meknes",
+"nomAr": "المشور سطينية"
+},
+{
+"province": "meknes",
+"nomAr": "مولاي إدريس زرهون"
+},
+{
+"province": "meknes",
+"nomAr": "سيدي عبد الله الخياط"
+},
+{
+"province": "meknes",
+"nomAr": "عين الجمعة"
+},
+{
+"province": "meknes",
+"nomAr": "تولال"
+},
+{
+"province": "meknes",
+"nomAr": "مرحاسيين"
+},
+{
+"province": "meknes",
+"nomAr": "ماجات"
+},
+{
+"province": "meknes",
+"nomAr": "الدخيسة"
+},
+{
+"province": "meknes",
+"nomAr": "دار أم السلطان"
+},
+{
+"province": "meknes",
+"nomAr": "الشرقاوة"
+},
+{
+"province": "meknes",
+"nomAr": "عين كارمة - واد الرمان"
+},
+{
+"province": "meknes",
+"nomAr": "نزالة بني عمار"
+},
+{
+"province": "meknes",
+"nomAr": "ويسلان"
+},
+{
+"province": "meknes",
+"nomAr": "واد الجديدة"
+},
+{
+"province": "meknes",
+"nomAr": "وليلي"
+},
+{
+"province": "meknes",
+"nomAr": "بوفكران"
+},
+{
+"province": "meknes",
+"nomAr": "سيدي سليمان مول الكيفان"
+},
+{
+"province": "meknes",
+"nomAr": "مكناس"
+},
+{
+"province": "meknes",
+"nomAr": "آيت واللال"
+},
+{
+"province": "guelmim",
+"nomAr": "إيفران أطلس صغير"
+},
+{
+"province": "guelmim",
+"nomAr": "تاكيجيجت"
+},
+{
+"province": "guelmim",
+"nomAr": "راس أوملال"
+},
+{
+"province": "guelmim",
+"nomAr": "لقصابي تاكوست"
+},
+{
+"province": "guelmim",
+"nomAr": "لبيار"
+},
+{
+"province": "guelmim",
+"nomAr": "فاسك"
+},
+{
+"province": "guelmim",
+"nomAr": "الشاطئ الأبيض"
+},
+{
+"province": "guelmim",
+"nomAr": "بويزكارن"
+},
+{
+"province": "guelmim",
+"nomAr": "أصرير"
+},
+{
+"province": "guelmim",
+"nomAr": "أمتدي"
+},
+{
+"province": "guelmim",
+"nomAr": "أفركاط"
+},
+{
+"province": "guelmim",
+"nomAr": "أداي"
+},
+{
+"province": "guelmim",
+"nomAr": "أبينو"
+},
+{
+"province": "guelmim",
+"nomAr": "تاكانت"
+},
+{
+"province": "guelmim",
+"nomAr": "تارك واصاي"
+},
+{
+"province": "guelmim",
+"nomAr": "تاليوين أصاكة"
+},
+{
+"province": "guelmim",
+"nomAr": "آيت بوفولن"
+},
+{
+"province": "guelmim",
+"nomAr": "تيمولاي"
+},
+{
+"province": "guelmim",
+"nomAr": "تيكليت"
+},
+{
+"province": "guelmim",
+"nomAr": "كلميم"
+},
+{
+"province": "assa-zag",
+"nomAr": "الزاك"
+},
+{
+"province": "assa-zag",
+"nomAr": "لابويرات"
+},
+{
+"province": "assa-zag",
+"nomAr": "أسا"
+},
+{
+"province": "assa-zag",
+"nomAr": "أوينت إيغومان"
+},
+{
+"province": "assa-zag",
+"nomAr": "أوينت لحنا"
+},
+{
+"province": "assa-zag",
+"nomAr": "المحبس"
+},
+{
+"province": "assa-zag",
+"nomAr": "تويزكي"
+},
+{
+"province": "tan-tan",
+"nomAr": "مسيد"
+},
+{
+"province": "tan-tan",
+"nomAr": "الواتية"
+},
+{
+"province": "tan-tan",
+"nomAr": "شبيكة"
+},
+{
+"province": "tan-tan",
+"nomAr": "ابن خليل"
+},
+{
+"province": "tan-tan",
+"nomAr": "أبتح"
+},
+{
+"province": "tan-tan",
+"nomAr": "طانطان"
+},
+{
+"province": "tan-tan",
+"nomAr": "تيلمزون"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "سيدي إفني"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "سيدي عبد الله أو بلعيد"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "إيمي نفاست"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "ميرلفت"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "سيدي مبارك"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "سيدي حسين أو علي"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "السبت النابور"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "سبويا"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "مستي"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "لخصاص"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "إبدار"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "بوتروش"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "أرباعة آيت عبد الله"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "أنفك"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "تنين أملو"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "تانكارفة"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "آيت أركة"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "تيوكزة"
+},
+{
+"province": "sidi-ifni",
+"nomAr": "تيغيرت"
+},
+{
+"province": "chichaoua",
+"nomAr": "سيدي غانم"
+},
+{
+"province": "chichaoua",
+"nomAr": "عين تازيتونت"
+},
+{
+"province": "chichaoua",
+"nomAr": "واد البور"
+},
+{
+"province": "chichaoua",
+"nomAr": "سيدي المختار"
+},
+{
+"province": "chichaoua",
+"nomAr": "سيدي محمد دليل"
+},
+{
+"province": "chichaoua",
+"nomAr": "سيدي بوزيد الرقراقي"
+},
+{
+"province": "chichaoua",
+"nomAr": "زاوية النحلية"
+},
+{
+"province": "chichaoua",
+"nomAr": "سيدي عبد المؤمن"
+},
+{
+"province": "chichaoua",
+"nomAr": "سعيدات"
+},
+{
+"province": "chichaoua",
+"nomAr": "الرحالة"
+},
+{
+"province": "chichaoua",
+"nomAr": "ماجات"
+},
+{
+"province": "chichaoua",
+"nomAr": "مزودة"
+},
+{
+"province": "chichaoua",
+"nomAr": "لمزودية"
+},
+{
+"province": "chichaoua",
+"nomAr": "لالة عزيزة"
+},
+{
+"province": "chichaoua",
+"nomAr": "كوزمت"
+},
+{
+"province": "chichaoua",
+"nomAr": "إيروحالن"
+},
+{
+"province": "chichaoua",
+"nomAr": "إيمينتانوت"
+},
+{
+"province": "chichaoua",
+"nomAr": "إيشامرارن"
+},
+{
+"province": "chichaoua",
+"nomAr": "كماسة"
+},
+{
+"province": "chichaoua",
+"nomAr": "الدويران"
+},
+{
+"province": "chichaoua",
+"nomAr": "أسيف المال"
+},
+{
+"province": "chichaoua",
+"nomAr": "آيت هادي"
+},
+{
+"province": "chichaoua",
+"nomAr": "آيت حدو يوسف"
+},
+{
+"province": "chichaoua",
+"nomAr": "أهديل"
+},
+{
+"province": "chichaoua",
+"nomAr": "أفالة إسن"
+},
+{
+"province": "chichaoua",
+"nomAr": "أداسيل"
+},
+{
+"province": "chichaoua",
+"nomAr": "تاولوكولت"
+},
+{
+"province": "chichaoua",
+"nomAr": "أولاد مومنة"
+},
+{
+"province": "chichaoua",
+"nomAr": "نفيفة"
+},
+{
+"province": "chichaoua",
+"nomAr": "إيميندونيت"
+},
+{
+"province": "chichaoua",
+"nomAr": "بواعبود أمدلان"
+},
+{
+"province": "chichaoua",
+"nomAr": "بواعبود"
+},
+{
+"province": "chichaoua",
+"nomAr": "تيمليلت"
+},
+{
+"province": "chichaoua",
+"nomAr": "تيمزكاديوين"
+},
+{
+"province": "chichaoua",
+"nomAr": "شيشاوة"
+},
+{
+"province": "al-haouz",
+"nomAr": "أزكور"
+},
+{
+"province": "al-haouz",
+"nomAr": "آيت حكيم آيت يزيد"
+},
+{
+"province": "al-haouz",
+"nomAr": "غماتة"
+},
+{
+"province": "al-haouz",
+"nomAr": "إيمكدال"
+},
+{
+"province": "al-haouz",
+"nomAr": "إيجوكاك"
+},
+{
+"province": "al-haouz",
+"nomAr": "لالة تاقركوست"
+},
+{
+"province": "al-haouz",
+"nomAr": "سيدي عبد الله غياث"
+},
+{
+"province": "al-haouz",
+"nomAr": "مولاي إبراهيم"
+},
+{
+"province": "al-haouz",
+"nomAr": "تامسلوحت"
+},
+{
+"province": "al-haouz",
+"nomAr": "زركتن"
+},
+{
+"province": "al-haouz",
+"nomAr": "سيدي بضاج"
+},
+{
+"province": "al-haouz",
+"nomAr": "أوريكة"
+},
+{
+"province": "al-haouz",
+"nomAr": "أولاد متاع"
+},
+{
+"province": "al-haouz",
+"nomAr": "آيت فاسكا"
+},
+{
+"province": "al-haouz",
+"nomAr": "إيكرفروان"
+},
+{
+"province": "al-haouz",
+"nomAr": "إيكيل"
+},
+{
+"province": "al-haouz",
+"nomAr": "أسني"
+},
+{
+"province": "al-haouz",
+"nomAr": "أنوكال"
+},
+{
+"province": "al-haouz",
+"nomAr": "أمزميز"
+},
+{
+"province": "al-haouz",
+"nomAr": "أمغراس"
+},
+{
+"province": "al-haouz",
+"nomAr": "آيت سيدي داود"
+},
+{
+"province": "al-haouz",
+"nomAr": "آيت أورير"
+},
+{
+"province": "al-haouz",
+"nomAr": "أغواطيم"
+},
+{
+"province": "al-haouz",
+"nomAr": "أغبار"
+},
+{
+"province": "al-haouz",
+"nomAr": "أبادو"
+},
+{
+"province": "al-haouz",
+"nomAr": "تواما"
+},
+{
+"province": "al-haouz",
+"nomAr": "تازارت"
+},
+{
+"province": "al-haouz",
+"nomAr": "ستي فاطمة"
+},
+{
+"province": "al-haouz",
+"nomAr": "تامزوزت"
+},
+{
+"province": "al-haouz",
+"nomAr": "تاماكرت"
+},
+{
+"province": "al-haouz",
+"nomAr": "تالات نيعقوب"
+},
+{
+"province": "al-haouz",
+"nomAr": "تحناوت"
+},
+{
+"province": "al-haouz",
+"nomAr": "أوكايمدن"
+},
+{
+"province": "al-haouz",
+"nomAr": "ويرغان"
+},
+{
+"province": "al-haouz",
+"nomAr": "أوزكيطة"
+},
+{
+"province": "al-haouz",
+"nomAr": "دار الجماعة"
+},
+{
+"province": "al-haouz",
+"nomAr": "آيت عادل"
+},
+{
+"province": "al-haouz",
+"nomAr": "تيزكين"
+},
+{
+"province": "al-haouz",
+"nomAr": "تيكدوين"
+},
+{
+"province": "al-haouz",
+"nomAr": "تيديلي مصفيوة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أصاهريج"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "الشتيبة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "الشوارة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "بويا عمر"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد الشرقي"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد بوعلي لواد"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "المربوح"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "العطاوية الشعيبية"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد عراد"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد عامر"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد يعقوب"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "العامرية"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "وركي"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "الدشرة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "الجوز"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "واد الأخضر"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "قلعة السراغنة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "ميات"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "مزم صنهاجة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "لوناصدة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "العطاوية"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "جوالة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "جبيل"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "زنادة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "زمران الشرقية"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "زمران"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "تاوزينت"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "تامالالت"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "سور العز"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "سيدي رحال"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "سيدي موسى"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "سيدي الهطاب"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "سيدي عيسى بن سليمان"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد زراد"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد صبيح"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد مصابل"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد مسعود"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد خلوف"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "أولاد الكرن"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "هيادنة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "فريطة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "الرفايعة"
+},
+{
+"province": "el-kelaa-des-sraghna",
+"nomAr": "لعتامنة"
+},
+{
+"province": "essaouira",
+"nomAr": "زاوية بن حميدة"
+},
+{
+"province": "essaouira",
+"nomAr": "بيزداد"
+},
+{
+"province": "essaouira",
+"nomAr": "إيمكراد"
+},
+{
+"province": "essaouira",
+"nomAr": "مسقالة"
+},
+{
+"province": "essaouira",
+"nomAr": "مخاليف"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي علي الكراطي"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي عيسى الرقراقي"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي أحمد الصايح"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي عبد الجليل"
+},
+{
+"province": "essaouira",
+"nomAr": "مزيلات"
+},
+{
+"province": "essaouira",
+"nomAr": "مولاي بوزرقطون"
+},
+{
+"province": "essaouira",
+"nomAr": "الموارد"
+},
+{
+"province": "essaouira",
+"nomAr": "مرامر"
+},
+{
+"province": "essaouira",
+"nomAr": "ميجي"
+},
+{
+"province": "essaouira",
+"nomAr": "كريمات"
+},
+{
+"province": "essaouira",
+"nomAr": "كشولة"
+},
+{
+"province": "essaouira",
+"nomAr": "إيدا أو كزو"
+},
+{
+"province": "essaouira",
+"nomAr": "إيدا أو كيلول"
+},
+{
+"province": "essaouira",
+"nomAr": "إيدا أو عزة"
+},
+{
+"province": "essaouira",
+"nomAr": "حد درا"
+},
+{
+"province": "essaouira",
+"nomAr": "الزاوية"
+},
+{
+"province": "essaouira",
+"nomAr": "الهنشان"
+},
+{
+"province": "essaouira",
+"nomAr": "أصايس"
+},
+{
+"province": "essaouira",
+"nomAr": "أكرمود"
+},
+{
+"province": "essaouira",
+"nomAr": "آيت سعيد"
+},
+{
+"province": "essaouira",
+"nomAr": "آيت داود"
+},
+{
+"province": "essaouira",
+"nomAr": "آيت عيسى إهاهان"
+},
+{
+"province": "essaouira",
+"nomAr": "أكرد"
+},
+{
+"province": "essaouira",
+"nomAr": "أكليف"
+},
+{
+"province": "essaouira",
+"nomAr": "أداغاس"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي حمد أو حامد"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي حمد أو مبارك"
+},
+{
+"province": "essaouira",
+"nomAr": "تافيتاشت"
+},
+{
+"province": "essaouira",
+"nomAr": "تيمزكيدة أوفطاس"
+},
+{
+"province": "essaouira",
+"nomAr": "أونكة"
+},
+{
+"province": "essaouira",
+"nomAr": "سميمو"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي غانم"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي محمد أو مرزوق"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي العروسي"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي كاوكي"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي إسحاق"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي الجزولي"
+},
+{
+"province": "essaouira",
+"nomAr": "سيدي بولعلام"
+},
+{
+"province": "essaouira",
+"nomAr": "تافيدنة"
+},
+{
+"province": "essaouira",
+"nomAr": "تاركانت"
+},
+{
+"province": "essaouira",
+"nomAr": "تامنار"
+},
+{
+"province": "essaouira",
+"nomAr": "تالمست"
+},
+{
+"province": "essaouira",
+"nomAr": "تاكوشت"
+},
+{
+"province": "essaouira",
+"nomAr": "تاكات"
+},
+{
+"province": "essaouira",
+"nomAr": "تاهلوانت"
+},
+{
+"province": "essaouira",
+"nomAr": "إيمي نتليت"
+},
+{
+"province": "essaouira",
+"nomAr": "أولاد مرابط"
+},
+{
+"province": "essaouira",
+"nomAr": "لحسينات"
+},
+{
+"province": "essaouira",
+"nomAr": "الكدادرة"
+},
+{
+"province": "essaouira",
+"nomAr": "بوزمور"
+},
+{
+"province": "essaouira",
+"nomAr": "تيدزي"
+},
+{
+"province": "essaouira",
+"nomAr": "الصويرة"
+},
+{
+"province": "safi",
+"nomAr": "أولاد سلمان"
+},
+{
+"province": "safi",
+"nomAr": "هرارة"
+},
+{
+"province": "safi",
+"nomAr": "بوكدرة"
+},
+{
+"province": "safi",
+"nomAr": "سيدي التيجي"
+},
+{
+"province": "safi",
+"nomAr": "سيدي عيسى"
+},
+{
+"province": "safi",
+"nomAr": "مول البرقي"
+},
+{
+"province": "safi",
+"nomAr": "الكوراني"
+},
+{
+"province": "safi",
+"nomAr": "الغياثية"
+},
+{
+"province": "safi",
+"nomAr": "البدوزة"
+},
+{
+"province": "safi",
+"nomAr": "دار سي عيسى"
+},
+{
+"province": "safi",
+"nomAr": "الشهدا"
+},
+{
+"province": "safi",
+"nomAr": "أيير"
+},
+{
+"province": "safi",
+"nomAr": "أتوابيت"
+},
+{
+"province": "safi",
+"nomAr": "سبت كزولة"
+},
+{
+"province": "safi",
+"nomAr": "سعدلة"
+},
+{
+"province": "safi",
+"nomAr": "ناكا"
+},
+{
+"province": "safi",
+"nomAr": "لمصابح"
+},
+{
+"province": "safi",
+"nomAr": "لمراسلة"
+},
+{
+"province": "safi",
+"nomAr": "المعاشات"
+},
+{
+"province": "safi",
+"nomAr": "الأخضر"
+},
+{
+"province": "safi",
+"nomAr": "لبخاطي"
+},
+{
+"province": "safi",
+"nomAr": "العمامرة"
+},
+{
+"province": "safi",
+"nomAr": "خطازاكان"
+},
+{
+"province": "safi",
+"nomAr": "جماعة الشعيم"
+},
+{
+"province": "safi",
+"nomAr": "آسفي"
+},
+{
+"province": "marrakech",
+"nomAr": "الواديان"
+},
+{
+"province": "marrakech",
+"nomAr": "المشور القصبة"
+},
+{
+"province": "marrakech",
+"nomAr": "مراكش"
+},
+{
+"province": "marrakech",
+"nomAr": "سيدي زوين"
+},
+{
+"province": "marrakech",
+"nomAr": "لودية"
+},
+{
+"province": "marrakech",
+"nomAr": "السعادة"
+},
+{
+"province": "marrakech",
+"nomAr": "أولاد دليم"
+},
+{
+"province": "marrakech",
+"nomAr": "منابهة"
+},
+{
+"province": "marrakech",
+"nomAr": "حربيل"
+},
+{
+"province": "marrakech",
+"nomAr": "أكافاي"
+},
+{
+"province": "marrakech",
+"nomAr": "أولاد حسون"
+},
+{
+"province": "marrakech",
+"nomAr": "واحة سيدي إبراهيم"
+},
+{
+"province": "marrakech",
+"nomAr": "آيت إيمور"
+},
+{
+"province": "marrakech",
+"nomAr": "الصويحلة"
+},
+{
+"province": "marrakech",
+"nomAr": "تاصولتانت"
+},
+{
+"province": "rehamna",
+"nomAr": "سيدي بو عثمان"
+},
+{
+"province": "rehamna",
+"nomAr": "سيدي علي لبرهلة"
+},
+{
+"province": "rehamna",
+"nomAr": "رأس عين الرحامنة"
+},
+{
+"province": "rehamna",
+"nomAr": "أولاد إملول"
+},
+{
+"province": "rehamna",
+"nomAr": "أولاد حسون الحمري"
+},
+{
+"province": "rehamna",
+"nomAr": "أولاد عامر تيزمارين"
+},
+{
+"province": "rehamna",
+"nomAr": "المهارة"
+},
+{
+"province": "rehamna",
+"nomAr": "البريكيين"
+},
+{
+"province": "rehamna",
+"nomAr": "بوروس"
+},
+{
+"province": "rehamna",
+"nomAr": "سيدي منصور"
+},
+{
+"province": "rehamna",
+"nomAr": "سيدي عبد الله"
+},
+{
+"province": "rehamna",
+"nomAr": "سخور الرحامنة"
+},
+{
+"province": "rehamna",
+"nomAr": "بوشان"
+},
+{
+"province": "rehamna",
+"nomAr": "بن كرير"
+},
+{
+"province": "rehamna",
+"nomAr": "أكارمة"
+},
+{
+"province": "rehamna",
+"nomAr": "آيت طالب"
+},
+{
+"province": "rehamna",
+"nomAr": "آيت حمو"
+},
+{
+"province": "rehamna",
+"nomAr": "سيدي بوبكر"
+},
+{
+"province": "rehamna",
+"nomAr": "تلاوح"
+},
+{
+"province": "rehamna",
+"nomAr": "نزالة العدم"
+},
+{
+"province": "rehamna",
+"nomAr": "جبيلات"
+},
+{
+"province": "rehamna",
+"nomAr": "جعيدات"
+},
+{
+"province": "rehamna",
+"nomAr": "جعفرة"
+},
+{
+"province": "rehamna",
+"nomAr": "سكورة الخضراء"
+},
+{
+"province": "rehamna",
+"nomAr": "سيدي غانم"
+},
+{
+"province": "youssoufia",
+"nomAr": "رأس العين"
+},
+{
+"province": "youssoufia",
+"nomAr": "الخوالق"
+},
+{
+"province": "youssoufia",
+"nomAr": "إسبيعات"
+},
+{
+"province": "youssoufia",
+"nomAr": "الكنتور"
+},
+{
+"province": "youssoufia",
+"nomAr": "الشماعية"
+},
+{
+"province": "youssoufia",
+"nomAr": "اليوسفية"
+},
+{
+"province": "youssoufia",
+"nomAr": "سيدي شيكر"
+},
+{
+"province": "youssoufia",
+"nomAr": "إيكود"
+},
+{
+"province": "youssoufia",
+"nomAr": "أتيامم"
+},
+{
+"province": "youssoufia",
+"nomAr": "جنان بويح"
+},
+{
+"province": "youssoufia",
+"nomAr": "الجدور"
+}
+]

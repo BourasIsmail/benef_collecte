@@ -20,8 +20,20 @@ public class RefController {
     private final CategoryRepository categories;
     private final Scope scope;
 
-    public RefController(RegionRepository regions, ProvinceRepository provinces, CategoryRepository categories, Scope scope) {
-        this.regions = regions; this.provinces = provinces; this.categories = categories; this.scope = scope;
+    private final ma.entraide.suivi.repo.CommuneRepository communes;
+
+    public RefController(RegionRepository regions, ProvinceRepository provinces, CategoryRepository categories, Scope scope, ma.entraide.suivi.repo.CommuneRepository communes) {
+        this.communes = communes; this.regions = regions; this.provinces = provinces; this.categories = categories; this.scope = scope;
+    }
+
+    public record CommuneDto(Long id, Long provinceId, String nomAr) {}
+
+    /** Communes of a province of the caller's perimeter. */
+    @GetMapping("/communes")
+    @Transactional(readOnly = true)
+    public java.util.List<CommuneDto> communes(@AuthenticationPrincipal AppUserPrincipal me, @org.springframework.web.bind.annotation.RequestParam Long provinceId) {
+        if (!scope.of(me).contains(provinceId)) return java.util.List.of();
+        return communes.findByProvinceIdOrderByNomAr(provinceId).stream().map(c -> new CommuneDto(c.getId(), provinceId, c.getNomAr())).toList();
     }
 
     /** Reference lists, limited to the caller's perimeter. */
