@@ -1,6 +1,6 @@
 'use client';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { api, ApiError, Etablissement, Personnel, Programme, RefData, SrhPerson, SrhProvince } from '@/lib/api';
+import { api, ApiError, Etablissement, Personnel, RefData, SrhPerson, SrhProvince } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
@@ -10,7 +10,7 @@ import { SearchSelect } from '@/components/SearchSelect';
 import { usePaged } from '@/lib/paging';
 import { useToast } from '@/lib/toast';
 import { DIPLOMES, NIVEAUX, normName, PERSONNEL_TYPES, SITUATIONS, STATUTS } from '@/lib/personnel';
-import { canWrite, fmtDate, isAdmin, isProvince, pick, seesProgrammes } from '@/lib/util';
+import { canWrite, fmtDate, isAdmin, isProvince, pick } from '@/lib/util';
 
 type Dlg = { kind: 'form'; p: Personnel | null } | { kind: 'import' } | { kind: 'delete'; p: Personnel } | null;
 
@@ -103,16 +103,14 @@ export default function PersonnelPage() {
   );
 }
 
-/** Active établissements of the caller's perimeter, plus the (active) programmes when the caller may see them. */
+/** Active établissements of the caller's perimeter. */
 function useEtabs() {
   const { me } = useAuth();
   const [etabs, setEtabs] = useState<Etablissement[]>([]);
-  const [progs, setProgs] = useState<Programme[]>([]);
   useEffect(() => {
     api<Etablissement[]>('/etablissements').then(setEtabs).catch(() => {});
-    if (me && seesProgrammes(me)) api<Programme[]>('/programmes?includeInactive=true').then(setProgs).catch(() => {});
   }, [me]);
-  return { etabs, progs };
+  return { etabs };
 }
 
 function EtabPicker({ ref_, etabs, province, setProvince, etab, setEtab, locked }: {
@@ -136,33 +134,10 @@ function EtabPicker({ ref_, etabs, province, setProvince, etab, setEtab, locked 
   );
 }
 
-function ProgPicker({ progs, etab, prog, setProg, prest, setPrest }: { progs: Programme[]; etab?: Etablissement; prog: string; setProg: (v: string) => void; prest: string; setPrest: (v: string) => void }) {
-  const { t, lang } = useI18n();
-  const mine = progs.filter((p) => etab?.programmeIds?.includes(p.id));
-  const cur = mine.find((p) => String(p.id) === prog);
-  const prestations = (cur?.prestations ?? []).filter((r) => etab?.prestationIds?.includes(r.id));
-  return (
-    <>
-      <label>{t('pl_programme')}
-        <select value={prog} onChange={(e) => { setProg(e.target.value); setPrest(''); }}>
-          <option value="">{t('pl_choose')}</option>
-          {mine.map((p) => <option key={p.id} value={p.id}>{pick(lang, p)}</option>)}
-        </select>
-      </label>
-      <label>{t('pl_prestation')}
-        <select value={prest} disabled={!cur} onChange={(e) => setPrest(e.target.value)}>
-          <option value="">{t('pl_choose')}</option>
-          {prestations.map((r) => <option key={r.id} value={r.id}>{pick(lang, r)}</option>)}
-        </select>
-      </label>
-    </>
-  );
-}
-
 function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: RefData; onClose: () => void; onSaved: () => void }) {
   const { me } = useAuth();
   const { t, err } = useI18n();
-  const { etabs, progs } = useEtabs();
+  const { etabs } = useEtabs();
   const ext = !p || p.categorie === 'EXTERNE';
   const [province, setProvince] = useState(p ? String(p.provinceId) : ref_.provinces.length === 1 ? String(ref_.provinces[0].id) : '');
   const [etab, setEtab] = useState(p ? String(p.etablissementId) : '');
@@ -182,8 +157,6 @@ function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: 
   const [organisme, setOrganisme] = useState(p?.statutOrganisme ?? '');
   const [niveau, setNiveau] = useState(p?.niveauScolaire ?? '');
   const [diplome, setDiplome] = useState(p?.diplome ?? '');
-  const [prog, setProg] = useState(p?.programmeId ? String(p.programmeId) : '');
-  const [prest, setPrest] = useState(p?.prestationId ? String(p.prestationId) : '');
   const [date, setDate] = useState(p?.dateAffectation ?? new Date().toISOString().slice(0, 10));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -195,7 +168,6 @@ function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: 
     setBusy(true); setError('');
     const body = {
       etablissementId: Number(etab), typePersonnel: typeP, dateAffectation: date,
-      programmeId: prog ? Number(prog) : null, prestationId: prest ? Number(prest) : null,
       ...(ext ? { nom, prenom, cin, sexe, dateNaissance: dob, lieuNaissance: pob, situationFamiliale: sf || null, nombreEnfants: children === '' ? null : Number(children), email, telephone: phone || null, niveauScolaire: niveau || null, diplome: diplome || null, statutAdministratif: statut, statutSecteur: statut === 'AUTRE_SECTEUR' ? secteur : null, statutOrganisme: statut === 'VOLONTAIRE_ETRANGER' ? organisme : null } : {}),
     };
     try {
@@ -252,10 +224,9 @@ function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: 
         </>}
         <h3 style={{ margin: 0 }}>{t('pl_affectation')}</h3>
         <div className="grid2">
-          <EtabPicker ref_={ref_} etabs={etabs} province={province} setProvince={setProvince} etab={etab} setEtab={(v) => { setEtab(v); setProg(''); setPrest(''); }} locked={!!p && !!me && isProvince(me)} />
+          <EtabPicker ref_={ref_} etabs={etabs} province={province} setProvince={setProvince} etab={etab} setEtab={setEtab} locked={!!p && !!me && isProvince(me)} />
           <label><span>{t('pl_typeLabel')}<span className="req" aria-hidden="true">*</span></span>
             <select required value={typeP} onChange={(e) => setTypeP(e.target.value)}><option value="">{t('pl_choose')}</option>{PERSONNEL_TYPES.map((k) => <option key={k} value={k}>{t('pl_type_' + k)}</option>)}</select></label>
-          {me && seesProgrammes(me) && <ProgPicker progs={progs} etab={selected} prog={prog} setProg={setProg} prest={prest} setPrest={setPrest} />}
           <label>{t('pl_dateAff')}<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
         {error && <div className="alert bad" role="alert">{error}</div>}
@@ -272,7 +243,7 @@ function FormDialog({ p, ref_, onClose, onSaved }: { p: Personnel | null; ref_: 
 function ImportDialog({ ref_, onClose, onDone }: { ref_: RefData; onClose: () => void; onDone: (msg: string) => void }) {
   const { me } = useAuth();
   const { t, lang, err } = useI18n();
-  const { etabs, progs } = useEtabs();
+  const { etabs } = useEtabs();
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [srhProvinces, setSrhProvinces] = useState<SrhProvince[]>([]);
   const [srhProv, setSrhProv] = useState('');
@@ -282,8 +253,6 @@ function ImportDialog({ ref_, onClose, onDone }: { ref_: RefData; onClose: () =>
   const [province, setProvince] = useState(ref_.provinces.length === 1 ? String(ref_.provinces[0].id) : '');
   const [etab, setEtab] = useState('');
   const [typeP, setTypeP] = useState('');
-  const [prog, setProg] = useState('');
-  const [prest, setPrest] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const provLocked = !!me && isProvince(me);
@@ -324,8 +293,7 @@ function ImportDialog({ ref_, onClose, onDone }: { ref_: RefData; onClose: () =>
     setBusy(true); setError('');
     try {
       const r = await api<{ created: number; skipped: unknown[] }>('/suivi-rh/import', { method: 'POST', body: {
-        etablissementId: Number(etab), typePersonnel: typeP, suiviRhProvinceId: Number(srhProv), persons: sel.map((ppr) => ({ ppr })),
-        programmeId: prog ? Number(prog) : null, prestationId: prest ? Number(prest) : null } });
+        etablissementId: Number(etab), typePersonnel: typeP, suiviRhProvinceId: Number(srhProv), persons: sel.map((ppr) => ({ ppr })) } });
       onDone(t('pl_imp_done', { n: r.created, m: r.skipped.length }));
     } catch (ex) { fail(ex); }
     finally { setBusy(false); }
@@ -337,10 +305,9 @@ function ImportDialog({ ref_, onClose, onDone }: { ref_: RefData; onClose: () =>
         {configured === false && <div className="alert bad" role="alert">{t('pl_srh_notconfigured')}</div>}
         {configured && <>
           <div className="grid2">
-            <EtabPicker ref_={ref_} etabs={etabs} province={province} setProvince={(v) => { setProvince(v); setSrhProv(''); }} etab={etab} setEtab={(v) => { setEtab(v); setProg(''); setPrest(''); }} />
+            <EtabPicker ref_={ref_} etabs={etabs} province={province} setProvince={(v) => { setProvince(v); setSrhProv(''); }} etab={etab} setEtab={setEtab} />
             <label><span>{t('pl_typeLabel')}<span className="req" aria-hidden="true">*</span></span>
               <select value={typeP} onChange={(e) => setTypeP(e.target.value)}><option value="">{t('pl_choose')}</option>{PERSONNEL_TYPES.map((k) => <option key={k} value={k}>{t('pl_type_' + k)}</option>)}</select></label>
-            {me && seesProgrammes(me) && <ProgPicker progs={progs} etab={selectedEtab} prog={prog} setProg={setProg} prest={prest} setPrest={setPrest} />}
           </div>
           <label>{t('pl_imp_province')}
             <select value={srhProv} disabled={provLocked && !!srhProv} onChange={(e) => setSrhProv(e.target.value)}>
