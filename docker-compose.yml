@@ -19,6 +19,7 @@ services:
       APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
       # Provisionnement ponctuel des comptes CAPE provinciaux (voir README) : à retirer après usage
       APP_PROVISION_CAPE_FILE: ${APP_PROVISION_CAPE_FILE:-}
+      APP_PROVISION_EPS_FILE: ${APP_PROVISION_EPS_FILE:-}
       APP_PROVISION_PURGE: ${APP_PROVISION_PURGE:-false}
       # Intégration SUIVI RH (lecture seule) : facultative, valeurs dans .env uniquement
       SUIVIRH_BASE_URL: ${SUIVIRH_BASE_URL:-}

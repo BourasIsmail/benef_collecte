@@ -143,6 +143,7 @@ Les comptes par province ne sont plus générés automatiquement (seuls `admin@`
 mkdir -p provision && cp cape-coordinators.csv provision/     # fichier fourni séparément
 # dans .env :
 #   APP_PROVISION_CAPE_FILE=/data/provision/cape-coordinators.csv
+#   APP_PROVISION_EPS_FILE=/data/provision/eps-provinciaux.csv   # même format, crée des comptes PROVINCE_EPS (sans suppression)
 #   APP_PROVISION_PURGE=true        # supprime TOUS les comptes sauf ADMIN / ADMIN_EPS / ADMIN_CAPE (irréversible : sauvegarde d'abord)
 docker compose up -d --build backend
 ```
