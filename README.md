@@ -235,7 +235,7 @@ L'API SUIVI RH (lecture seule, interne) est appelée **uniquement par le backend
 
 | Variable | Rôle |
 |---|---|
-| `SUIVIRH_BASE_URL` | URL **interne** sans chemin (pas le domaine public, protégé par Cloudflare) |
+| `SUIVIRH_BASE_URL` | URL **interne** sans chemin (pas le domaine public, protégé par Cloudflare), port compris. Actuellement `http://172.16.20.233:8002` (ancienne adresse : `http://172.16.20.90`) ; l'application ajoute `/api/internal/v1` |
 | `SUIVIRH_AUTH` | `hmac` (recommandé) ou `token` |
 | `SUIVIRH_SECRET` / `SUIVIRH_TOKEN` | clé HMAC ou jeton statique selon la méthode |
 | `SUIVIRH_CACHE_TTL` | durée du cache, `PT5M` par défaut (limite SUIVI RH : 120 requêtes/min) |
