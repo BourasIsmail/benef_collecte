@@ -36,10 +36,16 @@ public class FicheCodec {
         Map<String, String> bad = new LinkedHashMap<>();
         LocalDate today = LocalDate.now();
         if (blank(f.numeroDossier()) == null) bad.put("numeroDossier", "required");
-        if (blank(f.nationalite()) == null) bad.put("nationalite", "required");
+        String nat = FicheCape.nationalite(f.nationalite());
+        if (nat == null) bad.put("nationalite", "required");
         if (f.visitesADomicile() == null) bad.put("visitesADomicile", "required");
         if (f.dateAccueil() == null || f.dateAccueil().isAfter(today) || f.dateAccueil().getYear() < 1900) bad.put("dateAccueil", "invalid");
         if (!in(f.situationDifficulte(), FicheCape.DIFFICULTES)) bad.put("situationDifficulte", "invalid");
+        boolean difficulteAutre = "AUTRE".equals(f.situationDifficulte()), violence = "VIOLENCE".equals(f.situationDifficulte());
+        if (difficulteAutre && blank(f.situationDifficulteAutre()) == null) bad.put("situationDifficulteAutre", "required");
+        if (violence && blank(f.typeViolence()) == null) bad.put("typeViolence", "required");
+        if (violence && blank(f.violenceRepetee()) != null && !in(f.violenceRepetee(), FicheCape.OUI_NON)) bad.put("violenceRepetee", "invalid");
+        if (violence && f.dateViolence() != null && (f.dateViolence().isAfter(today) || f.dateViolence().getYear() < 1900)) bad.put("dateViolence", "invalid");
         if (!in(f.situationScolaire(), FicheCape.SCOLAIRES)) bad.put("situationScolaire", "invalid");
         if (!in(f.situationFamiliale(), FicheCape.FAMILIALES)) bad.put("situationFamiliale", "invalid");
         boolean autre = "AUTRE".equals(f.situationFamiliale());
@@ -48,10 +54,12 @@ public class FicheCodec {
         if (!in(f.situationProfessionnelle(), FicheCape.PROFESSIONNELLES)) bad.put("situationProfessionnelle", "invalid");
         if (blank(f.etatSantePsychique()) != null && !in(f.etatSantePsychique(), FicheCape.PSYCHIQUES)) bad.put("etatSantePsychique", "invalid");
         if (blank(f.etatComportement()) != null && !in(f.etatComportement(), FicheCape.COMPORTEMENTS)) bad.put("etatComportement", "invalid");
+        if ("RAMED".equals(f.couvertureSociale())) f = withCouverture(f, "AMO_TADAMON"); // former name of the scheme
         if (blank(f.couvertureSociale()) != null && !in(f.couvertureSociale(), FicheCape.COUVERTURES)) bad.put("couvertureSociale", "invalid");
         if (blank(f.revenuMensuel()) != null && !in(f.revenuMensuel(), FicheCape.REVENUS)) bad.put("revenuMensuel", "invalid");
         String type = blank(f.typePiece());
-        if (type != null && !in(type, FicheCape.TYPES_PIECE)) bad.put("typePiece", "invalid");
+        if (type == null) bad.put("typePiece", "required");
+        else if (!in(type, FicheCape.TYPES_PIECE)) bad.put("typePiece", "invalid");
         boolean withNumber = type != null && !"SANS".equals(type);
         if ("CIN".equals(type) && cin == null) bad.put("cin", "required");
         if (withNumber && !"CIN".equals(type) && blank(f.numeroPiece()) == null) bad.put("numeroPiece", "required");
@@ -60,13 +68,24 @@ public class FicheCodec {
         if (!bad.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "FICHE_INVALID", bad);
         boolean numeroPropre = withNumber && !"CIN".equals(type); // a CIN lives in the main (unique) cin column
         FicheCape clean = new FicheCape(txt(f.alias(), 120), txt(f.numeroDossier(), 60), type, numeroPropre ? txt(f.numeroPiece(), 40) : null,
-                txt(f.nationalite(), 60), txt(f.lieuNaissance(), 120), txt(f.adresse(), 300),
+                nat, txt(f.lieuNaissance(), 120), txt(f.adresse(), 300),
                 f.visitesADomicile(), f.dateAccueil(), f.dateSortie(), txt(f.motifSortie(), 500),
                 f.situationDifficulte(), f.situationScolaire(), f.situationFamiliale(), autre ? txt(f.situationFamilialeAutre(), 200) : null, txt(f.temoignageFamille(), 2000),
                 txt(f.descriptionPhysique(), 4000), blank(f.etatSantePsychique()), blank(f.etatComportement()),
                 f.situationProfessionnelle(), txt(f.sourceRevenu(), 200), blank(f.couvertureSociale()), blank(f.revenuMensuel()), txt(f.description(), 4000),
-                txt(f.nomPere(), 120), txt(f.nomMere(), 120), txt(f.nomTuteur(), 120), txt(f.telephoneParent(), 30), txt(f.adresseParent(), 300));
+                txt(f.nomPere(), 120), txt(f.nomMere(), 120), txt(f.nomTuteur(), 120), txt(f.telephoneParent(), 30), txt(f.adresseParent(), 300),
+                difficulteAutre ? txt(f.situationDifficulteAutre(), 200) : null,
+                violence ? txt(f.typeViolence(), 200) : null, violence ? txt(f.degreViolence(), 120) : null, violence ? txt(f.sourceViolence(), 200) : null,
+                violence ? txt(f.lieuViolence(), 200) : null, violence ? f.dateViolence() : null, violence ? blank(f.violenceRepetee()) : null,
+                violence ? txt(f.observationViolence(), 4000) : null);
         try { return mapper.writeValueAsString(clean); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
+    }
+
+    private static FicheCape withCouverture(FicheCape f, String c) {
+        return new FicheCape(f.alias(), f.numeroDossier(), f.typePiece(), f.numeroPiece(), f.nationalite(), f.lieuNaissance(), f.adresse(), f.visitesADomicile(), f.dateAccueil(), f.dateSortie(), f.motifSortie(),
+                f.situationDifficulte(), f.situationScolaire(), f.situationFamiliale(), f.situationFamilialeAutre(), f.temoignageFamille(), f.descriptionPhysique(), f.etatSantePsychique(), f.etatComportement(),
+                f.situationProfessionnelle(), f.sourceRevenu(), c, f.revenuMensuel(), f.description(), f.nomPere(), f.nomMere(), f.nomTuteur(), f.telephoneParent(), f.adresseParent(),
+                f.situationDifficulteAutre(), f.typeViolence(), f.degreViolence(), f.sourceViolence(), f.lieuViolence(), f.dateViolence(), f.violenceRepetee(), f.observationViolence());
     }
 
     public FicheCape readCape(String json) {
@@ -129,6 +148,7 @@ public class FicheCodec {
         if (f.visitesADomicile() == null) m.add("visitesADomicile");
         if (f.dateAccueil() == null) m.add("dateAccueil");
         if (blank(f.situationDifficulte()) == null) m.add("situationDifficulte");
+        if ("AUTRE".equals(f.situationDifficulte()) && blank(f.situationDifficulteAutre()) == null) m.add("situationDifficulteAutre");
         if (blank(f.situationScolaire()) == null) m.add("situationScolaire");
         if (blank(f.situationFamiliale()) == null) m.add("situationFamiliale");
         if ("AUTRE".equals(f.situationFamiliale()) && blank(f.situationFamilialeAutre()) == null) m.add("situationFamilialeAutre");

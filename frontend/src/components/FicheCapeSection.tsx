@@ -1,7 +1,7 @@
 'use client';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
-import { capeLabel, COMPORTEMENTS, COUVERTURES, DIFFICULTES, FAMILIALES, FicheCape, Opt, PROFESSIONNELLES, PSYCHIQUES, REVENUS, SCOLAIRES, TYPES_PIECE } from '@/lib/ficheCape';
+import { capeLabel, COMPORTEMENTS, COUVERTURES, DIFFICULTES, FAMILIALES, FicheCape, NATIONALITES, OUI_NON, Opt, PROFESSIONNELLES, PSYCHIQUES, REVENUS, SCOLAIRES, TYPES_PIECE } from '@/lib/ficheCape';
 import { todayIso } from '@/lib/util';
 
 const Req = () => <span className="req" aria-hidden="true">*</span>;
@@ -40,9 +40,9 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
         <div className="sect"><Icon name="user" size={16} />{t('cp_s_identity')}</div>
         {text('numeroDossier', true, 60)}
         {text('alias')}
-        {text('nationalite', true, 60)}
+        {select('nationalite', NATIONALITES, true)}
         {text('lieuNaissance')}
-        {select('typePiece', TYPES_PIECE)}
+        {select('typePiece', TYPES_PIECE, true)}
         {f.typePiece === 'CIN' && (
           <label><span>{t('cp_numeroPiece')}<Req /></span>
             <input type="text" required maxLength={20} dir="ltr" value={cin} onChange={(e) => onCin(e.target.value)} autoComplete="off" />{err('cin')}</label>
@@ -53,8 +53,19 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
         <div className="sect"><Icon name="alert" size={16} />{t('cp_s_care')}</div>
         {date('dateAccueil', true)}
         {select('situationDifficulte', DIFFICULTES, true)}
+        {f.situationDifficulte === 'AUTRE' && text('situationDifficulteAutre', true, 200)}
         {date('dateSortie')}
         {text('motifSortie', false, 500, 'span2')}
+        {f.situationDifficulte === 'VIOLENCE' && (<>
+          <div className="sect"><Icon name="alert" size={16} />{t('cp_s_violence')}</div>
+          {text('typeViolence', true, 200)}
+          {text('degreViolence', false, 120)}
+          {text('sourceViolence', false, 200)}
+          {text('lieuViolence', false, 200)}
+          {date('dateViolence')}
+          {select('violenceRepetee', OUI_NON)}
+          {area('observationViolence', false, 4000)}
+        </>)}
         <label><span>{t('cp_visitesADomicile')}<Req /></span>
           <div className="seg" role="radiogroup" aria-required="true">
             <label><input type="radio" name="cp_visites" required checked={f.visitesADomicile === true} onChange={() => set('visitesADomicile', true)} />{t('fi_yes')}</label>
