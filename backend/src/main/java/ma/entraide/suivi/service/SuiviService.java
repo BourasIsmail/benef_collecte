@@ -209,11 +209,11 @@ public class SuiviService {
     private void prestation(SuiviEntry e, Map<String, String> clean, Map<String, String> bad) {
         for (String k : List.of("etablissementNom", "etablissementNomFr", "programmeNomFr", "programmeNomAr", "prestationNomFr", "prestationNomAr")) clean.remove(k);
         Long provinceId = e.getBeneficiary().getEtablissement().getProvince().getId();
-        Long etab = idOf(clean.get("etablissementId")), prog = idOf(clean.get("programmeId")), prest = idOf(clean.get("prestationId"));
-        if (etab == null) bad.put("etablissementId", "required");
+        Long etab = e.getBeneficiary().getEtablissement().getId(), prog = idOf(clean.get("programmeId")), prest = idOf(clean.get("prestationId"));
         if (prog == null) bad.put("programmeId", "required");
         if (prest == null) bad.put("prestationId", "required");
-        if (etab == null || prog == null || prest == null) return;
+        if (prog == null || prest == null) return;
+        if (!clean.containsKey("dateDebut")) bad.put("dateDebut", "required");
         var rows = jdbc.queryForList("select et.nom_ar ea, et.nom_fr ef, pg.nom_fr pf, pg.nom_ar pa, pt.nom_fr tf, pt.nom_ar ta from etablissements et "
                 + "join associations a on a.id = et.association_id "
                 + "join etablissement_programmes ep on ep.etablissement_id = et.id and ep.programme_id = ? join programmes pg on pg.id = ep.programme_id "
@@ -298,11 +298,11 @@ public class SuiviService {
                 rs -> { var m = links.get(rs.getLong(1)); if (m != null && m.containsKey(rs.getLong(2))) m.get(rs.getLong(2)).add(new PrestationOption(rs.getLong(3), rs.getString(4), rs.getString(5))); }, provinceId);
         return jdbc.query("select et.id, et.nom_ar, et.nom_fr, a.nom_ar from etablissements et join associations a on a.id = et.association_id "
                 + "join categories cg on cg.id = et.category_id and cg.code = 'cape' "
-                + "where a.province_id = ? and et.actif = true order by a.nom_ar, et.nom_ar", (rs, i) -> {
+                + "where a.province_id = ? and et.actif = true and et.id = ? order by a.nom_ar, et.nom_ar", (rs, i) -> {
                     List<ProgrammeOption> list = new ArrayList<>();
                     links.getOrDefault(rs.getLong(1), Map.of()).forEach((pid, prests) -> { if (!prests.isEmpty()) { var p = progs.get(pid); list.add(new ProgrammeOption(p.id(), p.nomFr(), p.nomAr(), prests)); } });
                     return new EtabOption(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), list);
-                }, provinceId);
+                }, provinceId, b.getEtablissement().getId());
     }
 
     private SuiviEntryDto toDto(SuiviEntry e, List<SuiviFile> fs) {

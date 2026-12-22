@@ -144,7 +144,7 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
   useEffect(() => { if (optPath) api<EtabOption[]>(`/beneficiaries/${beneficiaryId}/${optPath}`).then(setEtabs).catch(() => setEtabs([])); }, [optPath, beneficiaryId]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const curEtab = etabs?.find((x) => String(x.id) === data.etablissementId);
+  const curEtab = def.kind === 'PRESTATION' ? etabs?.[0] : etabs?.find((x) => String(x.id) === data.etablissementId);
   const room = MAX_FILES_PER_ENTRY - (entry?.files.length ?? 0);
 
   function pick(list: FileList | null) {
@@ -171,13 +171,10 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
     <Modal title={`${lang === 'ar' ? def.ar : def.fr} · ${t(entry ? 'sv_editEntry' : 'sv_newEntry')}`} onClose={onClose}>
       <div className="fields" style={{ maxHeight: '60vh', overflowY: 'auto', paddingInlineEnd: 4 }}>
         {def.kind === 'PRESTATION' && <>
-          <label className="full"><span>{t('sv_etab')}<span className="req" aria-hidden="true">*</span></span>
-            <select required value={data.etablissementId ?? ''} onChange={(e) => setData({ ...data, etablissementId: e.target.value, programmeId: '', prestationId: '' })}>
-              <option value="">{t('pl_choose')}</option>
-              {etabs?.map((x) => <option key={x.id} value={x.id}>{lang === 'ar' || !x.nomFr ? x.nomAr : x.nomFr} — {x.associationNom}</option>)}
-            </select></label>
+          <div className="full"><span className="lbl">{t('sv_etab')}</span>
+            <p style={{ margin: '4px 0 0', fontWeight: 600 }}>{curEtab ? <>{lang === 'ar' || !curEtab.nomFr ? curEtab.nomAr : curEtab.nomFr}<span className="muted" style={{ fontWeight: 400 }}> — {t('sv_assoc')} : {curEtab.associationNom}</span></> : '…'}</p></div>
           <label><span>{t('sv_programme')}<span className="req" aria-hidden="true">*</span></span>
-            <select required value={data.programmeId ?? ''} disabled={!data.etablissementId} onChange={(e) => setData({ ...data, programmeId: e.target.value, prestationId: '' })}>
+            <select required value={data.programmeId ?? ''} onChange={(e) => setData({ ...data, programmeId: e.target.value, prestationId: '' })}>
               <option value="">{t('pl_choose')}</option>
               {curEtab?.programmes.map((p) => <option key={p.id} value={p.id}>{lang === 'ar' && p.nomAr ? p.nomAr : p.nomFr}</option>)}
             </select></label>
@@ -188,9 +185,9 @@ function EntryModal({ def, beneficiaryId, entry, onClose, onSaved }: { def: Suiv
             </select></label>
           {curEtab && curEtab.programmes.length === 0 && <p className="hint full">{t('sv_noCatalog')}</p>}
         </>}
-        {def.fields.filter((f) => !f.display && (!f.showIf || f.showIf(data))).map((f) => (
+        {def.fields.filter((f) => !f.display && (!f.showIf || f.showIf(data)) && (def.kind !== 'PRESTATION' || f.key === 'dateDebut')).map((f) => (
           <Fragment key={f.key}>
-          <label className={f.kind === 'long' ? 'full' : ''}><span>{lang === 'ar' ? f.ar : f.fr}{(f.required || (def.kind === 'ORIENTATION' && (f.key === 'orientation' || f.key === 'dateOrientation'))) && <span className="req" aria-hidden="true">*</span>}</span>
+          <label className={f.kind === 'long' ? 'full' : ''}><span>{lang === 'ar' ? f.ar : f.fr}{(f.required || f.key === 'dateDebut' || (def.kind === 'ORIENTATION' && (f.key === 'orientation' || f.key === 'dateOrientation'))) && <span className="req" aria-hidden="true">*</span>}</span>
             {f.kind === 'select'
               ? <select value={data[f.key] ?? ''} onChange={(e) => setData({ ...data, [f.key]: e.target.value, ...(f.key === 'situationMedicale' && e.target.value !== 'HANDICAP' ? { typeHandicap: '' } : {}) })}>
                   <option value="">—</option>
