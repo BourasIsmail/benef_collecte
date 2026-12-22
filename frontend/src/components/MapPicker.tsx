@@ -1,90 +1,145 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import 'leaflet/dist/leaflet.css';
+import { useEffect, useRef, useState } from 'react';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { Geometry, inShape } from '@/lib/geo';
 import { useI18n } from '@/lib/i18n';
 
-const LAYERS = [
-  { key: 'plan', label: 'map_plan', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', opts: { maxZoom: 18, attribution: 'Esri' } },
-  { key: 'sat', label: 'map_sat', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opts: { maxZoom: 18, attribution: 'Esri' } },
-  { key: 'light', label: 'map_light', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', opts: { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap contributors © CARTO' } },
-];
+/** Vector basemaps (OpenFreeMap, data © OpenStreetMap contributors) and Esri satellite imagery. */
+const STYLES: Record<string, string | object> = {
+  plan: 'https://tiles.openfreemap.org/styles/liberty',
+  light: 'https://tiles.openfreemap.org/styles/positron',
+  sat: {
+    version: 8,
+    sources: { esri: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Esri' } },
+    layers: [{ id: 'esri', type: 'raster', source: 'esri' }],
+  },
+};
+const LAYERS = [{ key: 'plan', label: 'map_plan' }, { key: 'sat', label: 'map_sat' }, { key: 'light', label: 'map_light' }];
 const KEY = 'mapLayer';
-const savedLayer = () => { try { const v = window.localStorage.getItem(KEY); return LAYERS.some((l) => l.key === v) ? v : 'plan'; } catch { return 'plan'; } };
-const MOROCCO: [number, number] = [31.8, -7.1];
+const savedLayer = () => { try { const v = window.localStorage.getItem(KEY); return LAYERS.some((l) => l.key === v) ? (v as string) : 'plan'; } catch { return 'plan'; } };
+const MOROCCO: [number, number] = [-7.1, 31.8]; // lng, lat
 
-/** Esri street map (Leaflet). Click to set the position; `readOnly` only shows the marker. */
 export type Bounds = { minLat: number; maxLat: number; minLng: number; maxLng: number };
 const TOL = 0.0005;
 export const inBounds = (b: Bounds | null | undefined, la: number, ln: number) => !b || (la >= b.minLat - TOL && la <= b.maxLat + TOL && ln >= b.minLng - TOL && ln <= b.maxLng + TOL);
 
+/** Map (MapLibre). Click to set the position; `readOnly` only shows the marker. `shape`/`bounds` is the commune: drawn in green, clicks outside are refused. */
 export function MapPicker({ lat, lng, onPick, readOnly, height = 300, bounds, shape, onReject }: { lat: string; lng: string; onPick?: (lat: number, lng: number) => void; readOnly?: boolean; height?: number; bounds?: Bounds | null; shape?: Geometry | null; onReject?: () => void }) {
-  const { t } = useI18n();
-  const tr = useRef(t);
-  tr.current = t;
+  const { t, lang } = useI18n();
+  const tr = useRef(t); tr.current = t;
+  const langRef = useRef(lang); langRef.current = lang;
   const box = useRef<HTMLDivElement>(null);
-  const state = useRef<{ map: any; marker: any; L: any; rect?: any } | null>(null);
-  const boundsRef = useRef(bounds);
-  boundsRef.current = bounds;
-  const shapeRef = useRef(shape);
-  shapeRef.current = shape;
-  const reject = useRef(onReject);
-  reject.current = onReject;
-  const pick = useRef(onPick);
-  pick.current = onPick;
+  const st = useRef<{ map: any; lib: any; marker: any } | null>(null);
+  const pick = useRef(onPick); pick.current = onPick;
+  const reject = useRef(onReject); reject.current = onReject;
+  const boundsRef = useRef(bounds); boundsRef.current = bounds;
+  const shapeRef = useRef(shape); shapeRef.current = shape;
+  const pos = useRef({ lat, lng }); pos.current = { lat, lng };
+  const [layer, setLayer] = useState('plan');
 
   useEffect(() => {
     let dead = false;
-    import('leaflet').then((mod) => {
-      const L = (mod as any).default ?? mod;
-      if (dead || !box.current || state.current) return;
-      const map = L.map(box.current, { scrollWheelZoom: !readOnly }).setView(MOROCCO, 5);
-      const base: Record<string, any> = {};
-      LAYERS.forEach((l) => { base[tr.current(l.label)] = L.tileLayer(l.url, l.opts); });
-      const cur = LAYERS.find((l) => l.key === savedLayer()) ?? LAYERS[0];
-      base[tr.current(cur.label)].addTo(map);
-      L.control.layers(base, {}, { collapsed: true, position: 'topright' }).addTo(map);
-      map.on('baselayerchange', (ev: any) => {
-        const l = LAYERS.find((x) => tr.current(x.label) === ev.name);
-        if (l) { try { window.localStorage.setItem(KEY, l.key); } catch { /* ignore */ } }
-      });
-      state.current = { map, marker: null, L };
+    const initial = savedLayer();
+    setLayer(initial);
+    import('maplibre-gl').then((mod) => {
+      const lib: any = (mod as any).default ?? mod;
+      if (dead || !box.current || st.current) return;
+      const map = new lib.Map({ container: box.current, style: STYLES[initial], center: MOROCCO, zoom: 4.6, attributionControl: { compact: true } });
+      map.addControl(new lib.NavigationControl({ showCompass: false }), 'top-left');
+      st.current = { map, lib, marker: null };
+      map.on('style.load', () => { overlay(); labels(); });
+      map.on('load', () => { fit(true); });
       if (!readOnly) map.on('click', (e: any) => {
-        const la = Number(e.latlng.lat.toFixed(6)), ln = Number(e.latlng.lng.toFixed(6));
-        if (!(shapeRef.current ? inShape(shapeRef.current, la, ln) : inBounds(boundsRef.current, la, ln))) { reject.current?.(); return; }
+        const la = Number(e.lngLat.lat.toFixed(6)), ln = Number(e.lngLat.lng.toFixed(6));
+        const ok = shapeRef.current ? inShape(shapeRef.current, la, ln) : inBounds(boundsRef.current, la, ln);
+        if (!ok) { reject.current?.(); return; }
         pick.current?.(la, ln);
       });
-      drawBounds(state.current, boundsRef.current, shapeRef.current);
-      if (!boundsRef.current && !shapeRef.current) place(state.current, lat, lng, true); else place(state.current, lat, lng, false);
+      marker();
     });
-    return () => { dead = true; state.current?.map.remove(); state.current = null; };
+    return () => { dead = true; st.current?.map.remove(); st.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { if (state.current) place(state.current, lat, lng, false); }, [lat, lng]);
-  useEffect(() => { if (state.current) drawBounds(state.current, bounds ?? null, shape ?? null); }, [bounds?.minLat, bounds?.maxLat, bounds?.minLng, bounds?.maxLng, shape]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return <div ref={box} style={{ height, borderRadius: 12, overflow: 'hidden', border: '1.5px solid var(--line)' }} role="application" aria-label="map" />;
-}
-
-/** The allowed area (commune): a green rectangle the map zooms to. */
-function drawBounds(s: { map: any; L: any; rect?: any }, b: Bounds | null | undefined, shape?: Geometry | null) {
-  s.rect?.remove(); s.rect = null;
-  if (shape) {
-    s.rect = s.L.geoJSON({ type: 'Feature', properties: {}, geometry: shape }, { style: { color: '#2f8f0f', weight: 2, fillOpacity: 0.06 }, interactive: false }).addTo(s.map);
-    s.map.fitBounds(s.rect.getBounds(), { padding: [20, 20] });
-    return;
+  /** Commune outline (or its rectangle) as a green area. */
+  function overlay() {
+    const s = st.current; if (!s) return;
+    const map = s.map;
+    const g = shapeRef.current ?? (boundsRef.current ? rect(boundsRef.current) : null);
+    const data = { type: 'FeatureCollection', features: g ? [{ type: 'Feature', properties: {}, geometry: g }] : [] };
+    const src = map.getSource('commune');
+    if (src) { src.setData(data); return; }
+    if (!map.isStyleLoaded() && !map.getStyle()) return;
+    map.addSource('commune', { type: 'geojson', data });
+    map.addLayer({ id: 'commune-fill', type: 'fill', source: 'commune', paint: { 'fill-color': '#2f8f0f', 'fill-opacity': 0.1 } });
+    map.addLayer({ id: 'commune-line', type: 'line', source: 'commune', paint: { 'line-color': '#2f8f0f', 'line-width': 2.5 } });
   }
-  if (!b) return;
-  const bb: [[number, number], [number, number]] = [[b.minLat, b.minLng], [b.maxLat, b.maxLng]];
-  s.rect = s.L.rectangle(bb, { color: '#2f8f0f', weight: 2, fillOpacity: 0.06, interactive: false }).addTo(s.map);
-  s.map.fitBounds(bb, { padding: [20, 20] });
+
+  /** Names in the language of the interface when the basemap has them. */
+  function labels() {
+    const s = st.current; if (!s) return;
+    const style = s.map.getStyle(); if (!style?.layers) return;
+    const l = langRef.current === 'ar' ? 'ar' : 'fr';
+    for (const ly of style.layers) {
+      if (ly.type === 'symbol' && ly.layout && ly.layout['text-field'] !== undefined) {
+        try { s.map.setLayoutProperty(ly.id, 'text-field', ['coalesce', ['get', 'name:' + l], ['get', 'name:latin'], ['get', 'name']]); } catch { /* ignore */ }
+      }
+    }
+  }
+
+  function fit(first: boolean) {
+    const s = st.current; if (!s) return;
+    const b = boundsRef.current;
+    if (shapeRef.current) { const bb = geomBounds(shapeRef.current); s.map.fitBounds(bb, { padding: 30, duration: first ? 0 : 500 }); }
+    else if (b) s.map.fitBounds([[b.minLng, b.minLat], [b.maxLng, b.maxLat]], { padding: 30, duration: first ? 0 : 500 });
+    else {
+      const la = parseFloat(pos.current.lat), ln = parseFloat(pos.current.lng);
+      if (!Number.isNaN(la) && !Number.isNaN(ln)) s.map.jumpTo({ center: [ln, la], zoom: 13 });
+    }
+  }
+
+  function marker() {
+    const s = st.current; if (!s) return;
+    const la = parseFloat(pos.current.lat), ln = parseFloat(pos.current.lng);
+    if (Number.isNaN(la) || Number.isNaN(ln)) { s.marker?.remove(); s.marker = null; return; }
+    if (!s.marker) {
+      const el = document.createElement('div');
+      el.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#2f8f0f;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)';
+      s.marker = new s.lib.Marker({ element: el }).setLngLat([ln, la]).addTo(s.map);
+    } else s.marker.setLngLat([ln, la]);
+    if (!boundsRef.current && !shapeRef.current) s.map.easeTo({ center: [ln, la], duration: 300 });
+  }
+
+  useEffect(() => { marker(); }, [lat, lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (st.current) { overlay(); fit(false); } }, [bounds?.minLat, bounds?.maxLat, bounds?.minLng, bounds?.maxLng, shape]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (st.current) labels(); }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function choose(key: string) {
+    setLayer(key);
+    try { window.localStorage.setItem(KEY, key); } catch { /* ignore */ }
+    st.current?.map.setStyle(STYLES[key]);
+  }
+
+  return (
+    <div style={{ position: 'relative', height, borderRadius: 12, overflow: 'hidden', border: '1.5px solid var(--line)' }}>
+      <div ref={box} style={{ position: 'absolute', inset: 0 }} role="application" aria-label="map" />
+      <div style={{ position: 'absolute', top: 8, insetInlineEnd: 8, display: 'flex', gap: 4, background: 'rgba(255,255,255,.92)', borderRadius: 8, padding: 3, boxShadow: '0 1px 4px rgba(0,0,0,.25)' }}>
+        {LAYERS.map((l) => (
+          <button key={l.key} type="button" onClick={() => choose(l.key)} aria-pressed={layer === l.key}
+            style={{ border: 0, borderRadius: 6, padding: '4px 9px', fontSize: 12.5, cursor: 'pointer', background: layer === l.key ? '#2f8f0f' : 'transparent', color: layer === l.key ? '#fff' : 'var(--ink)' }}>{t(l.label)}</button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
-function place(s: { map: any; marker: any; L: any }, lat: string, lng: string, first: boolean) {
-  const la = parseFloat(lat), ln = parseFloat(lng);
-  if (Number.isNaN(la) || Number.isNaN(ln)) { s.marker?.remove(); s.marker = null; return; }
-  if (!s.marker) s.marker = s.L.circleMarker([la, ln], { radius: 9, color: '#fff', weight: 3, fillColor: '#2f8f0f', fillOpacity: 1 }).addTo(s.map);
-  else s.marker.setLatLng([la, ln]);
-  if (first) s.map.setView([la, ln], 13); else s.map.panTo([la, ln]);
+function rect(b: Bounds) {
+  return { type: 'Polygon', coordinates: [[[b.minLng, b.minLat], [b.maxLng, b.minLat], [b.maxLng, b.maxLat], [b.minLng, b.maxLat], [b.minLng, b.minLat]]] };
+}
+
+function geomBounds(g: Geometry): [[number, number], [number, number]] {
+  let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
+  const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as number[][][][];
+  for (const p of polys) for (const rg of p) for (const [x, y] of rg) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return [[x0, y0], [x1, y1]];
 }
