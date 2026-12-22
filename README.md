@@ -245,6 +245,6 @@ L'adresse IP du serveur de l'application doit être autorisée par l'administrat
 
 ## Données géographiques des communes
 
-`backend/src/main/resources/seed/communes-geo.json` contient le contour de 1 477 communes (arrondissements regroupés pour Tanger, Fès et Marrakech), simplifié à ~4 m.
+`backend/src/main/resources/seed/communes-geo.json` contient le contour de 1 521 communes (arrondissements regroupés pour Tanger, Fès et Marrakech), simplifié à ~4 m.
 Source : © contributeurs OpenStreetMap (licence ODbL), via le jeu de données public `zkousama/morocco-communes` (codes HCP). Les contours sont donc soumis à la licence ODbL :
-mention de la source obligatoire, et toute base dérivée qui les redistribue doit rester sous ODbL. 46 communes n'ont pas de contour (codes HCP absents ou douteux dans le fichier d'origine) : leur position n'est pas contrôlée.
+mention de la source obligatoire, et toute base dérivée qui les redistribue doit rester sous ODbL. 2 communes n’ont pas de contour (Sidi Mohamed Benmansour : absent d’OpenStreetMap ; Tikiouine : absente des communes HCP) : leur position n’est pas contrôlée. Les codes HCP manquants ou en doublon du fichier Excel ont été rétablis par rapprochement des noms (arabe/français) au sein de la province HCP.

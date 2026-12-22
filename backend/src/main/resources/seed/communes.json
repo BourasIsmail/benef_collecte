@@ -442,7 +442,12 @@
 },
 {
 "province": "settat",
-"nomAr": "سيدي ضحبي"
+"nomAr": "سيدي ضحبي",
+"hcp": "064611131",
+"minLng": -7.24318,
+"maxLng": -7.099,
+"minLat": 33.00568,
+"maxLat": 33.11328
 },
 {
 "province": "settat",
@@ -671,7 +676,12 @@
 },
 {
 "province": "settat",
-"nomAr": "توالت"
+"nomAr": "توالت",
+"hcp": "064611731",
+"minLng": -7.72836,
+"maxLng": -7.58803,
+"minLat": 32.65094,
+"maxLat": 32.86453
 },
 {
 "province": "settat",
@@ -1017,7 +1027,12 @@
 },
 {
 "province": "sidi-bernoussi",
-"nomAr": "سيدي برنوصي"
+"nomAr": "سيدي برنوصي",
+"hcp": "061410151",
+"minLng": -7.52906,
+"maxLng": -7.47306,
+"minLat": 33.6009,
+"maxLat": 33.64093
 },
 {
 "province": "ben-m-sick-sidi-othmane",
@@ -1246,7 +1261,12 @@
 },
 {
 "province": "sidi-bennour",
-"nomAr": "لعوينات"
+"nomAr": "لعوينات",
+"hcp": "064670319",
+"minLng": -8.26241,
+"maxLng": -8.05419,
+"minLat": 32.58132,
+"maxLat": 32.78208
 },
 {
 "province": "sidi-bennour",
@@ -1349,7 +1369,12 @@
 },
 {
 "province": "sidi-bennour",
-"nomAr": "العامرية"
+"nomAr": "العامرية",
+"hcp": "064670317",
+"minLng": -8.32008,
+"maxLng": -8.13935,
+"minLat": 32.76136,
+"maxLat": 32.87364
 },
 {
 "province": "sidi-bennour",
@@ -1641,7 +1666,12 @@
 },
 {
 "province": "rabat",
-"nomAr": "طوارق"
+"nomAr": "طوارق",
+"hcp": "044210107",
+"minLng": -6.84231,
+"maxLng": -6.82652,
+"minLat": 33.99887,
+"maxLat": 34.01335
 },
 {
 "province": "rabat",
@@ -2059,11 +2089,17 @@
 },
 {
 "province": "kenitra",
-"nomAr": "أربعاء"
+"nomAr": "أربعاء",
+"hcp": "042810701",
+"minLng": -6.02916,
+"maxLng": -5.84952,
+"minLat": 34.82599,
+"maxLat": 35.001
 },
 {
 "province": "kenitra",
-"nomAr": "سيدي محمد بن منصور"
+"nomAr": "سيدي محمد بن منصور",
+"hcp": "042810511"
 },
 {
 "province": "kenitra",
@@ -2382,7 +2418,12 @@
 },
 {
 "province": "sidi-kacem",
-"nomAr": "سيدي القاضي"
+"nomAr": "سيدي القاضي",
+"hcp": "044811111",
+"minLng": -6.32255,
+"maxLng": -6.09244,
+"minLat": 34.48964,
+"maxLat": 34.6177
 },
 {
 "province": "sidi-kacem",
@@ -2512,7 +2553,12 @@
 },
 {
 "province": "sale",
-"nomAr": "سلا المدينة"
+"nomAr": "سلا المدينة",
+"hcp": "04441010",
+"minLng": -6.83847,
+"maxLng": -6.69075,
+"minLat": 33.93419,
+"maxLat": 34.0975
 },
 {
 "province": "sale",
@@ -3074,7 +3120,12 @@
 },
 {
 "province": "taourirt",
-"nomAr": "كتار"
+"nomAr": "كتار",
+"hcp": "025330907",
+"minLng": -3.22183,
+"maxLng": -2.82975,
+"minLat": 34.10923,
+"maxLat": 34.48732
 },
 {
 "province": "taourirt",
@@ -3510,7 +3561,12 @@
 },
 {
 "province": "guercif",
-"nomAr": "قرقيع"
+"nomAr": "قرقيع",
+"hcp": "022650103",
+"minLng": -3.38592,
+"maxLng": -3.31621,
+"minLat": 34.20885,
+"maxLat": 34.26145
 },
 {
 "province": "guercif",
@@ -4900,7 +4956,12 @@
 },
 {
 "province": "khouribga",
-"nomAr": "بجعاد"
+"nomAr": "بجعاد",
+"hcp": "053110101",
+"minLng": -6.41464,
+"maxLng": -6.36381,
+"minLat": 32.74845,
+"maxLat": 32.78846
 },
 {
 "province": "khouribga",
@@ -5174,7 +5235,12 @@
 },
 {
 "province": "ouarzazate",
-"nomAr": "كصات"
+"nomAr": "كصات",
+"hcp": "084010701",
+"minLng": -7.03887,
+"maxLng": -6.66198,
+"minLat": 30.96386,
+"maxLat": 31.35117
 },
 {
 "province": "ouarzazate",
@@ -5232,7 +5298,12 @@
 },
 {
 "province": "ouarzazate",
-"nomAr": "ويصلصات"
+"nomAr": "ويصلصات",
+"hcp": "084010311",
+"minLng": -7.5158,
+"maxLng": -6.85474,
+"minLat": 30.33181,
+"maxLat": 30.69787
 },
 {
 "province": "ouarzazate",
@@ -5290,7 +5361,12 @@
 },
 {
 "province": "zagora",
-"nomAr": "نكوب"
+"nomAr": "نكوب",
+"hcp": "085871125",
+"minLng": -5.96959,
+"maxLng": -5.72433,
+"minLat": 30.8458,
+"maxLat": 31.15112
 },
 {
 "province": "zagora",
@@ -5825,7 +5901,12 @@
 },
 {
 "province": "tinghir",
-"nomAr": "الحسية"
+"nomAr": "الحسية",
+"hcp": "085770211",
+"minLng": -5.37412,
+"maxLng": -4.97225,
+"minLat": 30.46392,
+"maxLat": 30.98642
 },
 {
 "province": "tinghir",
@@ -6517,7 +6598,12 @@
 },
 {
 "province": "chtouka-ait-baha",
-"nomAr": "سيدي بوشعب"
+"nomAr": "سيدي بوشعب",
+"hcp": "091630729",
+"minLng": -9.41785,
+"maxLng": -9.19458,
+"minLat": 30.0144,
+"maxLat": 30.15726
 },
 {
 "province": "chtouka-ait-baha",
@@ -6611,7 +6697,12 @@
 },
 {
 "province": "taroudant",
-"nomAr": "الطابية"
+"nomAr": "الطابية",
+"hcp": "095410321",
+"minLng": -8.96386,
+"maxLng": -8.81073,
+"minLat": 29.89152,
+"maxLat": 30.09715
 },
 {
 "province": "taroudant",
@@ -6849,7 +6940,12 @@
 },
 {
 "province": "taroudant",
-"nomAr": "إيملماس"
+"nomAr": "إيملماس",
+"hcp": "095411113",
+"minLng": -8.89636,
+"maxLng": -8.74776,
+"minLat": 30.784,
+"maxLat": 30.97492
 },
 {
 "province": "taroudant",
@@ -7276,7 +7372,12 @@
 },
 {
 "province": "taroudant",
-"nomAr": "نيهيت"
+"nomAr": "نيهيت",
+"hcp": "095410313",
+"minLng": -8.60205,
+"maxLng": -8.43389,
+"minLat": 30.2493,
+"maxLat": 30.3768
 },
 {
 "province": "taroudant",
@@ -7379,7 +7480,12 @@
 },
 {
 "province": "taroudant",
-"nomAr": "تاصوصفي"
+"nomAr": "تاصوصفي",
+"hcp": "095410719",
+"minLng": -8.00053,
+"maxLng": -7.7999,
+"minLat": 30.35835,
+"maxLat": 30.53965
 },
 {
 "province": "taroudant",
@@ -7608,7 +7714,12 @@
 },
 {
 "province": "tiznit",
-"nomAr": "تارصوات"
+"nomAr": "تارصوات",
+"hcp": "095810909",
+"minLng": -9.08639,
+"maxLng": -8.94137,
+"minLat": 29.42121,
+"maxLat": 29.66105
 },
 {
 "province": "tata",
@@ -7684,7 +7795,12 @@
 },
 {
 "province": "tata",
-"nomAr": "أكا"
+"nomAr": "أكا",
+"hcp": "095510101",
+"minLng": -8.27827,
+"maxLng": -8.02832,
+"minLat": 29.20693,
+"maxLat": 29.47159
 },
 {
 "province": "tata",
@@ -8264,7 +8380,12 @@
 },
 {
 "province": "tetouan",
-"nomAr": "صهريين"
+"nomAr": "صهريين",
+"hcp": "015710321",
+"minLng": -5.53409,
+"maxLng": -5.41839,
+"minLat": 35.41183,
+"maxLat": 35.56284
 },
 {
 "province": "tetouan",
@@ -8673,7 +8794,12 @@
 },
 {
 "province": "chefchaouen",
-"nomAr": "ستها"
+"nomAr": "ستها",
+"hcp": "011510707",
+"minLng": -5.08565,
+"maxLng": -4.94557,
+"minLat": 35.23286,
+"maxLat": 35.3617
 },
 {
 "province": "chefchaouen",
@@ -9685,7 +9811,12 @@
 },
 {
 "province": "taounate",
-"nomAr": "مصاصة"
+"nomAr": "مصاصة",
+"hcp": "035310911",
+"minLng": -4.58033,
+"maxLng": -4.46305,
+"minLat": 34.20141,
+"maxLat": 34.31202
 },
 {
 "province": "taounate",
@@ -9752,7 +9883,12 @@
 },
 {
 "province": "taounate",
-"nomAr": "البصبصة"
+"nomAr": "البصبصة",
+"hcp": "035310909",
+"minLng": -4.77441,
+"maxLng": -4.67314,
+"minLat": 34.25111,
+"maxLat": 34.37708
 },
 {
 "province": "taounate",
@@ -10296,7 +10432,12 @@
 },
 {
 "province": "el-hajeb",
-"nomAr": "بيتيت"
+"nomAr": "بيتيت",
+"hcp": "031710505",
+"minLng": -5.19844,
+"maxLng": -5.0599,
+"minLat": 33.76128,
+"maxLat": 33.88486
 },
 {
 "province": "el-hajeb",
@@ -10354,7 +10495,12 @@
 },
 {
 "province": "el-hajeb",
-"nomAr": "جهجوه"
+"nomAr": "جهجوه",
+"hcp": "031710305",
+"minLng": -5.78677,
+"maxLng": -5.61081,
+"minLat": 33.41691,
+"maxLat": 33.80761
 },
 {
 "province": "el-hajeb",
@@ -10520,7 +10666,12 @@
 },
 {
 "province": "fes",
-"nomAr": "عين بيضاء"
+"nomAr": "عين بيضاء",
+"hcp": "032318103",
+"minLng": -4.97322,
+"maxLng": -4.81192,
+"minLat": 33.93009,
+"maxLat": 34.04332
 },
 {
 "province": "moulay-yaacoub",
@@ -10686,7 +10837,12 @@
 },
 {
 "province": "meknes",
-"nomAr": "مرحاسيين"
+"nomAr": "مرحاسيين",
+"hcp": "030610705",
+"minLng": -5.58135,
+"maxLng": -5.42145,
+"minLat": 33.96629,
+"maxLat": 34.04408
 },
 {
 "province": "meknes",
@@ -10888,7 +11044,12 @@
 },
 {
 "province": "guelmim",
-"nomAr": "أمتدي"
+"nomAr": "أمتدي",
+"hcp": "102610305",
+"minLng": -9.31273,
+"maxLng": -9.08506,
+"minLat": 29.03779,
+"maxLat": 29.36781
 },
 {
 "province": "guelmim",
@@ -11675,7 +11836,12 @@
 },
 {
 "province": "al-haouz",
-"nomAr": "زركتن"
+"nomAr": "زركتن",
+"hcp": "070411129",
+"minLng": -7.49257,
+"maxLng": -7.21377,
+"minLat": 31.28632,
+"maxLat": 31.51286
 },
 {
 "province": "al-haouz",
@@ -11967,7 +12133,12 @@
 },
 {
 "province": "el-kelaa-des-sraghna",
-"nomAr": "الشوارة"
+"nomAr": "الشوارة",
+"hcp": "071910505",
+"minLng": -7.3834,
+"maxLng": -7.25167,
+"minLat": 31.74739,
+"maxLat": 31.8255
 },
 {
 "province": "el-kelaa-des-sraghna",
@@ -12025,7 +12196,12 @@
 },
 {
 "province": "el-kelaa-des-sraghna",
-"nomAr": "أولاد عامر"
+"nomAr": "أولاد عامر",
+"hcp": "071911317",
+"minLng": -7.25707,
+"maxLng": -7.1163,
+"minLat": 32.02874,
+"maxLat": 32.12091
 },
 {
 "province": "el-kelaa-des-sraghna",
@@ -12065,7 +12241,12 @@
 },
 {
 "province": "el-kelaa-des-sraghna",
-"nomAr": "الجوز"
+"nomAr": "الجوز",
+"hcp": "071910507",
+"minLng": -7.37258,
+"maxLng": -7.24556,
+"minLat": 31.81384,
+"maxLat": 31.90375
 },
 {
 "province": "el-kelaa-des-sraghna",
@@ -12564,7 +12745,12 @@
 },
 {
 "province": "essaouira",
-"nomAr": "أكرد"
+"nomAr": "أكرد",
+"hcp": "072110505",
+"minLng": -9.7174,
+"maxLng": -9.5424,
+"minLat": 31.36653,
+"maxLat": 31.47637
 },
 {
 "province": "essaouira",
@@ -12748,7 +12934,12 @@
 },
 {
 "province": "essaouira",
-"nomAr": "تاكات"
+"nomAr": "تاكات",
+"hcp": "072110349",
+"minLng": -9.56092,
+"maxLng": -9.38734,
+"minLat": 31.60245,
+"maxLat": 31.74948
 },
 {
 "province": "essaouira",
@@ -12914,7 +13105,12 @@
 },
 {
 "province": "safi",
-"nomAr": "الشهدا"
+"nomAr": "الشهدا",
+"hcp": "074310302",
+"minLng": -8.96366,
+"maxLng": -8.84863,
+"minLat": 32.2849,
+"maxLat": 32.387
 },
 {
 "province": "safi",
@@ -12945,7 +13141,12 @@
 },
 {
 "province": "safi",
-"nomAr": "سعدلة"
+"nomAr": "سعدلة",
+"hcp": "074310915",
+"minLng": -9.18988,
+"maxLng": -9.02479,
+"minLat": 32.27033,
+"maxLat": 32.41331
 },
 {
 "province": "safi",
@@ -12985,7 +13186,12 @@
 },
 {
 "province": "safi",
-"nomAr": "الأخضر"
+"nomAr": "الأخضر",
+"hcp": "074310307",
+"minLng": -8.90974,
+"maxLng": -8.72966,
+"minLat": 32.38193,
+"maxLat": 32.51383
 },
 {
 "province": "safi",
@@ -13160,7 +13366,12 @@
 },
 {
 "province": "marrakech",
-"nomAr": "تاصولتانت"
+"nomAr": "تاصولتانت",
+"hcp": "073510113",
+"minLng": -8.08268,
+"maxLng": -7.91197,
+"minLat": 31.4902,
+"maxLat": 31.59955
 },
 {
 "province": "rehamna",
@@ -13326,7 +13537,12 @@
 },
 {
 "province": "rehamna",
-"nomAr": "تلاوح"
+"nomAr": "تلاوح",
+"hcp": "074270919",
+"minLng": -7.68624,
+"maxLng": -7.53601,
+"minLat": 31.74737,
+"maxLat": 31.86144
 },
 {
 "province": "rehamna",
@@ -13474,6 +13690,11 @@
 },
 {
 "province": "youssoufia",
-"nomAr": "الجدور"
+"nomAr": "الجدور",
+"hcp": "075850509",
+"minLng": -8.8613,
+"maxLng": -8.65111,
+"minLat": 31.98328,
+"maxLat": 32.23697
 }
 ]
