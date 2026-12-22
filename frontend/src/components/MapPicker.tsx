@@ -44,6 +44,8 @@ export function MapPicker({ lat, lng, onPick, readOnly, height = 300, bounds, sh
     import('maplibre-gl').then((mod) => {
       const lib: any = (mod as any).default ?? mod;
       if (dead || !box.current || st.current) return;
+      // Arabic needs the right-to-left text plugin (joins letters, reverses direction); served from /public, loaded only when a label needs it
+      try { if (lib.getRTLTextPluginStatus?.() === 'unavailable') lib.setRTLTextPlugin('/mapbox-gl-rtl-text.js', true); } catch { /* already set */ }
       const map = new lib.Map({ container: box.current, style: STYLES[initial], center: MOROCCO, zoom: 4.6, attributionControl: { compact: true } });
       map.addControl(new lib.NavigationControl({ showCompass: false }), 'top-left');
       st.current = { map, lib, marker: null };
