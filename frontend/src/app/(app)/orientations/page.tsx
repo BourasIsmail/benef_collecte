@@ -27,6 +27,7 @@ export default function OrientationsPage() {
   const write = !!me && canWrite(me);
   const load = useCallback(() => { setItems(null); api<Item[]>(`/orientations?statut=${filter}`).then(setItems).catch((e) => setError(err(e instanceof ApiError ? e.code : 'INTERNAL'))); }, [filter, err]);
   useEffect(() => { load(); }, [load]);
+  const diffLabels = (v?: string, autre?: string) => (v || '').split(',').filter(Boolean).map((c) => (c === 'AUTRE' && autre ? autre : lab(DIFFICULTES, c))).join(' ، ');
   const lab = (list: Opt[], v?: string) => { const o = list.find((x) => x.v === v); return o ? (lang === 'ar' ? o.ar : o.fr) : v ?? ''; };
 
   async function decide(i: Item, joined: boolean) {
@@ -63,7 +64,7 @@ export default function OrientationsPage() {
               <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,230px),1fr))', gap: '10px 18px', margin: '0 0 12px' }}>
                 {([
                   ['nationalite', lab(NATIONALITES, i.ficheCape.nationalite)], ['dateAccueil', fmtDate(i.ficheCape.dateAccueil)],
-                  ['situationDifficulte', i.ficheCape.situationDifficulte === 'AUTRE' ? i.ficheCape.situationDifficulteAutre : lab(DIFFICULTES, i.ficheCape.situationDifficulte)],
+                  ['situationDifficulte', diffLabels(i.ficheCape.situationDifficulte, i.ficheCape.situationDifficulteAutre)],
                   ['situationScolaire', lab(SCOLAIRES, i.ficheCape.situationScolaire)], ['situationFamiliale', lab(FAMILIALES, i.ficheCape.situationFamiliale)],
                   ['couvertureSociale', lab(COUVERTURES, i.ficheCape.couvertureSociale)], ['descriptionPhysique', i.ficheCape.descriptionPhysique],
                 ] as [string, string | undefined][]).filter(([, v]) => v).map(([k, v]) => (

@@ -125,6 +125,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mu
 .seg label{flex-direction:row;align-items:center;justify-content:center;gap:8px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px 12px;flex:1;cursor:pointer;border:1.5px solid var(--line)}
 .seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
 .seg input{accent-color:var(--brand)}
+.seg.wrap{flex-wrap:wrap}.seg.wrap label{flex:0 1 auto;padding:8px 12px;font-size:13.5px;text-align:start;justify-content:flex-start}
+fieldset.multi{border:0;padding:0;margin:0;min-width:0}fieldset.multi legend{padding:0;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--muted)}fieldset.multi legend small{font-weight:400}
 .actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;align-items:center}
 .chk{border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
 .chk .hd{display:flex;gap:12px;align-items:center;font-weight:800}

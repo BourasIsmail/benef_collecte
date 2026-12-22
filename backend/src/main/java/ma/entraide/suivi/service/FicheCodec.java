@@ -40,8 +40,9 @@ public class FicheCodec {
         if (nat == null) bad.put("nationalite", "required");
         if (f.visitesADomicile() == null) bad.put("visitesADomicile", "required");
         if (f.dateAccueil() == null || f.dateAccueil().isAfter(today) || f.dateAccueil().getYear() < 1900) bad.put("dateAccueil", "invalid");
-        if (!in(f.situationDifficulte(), FicheCape.DIFFICULTES)) bad.put("situationDifficulte", "invalid");
-        boolean difficulteAutre = "AUTRE".equals(f.situationDifficulte()), violence = "VIOLENCE".equals(f.situationDifficulte());
+        List<String> difficultes = difficultes(f.situationDifficulte());
+        if (difficultes == null) bad.put("situationDifficulte", "invalid");
+        boolean difficulteAutre = difficultes != null && difficultes.contains("AUTRE"), violence = difficultes != null && difficultes.contains("VIOLENCE");
         if (difficulteAutre && blank(f.situationDifficulteAutre()) == null) bad.put("situationDifficulteAutre", "required");
         if (violence && blank(f.typeViolence()) == null) bad.put("typeViolence", "required");
         if (violence && blank(f.violenceRepetee()) != null && !in(f.violenceRepetee(), FicheCape.OUI_NON)) bad.put("violenceRepetee", "invalid");
@@ -70,7 +71,7 @@ public class FicheCodec {
         FicheCape clean = new FicheCape(txt(f.alias(), 120), txt(f.numeroDossier(), 60), type, numeroPropre ? txt(f.numeroPiece(), 40) : null,
                 nat, txt(f.lieuNaissance(), 120), txt(f.adresse(), 300),
                 f.visitesADomicile(), f.dateAccueil(), f.dateSortie(), txt(f.motifSortie(), 500),
-                f.situationDifficulte(), f.situationScolaire(), f.situationFamiliale(), autre ? txt(f.situationFamilialeAutre(), 200) : null, txt(f.temoignageFamille(), 2000),
+                difficultes == null ? null : String.join(",", difficultes), f.situationScolaire(), f.situationFamiliale(), autre ? txt(f.situationFamilialeAutre(), 200) : null, txt(f.temoignageFamille(), 2000),
                 txt(f.descriptionPhysique(), 4000), blank(f.etatSantePsychique()), blank(f.etatComportement()),
                 f.situationProfessionnelle(), txt(f.sourceRevenu(), 200), blank(f.couvertureSociale()), blank(f.revenuMensuel()), txt(f.description(), 4000),
                 txt(f.nomPere(), 120), txt(f.nomMere(), 120), txt(f.nomTuteur(), 120), txt(f.telephoneParent(), 30), txt(f.adresseParent(), 300),
@@ -148,7 +149,7 @@ public class FicheCodec {
         if (f.visitesADomicile() == null) m.add("visitesADomicile");
         if (f.dateAccueil() == null) m.add("dateAccueil");
         if (blank(f.situationDifficulte()) == null) m.add("situationDifficulte");
-        if ("AUTRE".equals(f.situationDifficulte()) && blank(f.situationDifficulteAutre()) == null) m.add("situationDifficulteAutre");
+        if (difficultes(f.situationDifficulte()) != null && difficultes(f.situationDifficulte()).contains("AUTRE") && blank(f.situationDifficulteAutre()) == null) m.add("situationDifficulteAutre");
         if (blank(f.situationScolaire()) == null) m.add("situationScolaire");
         if (blank(f.situationFamiliale()) == null) m.add("situationFamiliale");
         if ("AUTRE".equals(f.situationFamiliale()) && blank(f.situationFamilialeAutre()) == null) m.add("situationFamilialeAutre");
@@ -178,6 +179,18 @@ public class FicheCodec {
     public Fiche read(String json) {
         if (json == null || json.isBlank()) return null;
         try { return mapper.readValue(json, Fiche.class); } catch (JsonProcessingException ex) { return null; }
+    }
+
+    /** Situations de difficulté : codes séparés par des virgules (choix multiple). Null si vide ou si un code est inconnu. */
+    static List<String> difficultes(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        List<String> out = new ArrayList<>();
+        for (String p : raw.split(",")) {
+            String c = p.trim();
+            if (!FicheCape.DIFFICULTES.contains(c)) return null;
+            if (!out.contains(c)) out.add(c);
+        }
+        return out;
     }
 
     private static boolean in(String v, Set<String> allowed) { return v != null && allowed.contains(v); }

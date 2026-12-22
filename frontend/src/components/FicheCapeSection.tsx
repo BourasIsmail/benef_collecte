@@ -32,6 +32,11 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
         {opts.map((o) => <option key={o.v} value={o.v}>{capeLabel(lang, o)}</option>)}
       </select>{err(k)}</label>
   );
+  const difficultes = f.situationDifficulte ? f.situationDifficulte.split(',').filter(Boolean) : [];
+  const toggleDifficulte = (v: string) => {
+    const next = difficultes.includes(v) ? difficultes.filter((x) => x !== v) : [...difficultes, v];
+    set('situationDifficulte', DIFFICULTES.map((o) => o.v).filter((x) => next.includes(x)).join(',') as never);
+  };
   const pieceWithNumber = f.typePiece !== '' && f.typePiece !== 'SANS';
   return (
     <div>
@@ -52,11 +57,18 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
 
         <div className="sect"><Icon name="alert" size={16} />{t('cp_s_care')}</div>
         {date('dateAccueil', true)}
-        {select('situationDifficulte', DIFFICULTES, true)}
-        {f.situationDifficulte === 'AUTRE' && text('situationDifficulteAutre', true, 200)}
+        <fieldset className="full multi">
+          <legend>{t('cp_situationDifficulte')}<Req /> <small>({t('cp_multi')})</small></legend>
+          <div className="seg wrap">
+            {DIFFICULTES.map((o) => (
+              <label key={o.v}><input type="checkbox" checked={difficultes.includes(o.v)} onChange={() => toggleDifficulte(o.v)} />{capeLabel(lang, o)}</label>
+            ))}
+          </div>{err('situationDifficulte')}
+        </fieldset>
+        {difficultes.includes('AUTRE') && text('situationDifficulteAutre', true, 200)}
         {date('dateSortie')}
         {text('motifSortie', false, 500, 'span2')}
-        {f.situationDifficulte === 'VIOLENCE' && (<>
+        {difficultes.includes('VIOLENCE') && (<>
           <div className="sect"><Icon name="alert" size={16} />{t('cp_s_violence')}</div>
           {text('typeViolence', true, 200)}
           {text('degreViolence', false, 120)}
