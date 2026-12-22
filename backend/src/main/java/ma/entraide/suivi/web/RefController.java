@@ -26,14 +26,16 @@ public class RefController {
         this.communes = communes; this.regions = regions; this.provinces = provinces; this.categories = categories; this.scope = scope;
     }
 
-    public record CommuneDto(Long id, Long provinceId, String nomAr) {}
+    public record CommuneDto(Long id, Long provinceId, String nomAr, Double minLng, Double maxLng, Double minLat, Double maxLat) {}
+
+    private static Double d(java.math.BigDecimal v) { return v == null ? null : v.doubleValue(); }
 
     /** Communes of a province of the caller's perimeter. */
     @GetMapping("/communes")
     @Transactional(readOnly = true)
     public java.util.List<CommuneDto> communes(@AuthenticationPrincipal AppUserPrincipal me, @org.springframework.web.bind.annotation.RequestParam Long provinceId) {
         if (!scope.of(me).contains(provinceId)) return java.util.List.of();
-        return communes.findByProvinceIdOrderByNomAr(provinceId).stream().map(c -> new CommuneDto(c.getId(), provinceId, c.getNomAr())).toList();
+        return communes.findByProvinceIdOrderByNomAr(provinceId).stream().map(c -> new CommuneDto(c.getId(), provinceId, c.getNomAr(), d(c.getMinLng()), d(c.getMaxLng()), d(c.getMinLat()), d(c.getMaxLat()))).toList();
     }
 
     /** Reference lists, limited to the caller's perimeter. */

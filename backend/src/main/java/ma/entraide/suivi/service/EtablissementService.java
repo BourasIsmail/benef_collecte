@@ -222,8 +222,9 @@ public class EtablissementService {
         e.setMilieu(oneOf(r.milieu(), java.util.Set.of("URBAIN", "RURAL"), "milieu"));
         // required: a commune of the province of the association
         if (r.communeId() == null) throw invalid("communeId");
-        var communeRows = jdbc.queryForList("select 1 from communes where id = ? and province_id = ?", r.communeId(), e.getAssociation().getProvince().getId());
+        var communeRows = jdbc.queryForList("select min_lng, max_lng, min_lat, max_lat from communes where id = ? and province_id = ?", r.communeId(), e.getAssociation().getProvince().getId());
         if (communeRows.isEmpty()) throw invalid("communeId");
+        var box = communeRows.get(0);
         e.setCommune(communes.getReferenceById(r.communeId()));
         e.setTypeLocal(oneOf(r.typeLocal(), java.util.Set.of("CENTRE_SOCIAL", "DEPOT"), "typeLocal"));
         e.setUtilisation(oneOf(r.utilisation(), java.util.Set.of("UTILISE", "NON_UTILISE", "PARTIELLEMENT"), "utilisation"));
@@ -238,6 +239,13 @@ public class EtablissementService {
         if (r.latitude() == null || r.latitude().doubleValue() < 20 || r.latitude().doubleValue() > 36.5) throw invalid("latitude");
         if (r.longitude() == null || r.longitude().doubleValue() < -17.5 || r.longitude().doubleValue() > -0.5) throw invalid("longitude");
         // exception: asks the detailed fiche although outside the 3 categories (meaningless for CAPE, which has its own fiche)
+        // the position must stay inside the commune (bounding box, ~50 m tolerance); a few communes have no box and are not checked
+        if (box.get("min_lat") != null) {
+            double tol = 0.0005, la = r.latitude().doubleValue(), ln = r.longitude().doubleValue();
+            if (la < ((Number) box.get("min_lat")).doubleValue() - tol || la > ((Number) box.get("max_lat")).doubleValue() + tol
+                    || ln < ((Number) box.get("min_lng")).doubleValue() - tol || ln > ((Number) box.get("max_lng")).doubleValue() + tol)
+                throw new ApiException(HttpStatus.BAD_REQUEST, "COORD_OUTSIDE_COMMUNE");
+        }
         e.setFicheDetaillee(Boolean.TRUE.equals(r.ficheDetaillee()) && !FicheCodec.appliesCape(e) && !(e.getCategory() != null && Fiche.CATEGORIES.contains(e.getCategory().getCode())));
         e.setLatitude(r.latitude().setScale(6, java.math.RoundingMode.HALF_UP));
         e.setLongitude(r.longitude().setScale(6, java.math.RoundingMode.HALF_UP));

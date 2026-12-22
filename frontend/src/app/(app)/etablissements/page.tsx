@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { Modal } from '@/components/Modal';
-import { MapPicker } from '@/components/MapPicker';
+import { Bounds, inBounds, MapPicker } from '@/components/MapPicker';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useToast } from '@/lib/toast';
 import { FICHE_CATEGORIES } from '@/lib/fiche';
@@ -146,7 +146,9 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const [staff, setStaff] = useState<Personnel[]>([]);
   const [milieu, setMilieu] = useState(e?.milieu ?? '');
   const [commune, setCommune] = useState(e?.communeId ? String(e.communeId) : '');
-  const [communes, setCommunes] = useState<{ id: number; nomAr: string }[]>([]);
+  type CommuneOpt = { id: number; nomAr: string; minLng?: number | null; maxLng?: number | null; minLat?: number | null; maxLat?: number | null };
+  const [communes, setCommunes] = useState<CommuneOpt[]>([]);
+  const [outMsg, setOutMsg] = useState(false);
   const [typeLocal, setTypeLocal] = useState(e?.typeLocal ?? '');
   const [util, setUtil] = useState(e?.utilisation ?? '');
   const [loyer, setLoyer] = useState<string>(e?.loyer == null ? '' : e.loyer ? 'oui' : 'non');
@@ -167,10 +169,13 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
   const curAssoc = assocs.find((a) => String(a.id) === assoc);
   const curProv = ref_.provinces.find((p) => p.id === (noAssoc ? Number(provId) : (curAssoc?.provinceId ?? e?.provinceId)));
   const curProvId = curProv?.id;
+  const curCommune = communes.find((c) => String(c.id) === commune);
+  const bounds: Bounds | null = curCommune && curCommune.minLat != null && curCommune.maxLat != null && curCommune.minLng != null && curCommune.maxLng != null
+    ? { minLat: curCommune.minLat, maxLat: curCommune.maxLat, minLng: curCommune.minLng, maxLng: curCommune.maxLng } : null;
   useEffect(() => {
     if (!curProvId) { setCommunes([]); return; }
     let alive = true;
-    api<{ id: number; nomAr: string }[]>('/ref/communes?provinceId=' + curProvId).then((l) => { if (alive) { setCommunes(l); setCommune((c) => (l.some((x) => String(x.id) === c) ? c : '')); } }).catch(() => { if (alive) setCommunes([]); });
+    api<CommuneOpt[]>('/ref/communes?provinceId=' + curProvId).then((l) => { if (alive) { setCommunes(l); setCommune((c) => (l.some((x) => String(x.id) === c) ? c : '')); } }).catch(() => { if (alive) setCommunes([]); });
     return () => { alive = false; };
   }, [curProvId]);
   const curRegion = ref_.regions.find((r) => r.id === curProv?.regionId);
@@ -222,6 +227,7 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
     ev.preventDefault();
     if (noAssoc ? !provId : !assoc) { setError(err(noAssoc ? 'PROVINCE_NOT_FOUND' : 'ASSOCIATION_NOT_FOUND')); return; }
     if (catId === null) { setError(err('INVALID_CATEGORIES')); return; }
+    if (lat !== '' && lng !== '' && !inBounds(bounds, Number(lat), Number(lng))) { setError(err('COORD_OUTSIDE_COMMUNE')); return; }
     setBusy(true); setError('');
     const body = { associationId: noAssoc ? null : Number(assoc), provinceId: noAssoc ? Number(provId) : null, categoryId: catId, nomAr: nom, typeEtablissement: type || null, numeroLicence: lic || null,
       communeId: commune ? Number(commune) : null, nomFr, code: code || null, telephone: tel || null, fax: fax || null, adresse, responsableId: resp.startsWith('p:') ? Number(resp.slice(2)) : null, ...(resp.startsWith('s:') ? { responsablePpr: resp.slice(2), responsableSuiviRhProvinceId: srhProv } : {}), milieu, typeLocal, utilisation: util, etatConstruction: etat, ficheDetaillee: showFd && fd,
@@ -314,7 +320,8 @@ function EditDialog({ e, ref_, assocs, assocOptions, onClose, onSaved }: { e: Et
           <label><span>{t('et_lng')}<span className="req" aria-hidden="true">*</span></span><input id="etabLng" type="number" dir="ltr" required step="any" placeholder="ex: -7.603" value={lng} onChange={(ev) => setLng(ev.target.value)} /></label>
         </div>
         <div><button className="btn sm" type="button" onClick={myPosition}><Icon name="pin" size={14} />{t('et_myPos')}</button> <small className="hint">{geoMsg || t('et_mapHint')}</small></div>
-        <MapPicker lat={lat} lng={lng} onPick={(a, b) => { setLat(String(a)); setLng(String(b)); }} />
+        <MapPicker lat={lat} lng={lng} bounds={bounds} onReject={() => setOutMsg(true)} onPick={(a, b) => { setOutMsg(false); setLat(String(a)); setLng(String(b)); }} />
+        {bounds && <small className={outMsg || (lat !== '' && lng !== '' && !inBounds(bounds, Number(lat), Number(lng))) ? 'hint bad' : 'hint'} style={outMsg || (lat !== '' && lng !== '' && !inBounds(bounds, Number(lat), Number(lng))) ? { color: 'var(--bad, #b3261e)' } : undefined}>{t('et_inCommune')}</small>}
         {error && <div className="alert bad" role="alert">{error}</div>}
         <div className="actions" style={{ marginTop: 0 }}>
           <button className="btn" type="button" onClick={onClose}>{t('cancel')}</button>

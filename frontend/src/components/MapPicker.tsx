@@ -6,9 +6,17 @@ const TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street
 const MOROCCO: [number, number] = [31.8, -7.1];
 
 /** Esri street map (Leaflet). Click to set the position; `readOnly` only shows the marker. */
-export function MapPicker({ lat, lng, onPick, readOnly, height = 300 }: { lat: string; lng: string; onPick?: (lat: number, lng: number) => void; readOnly?: boolean; height?: number }) {
+export type Bounds = { minLat: number; maxLat: number; minLng: number; maxLng: number };
+const TOL = 0.0005;
+export const inBounds = (b: Bounds | null | undefined, la: number, ln: number) => !b || (la >= b.minLat - TOL && la <= b.maxLat + TOL && ln >= b.minLng - TOL && ln <= b.maxLng + TOL);
+
+export function MapPicker({ lat, lng, onPick, readOnly, height = 300, bounds, onReject }: { lat: string; lng: string; onPick?: (lat: number, lng: number) => void; readOnly?: boolean; height?: number; bounds?: Bounds | null; onReject?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const state = useRef<{ map: any; marker: any; L: any } | null>(null);
+  const state = useRef<{ map: any; marker: any; L: any; rect?: any } | null>(null);
+  const boundsRef = useRef(bounds);
+  boundsRef.current = bounds;
+  const reject = useRef(onReject);
+  reject.current = onReject;
   const pick = useRef(onPick);
   pick.current = onPick;
 
@@ -20,16 +28,31 @@ export function MapPicker({ lat, lng, onPick, readOnly, height = 300 }: { lat: s
       const map = L.map(box.current, { scrollWheelZoom: !readOnly }).setView(MOROCCO, 5);
       L.tileLayer(TILES, { maxZoom: 18, attribution: 'Esri' }).addTo(map);
       state.current = { map, marker: null, L };
-      if (!readOnly) map.on('click', (e: any) => pick.current?.(Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))));
-      place(state.current, lat, lng, true);
+      if (!readOnly) map.on('click', (e: any) => {
+        const la = Number(e.latlng.lat.toFixed(6)), ln = Number(e.latlng.lng.toFixed(6));
+        if (!inBounds(boundsRef.current, la, ln)) { reject.current?.(); return; }
+        pick.current?.(la, ln);
+      });
+      drawBounds(state.current, boundsRef.current);
+      if (!boundsRef.current) place(state.current, lat, lng, true); else place(state.current, lat, lng, false);
     });
     return () => { dead = true; state.current?.map.remove(); state.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => { if (state.current) place(state.current, lat, lng, false); }, [lat, lng]);
+  useEffect(() => { if (state.current) drawBounds(state.current, bounds ?? null); }, [bounds?.minLat, bounds?.maxLat, bounds?.minLng, bounds?.maxLng]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={box} style={{ height, borderRadius: 12, overflow: 'hidden', border: '1.5px solid var(--line)' }} role="application" aria-label="map" />;
+}
+
+/** The allowed area (commune): a green rectangle the map zooms to. */
+function drawBounds(s: { map: any; L: any; rect?: any }, b: Bounds | null | undefined) {
+  s.rect?.remove(); s.rect = null;
+  if (!b) return;
+  const bb: [[number, number], [number, number]] = [[b.minLat, b.minLng], [b.maxLat, b.maxLng]];
+  s.rect = s.L.rectangle(bb, { color: '#2f8f0f', weight: 2, fillOpacity: 0.06, interactive: false }).addTo(s.map);
+  s.map.fitBounds(bb, { padding: [20, 20] });
 }
 
 function place(s: { map: any; marker: any; L: any }, lat: string, lng: string, first: boolean) {

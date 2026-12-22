@@ -20,7 +20,7 @@ import java.util.Map;
 @Component @Order(2)
 public class CommuneSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(CommuneSeeder.class);
-    record CommuneSeed(String province, String nomAr) {}
+    record CommuneSeed(String province, String nomAr, Double minLng, Double maxLng, Double minLat, Double maxLat) {}
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
@@ -29,13 +29,22 @@ public class CommuneSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        if (jdbc.queryForObject("select count(*) from communes", Integer.class) > 0) return;
+        boolean empty = jdbc.queryForObject("select count(*) from communes", Integer.class) == 0;
+        boolean noBox = jdbc.queryForObject("select count(*) from communes where min_lat is not null", Integer.class) == 0;
+        if (!empty && !noBox) return;
         Map<String, Long> provinces = new HashMap<>();
         jdbc.query("select id, code from provinces", rs -> { provinces.put(rs.getString(2), rs.getLong(1)); });
         List<CommuneSeed> list;
         try (InputStream in = new ClassPathResource("seed/communes.json").getInputStream()) { list = mapper.readValue(in, new TypeReference<>() {}); }
-        List<Object[]> rows = list.stream().filter(c -> provinces.containsKey(c.province())).map(c -> new Object[]{provinces.get(c.province()), c.nomAr()}).toList();
-        jdbc.batchUpdate("insert into communes (province_id, nom_ar) values (?, ?)", rows);
+        if (!empty) { // communes loaded earlier (V17): add the bounding boxes
+            List<Object[]> upd = list.stream().filter(c -> c.minLat() != null && provinces.containsKey(c.province()))
+                    .map(c -> new Object[]{c.minLng(), c.maxLng(), c.minLat(), c.maxLat(), provinces.get(c.province()), c.nomAr()}).toList();
+            jdbc.batchUpdate("update communes set min_lng = ?, max_lng = ?, min_lat = ?, max_lat = ? where province_id = ? and nom_ar = ?", upd);
+            log.info("Rectangles des communes chargés : {}", upd.size());
+            return;
+        }
+        List<Object[]> rows = list.stream().filter(c -> provinces.containsKey(c.province())).map(c -> new Object[]{provinces.get(c.province()), c.nomAr(), c.minLng(), c.maxLng(), c.minLat(), c.maxLat()}).toList();
+        jdbc.batchUpdate("insert into communes (province_id, nom_ar, min_lng, max_lng, min_lat, max_lat) values (?, ?, ?, ?, ?, ?)", rows);
         log.info("Communes chargées : {}", rows.size());
     }
 }
