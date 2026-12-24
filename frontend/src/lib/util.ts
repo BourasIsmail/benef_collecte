@@ -11,9 +11,9 @@ export const meScope = (me: Me, lang: Lang, t: (k: string) => string) => {
 };
 /** National administrators (all, EPS or CAPE perimeter): manage associations and établissements. */
 /** Creates, changes and deletes associations and établissements: the administrators and the CAPE provincial accounts (own province). */
-export const manages = (me: Me) => isAdmin(me) || me.role === 'PROVINCE_CAPE';
+export const manages = (me: Me) => isAdmin(me) || me.role === 'PROVINCE_CAPE' || me.role === 'PROVINCE_CAPE_EPS';
 export const isAdmin = (me: Me) => me.role === 'ADMIN' || me.role === 'ADMIN_EPS' || me.role === 'ADMIN_CAPE';
-export const isProvince = (me: Me) => me.role === 'PROVINCE' || me.role === 'PROVINCE_EPS' || me.role === 'PROVINCE_CAPE';
+export const isProvince = (me: Me) => me.role === 'PROVINCE' || me.role === 'PROVINCE_EPS' || me.role === 'PROVINCE_CAPE' || me.role === 'PROVINCE_CAPE_EPS';
 /** Programmes and prestations are not shown to the CAPE accounts; the catalogue is managed by ADMIN and ADMIN_EPS. */
 export const seesProgrammes = (_me: Me) => true;
 export const manageCatalog = (me: Me) => me.role === 'ADMIN' || me.role === 'ADMIN_EPS' || me.role === 'ADMIN_CAPE';
