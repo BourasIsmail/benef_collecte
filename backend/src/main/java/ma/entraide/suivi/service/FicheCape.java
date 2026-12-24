@@ -12,7 +12,7 @@ public record FicheCape(
         String situationProfessionnelle, String sourceRevenu, String couvertureSociale, String revenuMensuel, String description,
         String nomPere, String nomMere, String nomTuteur, String telephoneParent, String adresseParent,
         String situationDifficulteAutre, String typeViolence, String degreViolence, String sourceViolence, String lieuViolence, LocalDate dateViolence,
-        String violenceRepetee, String observationViolence) {
+        String violenceRepetee, String observationViolence, Boolean handicap, String typeHandicap) {
 
     public static final String CODE = "cape";
 
@@ -26,6 +26,7 @@ public record FicheCape(
     public static final Set<String> COMPORTEMENTS = Set.of("AGITATION", "IMPULSIVITE", "AGRESSIVITE", "DESOBEISSANCE", "INSTABILITE");
     public static final Set<String> PROFESSIONNELLES = Set.of("ELEVE", "ETUDIANT", "FEMME_FOYER", "JOURNALIER", "SANS", "SALARIE_PRIVE", "SALARIE_PUBLIC", "RETRAITE");
     public static final Set<String> COUVERTURES = Set.of("AMO_TADAMON", "SANS", "AMO_CNSS", "AMO_CNOPS", "ASSURANCE_PRIVEE", "MUTUELLE");
+    public static final Set<String> TYPES_HANDICAP = Set.of("MOTEUR", "AUDITIF", "VISUEL", "INTELLECTUEL", "MULTIPLE", "AUTRE");
     public static final Set<String> NATIONALITES = Set.of("MAROCAINE", "ETRANGERE");
     public static final Set<String> OUI_NON = Set.of("OUI", "NON");
     public static final Set<String> REVENUS = Set.of("MOINS_500", "500_1000", "1000_1500", "1500_2000", "PLUS_2000");

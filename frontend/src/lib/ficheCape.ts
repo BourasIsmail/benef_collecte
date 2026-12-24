@@ -11,7 +11,7 @@ export interface FicheCape {
   situationProfessionnelle: string; sourceRevenu: string; couvertureSociale: string; revenuMensuel: string; description: string;
   nomPere: string; nomMere: string; nomTuteur: string; telephoneParent: string; adresseParent: string;
   situationDifficulteAutre: string; typeViolence: string; degreViolence: string; sourceViolence: string; lieuViolence: string; dateViolence: string;
-  violenceRepetee: string; observationViolence: string;
+  violenceRepetee: string; observationViolence: string; handicap: boolean | null; typeHandicap: string;
 }
 
 export const emptyCape: FicheCape = {
@@ -21,8 +21,14 @@ export const emptyCape: FicheCape = {
   descriptionPhysique: '', etatSantePsychique: '', etatComportement: '',
   situationProfessionnelle: '', sourceRevenu: '', couvertureSociale: '', revenuMensuel: '', description: '',
   nomPere: '', nomMere: '', nomTuteur: '', telephoneParent: '', adresseParent: '',
-  situationDifficulteAutre: '', typeViolence: '', degreViolence: '', sourceViolence: '', lieuViolence: '', dateViolence: '', violenceRepetee: '', observationViolence: '',
+  situationDifficulteAutre: '', typeViolence: '', degreViolence: '', sourceViolence: '', lieuViolence: '', dateViolence: '', violenceRepetee: '', observationViolence: '', handicap: null, typeHandicap: '',
 };
+
+export const HANDICAPS: Opt[] = [
+  { v: 'MOTEUR', fr: 'Handicap moteur', ar: 'إعاقة حركية' }, { v: 'AUDITIF', fr: 'Handicap auditif', ar: 'إعاقة سمعية' },
+  { v: 'VISUEL', fr: 'Handicap visuel', ar: 'إعاقة بصرية' }, { v: 'INTELLECTUEL', fr: 'Handicap intellectuel', ar: 'إعاقة ذهنية' },
+  { v: 'MULTIPLE', fr: 'Handicap multiple', ar: 'إعاقة متعددة' }, { v: 'AUTRE', fr: 'Autre', ar: 'أخرى' },
+];
 
 export function toFormCape(f?: Record<string, unknown> | null): FicheCape {
   const o: Record<string, unknown> = { ...emptyCape };

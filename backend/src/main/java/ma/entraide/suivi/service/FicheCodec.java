@@ -47,6 +47,8 @@ public class FicheCodec {
         if (violence && blank(f.typeViolence()) == null) bad.put("typeViolence", "required");
         if (violence && blank(f.violenceRepetee()) != null && !in(f.violenceRepetee(), FicheCape.OUI_NON)) bad.put("violenceRepetee", "invalid");
         if (violence && f.dateViolence() != null && (f.dateViolence().isAfter(today) || f.dateViolence().getYear() < 1900)) bad.put("dateViolence", "invalid");
+        if (f.handicap() == null) bad.put("handicap", "required");
+        else if (f.handicap() && !in(f.typeHandicap(), FicheCape.TYPES_HANDICAP)) bad.put("typeHandicap", "required");
         if (!in(f.situationScolaire(), FicheCape.SCOLAIRES)) bad.put("situationScolaire", "invalid");
         if (!in(f.situationFamiliale(), FicheCape.FAMILIALES)) bad.put("situationFamiliale", "invalid");
         boolean autre = "AUTRE".equals(f.situationFamiliale());
@@ -78,7 +80,8 @@ public class FicheCodec {
                 difficulteAutre ? txt(f.situationDifficulteAutre(), 200) : null,
                 violence ? txt(f.typeViolence(), 200) : null, violence ? txt(f.degreViolence(), 120) : null, violence ? txt(f.sourceViolence(), 200) : null,
                 violence ? txt(f.lieuViolence(), 200) : null, violence ? f.dateViolence() : null, violence ? blank(f.violenceRepetee()) : null,
-                violence ? txt(f.observationViolence(), 4000) : null);
+                violence ? txt(f.observationViolence(), 4000) : null,
+                f.handicap(), Boolean.TRUE.equals(f.handicap()) ? f.typeHandicap() : null);
         try { return mapper.writeValueAsString(clean); } catch (JsonProcessingException ex) { throw new IllegalStateException(ex); }
     }
 
@@ -86,7 +89,7 @@ public class FicheCodec {
         return new FicheCape(f.alias(), f.numeroDossier(), f.typePiece(), f.numeroPiece(), f.nationalite(), f.lieuNaissance(), f.adresse(), f.visitesADomicile(), f.dateAccueil(), f.dateSortie(), f.motifSortie(),
                 f.situationDifficulte(), f.situationScolaire(), f.situationFamiliale(), f.situationFamilialeAutre(), f.temoignageFamille(), f.descriptionPhysique(), f.etatSantePsychique(), f.etatComportement(),
                 f.situationProfessionnelle(), f.sourceRevenu(), c, f.revenuMensuel(), f.description(), f.nomPere(), f.nomMere(), f.nomTuteur(), f.telephoneParent(), f.adresseParent(),
-                f.situationDifficulteAutre(), f.typeViolence(), f.degreViolence(), f.sourceViolence(), f.lieuViolence(), f.dateViolence(), f.violenceRepetee(), f.observationViolence());
+                f.situationDifficulteAutre(), f.typeViolence(), f.degreViolence(), f.sourceViolence(), f.lieuViolence(), f.dateViolence(), f.violenceRepetee(), f.observationViolence(), f.handicap(), f.typeHandicap());
     }
 
     public FicheCape readCape(String json) {
@@ -154,6 +157,8 @@ public class FicheCodec {
         if (blank(f.situationFamiliale()) == null) m.add("situationFamiliale");
         if ("AUTRE".equals(f.situationFamiliale()) && blank(f.situationFamilialeAutre()) == null) m.add("situationFamilialeAutre");
         if (blank(f.descriptionPhysique()) == null) m.add("descriptionPhysique");
+        if (f.handicap() == null) m.add("handicap");
+        else if (f.handicap() && blank(f.typeHandicap()) == null) m.add("typeHandicap");
         if (blank(f.situationProfessionnelle()) == null) m.add("situationProfessionnelle");
         if (f.typePiece() != null && !"SANS".equals(f.typePiece()) && !"CIN".equals(f.typePiece()) && blank(f.numeroPiece()) == null) m.add("numeroPiece");
         return m;

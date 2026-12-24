@@ -1,7 +1,7 @@
 'use client';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
-import { capeLabel, COMPORTEMENTS, COUVERTURES, DIFFICULTES, FAMILIALES, FicheCape, NATIONALITES, OUI_NON, Opt, PROFESSIONNELLES, PSYCHIQUES, REVENUS, SCOLAIRES, TYPES_PIECE } from '@/lib/ficheCape';
+import { capeLabel, COMPORTEMENTS, COUVERTURES, DIFFICULTES, HANDICAPS, FAMILIALES, FicheCape, NATIONALITES, OUI_NON, Opt, PROFESSIONNELLES, PSYCHIQUES, REVENUS, SCOLAIRES, TYPES_PIECE } from '@/lib/ficheCape';
 import { todayIso } from '@/lib/util';
 
 const Req = () => <span className="req" aria-hidden="true">*</span>;
@@ -102,6 +102,12 @@ export function FicheCapeSection({ value: f, onChange, errors, cin, onCin }: {
         {select('couvertureSociale', COUVERTURES)}
 
         <div className="sect"><Icon name="bolt" size={16} />{t('cp_s_health')}</div>
+        <label><span>{t('cp_handicap')}<Req /></span>
+          <div className="seg" role="radiogroup" aria-required="true">
+            <label><input type="radio" name="cp_handicap" required checked={f.handicap === true} onChange={() => set('handicap', true)} />{t('fi_yes')}</label>
+            <label><input type="radio" name="cp_handicap" checked={f.handicap === false} onChange={() => onChange({ ...f, handicap: false, typeHandicap: '' })} />{t('fi_no')}</label>
+          </div>{err('handicap')}</label>
+        {f.handicap === true && select('typeHandicap', HANDICAPS, true)}
         {area('descriptionPhysique', true)}
         {select('etatSantePsychique', PSYCHIQUES)}
         {select('etatComportement', COMPORTEMENTS)}
