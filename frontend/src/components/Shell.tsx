@@ -8,7 +8,7 @@ import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { canWrite, manageCatalog, meScope } from '@/lib/util';
 
-const ROLE_ICON: Record<string, [string, string]> = { ADMIN: ['shield', 'c-brand'], PROVINCE: ['pin', 'c-brand'], REGIONAL: ['eye', 'c-sky'], ADMIN_EPS: ['shield', 'c-brand'], ADMIN_CAPE: ['shield', 'c-brand'], PROVINCE_EPS: ['pin', 'c-brand'], PROVINCE_CAPE: ['pin', 'c-brand'] };
+const ROLE_ICON: Record<string, [string, string]> = { ADMIN: ['shield', 'c-brand'], PROVINCE: ['pin', 'c-brand'], REGIONAL: ['eye', 'c-sky'], ADMIN_EPS: ['shield', 'c-brand'], ADMIN_CAPE: ['shield', 'c-brand'], PROVINCE_EPS: ['pin', 'c-brand'], PROVINCE_CAPE: ['pin', 'c-brand'], PROVINCE_CAPE_EPS: ['pin', 'c-brand'] };
 
 export function LangButton() {
   const { lang, setLang } = useI18n();

@@ -146,7 +146,7 @@ public class BeneficiaryService {
         if (!scope.of(me).sees(e)) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
         if (!e.isActif()) throw new ApiException(HttpStatus.CONFLICT, "ETABLISSEMENT_ARCHIVED");
         // provincial CAPE accounts only register beneficiaries of CAPE centres (those run by Entraide Nationale itself, without association)
-        if (me.role() == Role.PROVINCE_CAPE && !e.getAssociation().isSysteme()) throw new ApiException(HttpStatus.FORBIDDEN, "CAPE_CENTRE_ONLY");
+        if ((me.role() == Role.PROVINCE_CAPE || (Scope.capeEps(me) && e.getCategory() != null && ma.entraide.suivi.service.FicheCape.CODE.equals(e.getCategory().getCode()))) && !e.getAssociation().isSysteme()) throw new ApiException(HttpStatus.FORBIDDEN, "CAPE_CENTRE_ONLY");
         return e;
     }
 

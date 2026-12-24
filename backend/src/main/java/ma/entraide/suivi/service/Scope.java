@@ -36,7 +36,7 @@ public class Scope {
         String dom = domain(p.role());
         return switch (p.role()) {
             case ADMIN, ADMIN_EPS, ADMIN_CAPE -> new View(true, List.of(-1L), dom);
-            case PROVINCE, PROVINCE_EPS, PROVINCE_CAPE -> new View(false, List.of(p.provinceId()), dom);
+            case PROVINCE, PROVINCE_EPS, PROVINCE_CAPE, PROVINCE_CAPE_EPS -> new View(false, List.of(p.provinceId()), dom);
             case REGIONAL -> {
                 List<Long> ids = provinces.findByRegionId(p.regionId()).stream().map(x -> x.getId()).toList();
                 yield new View(false, ids.isEmpty() ? List.of(-1L) : ids, dom);
@@ -52,9 +52,16 @@ public class Scope {
     /** Administrator of a perimeter (national, all or one domain): manages associations and établissements. */
     public static boolean isAdmin(AppUserPrincipal p) { return p.role() == Role.ADMIN || p.role() == Role.ADMIN_EPS || p.role() == Role.ADMIN_CAPE; }
     /** Who creates, changes and deletes associations and établissements: the administrators and, within their own province, the CAPE provincial accounts. */
-    public static boolean manages(AppUserPrincipal p) { return isAdmin(p) || p.role() == Role.PROVINCE_CAPE; }
+    public static boolean manages(AppUserPrincipal p) { return isAdmin(p) || p.role() == Role.PROVINCE_CAPE || p.role() == Role.PROVINCE_CAPE_EPS; }
+    /**
+     * Combined provincial account (CAPE + EPS): sees both domains and registers beneficiaries in both, but, like the CAPE accounts,
+     * only creates and changes associations and établissements of the CAPE domain.
+     */
+    public static boolean capeEps(AppUserPrincipal p) { return p.role() == Role.PROVINCE_CAPE_EPS; }
+    /** Domain in which the caller may create, change or delete associations and établissements. */
+    public String manageDomain(AppUserPrincipal p) { return capeEps(p) ? CAPE : of(p).dom(); }
     /** Province-level account (subject to the entry freeze). */
-    public static boolean isProvince(AppUserPrincipal p) { return p.role() == Role.PROVINCE || p.role() == Role.PROVINCE_EPS || p.role() == Role.PROVINCE_CAPE; }
+    public static boolean isProvince(AppUserPrincipal p) { return p.role() == Role.PROVINCE || p.role() == Role.PROVINCE_EPS || p.role() == Role.PROVINCE_CAPE || p.role() == Role.PROVINCE_CAPE_EPS; }
     /** Programmes and prestations of the établissements (the CAPE suivi records the prestations received). */
     public static boolean seesProgrammes(AppUserPrincipal p) { return true; }
     /** The CAPE suivi: not for the EPS accounts. */

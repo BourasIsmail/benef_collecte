@@ -79,6 +79,7 @@ public class EtablissementService {
     public EtablissementDto update(AppUserPrincipal me, Long id, EtablissementRequest r) {
         guard(me);
         Etablissement e = find(me, id);
+        manageable(me, e);
         Category c = category(me, r.categoryId());
         Association a = resolveAssociation(me, r, c, id);
         String nom = Text.clean(r.nomAr());
@@ -95,6 +96,7 @@ public class EtablissementService {
     public void setActive(AppUserPrincipal me, Long id, boolean actif) {
         guard(me);
         Etablissement e = find(me, id);
+        manageable(me, e);
         e.setActif(actif);
         audit.log(me.email(), actif ? "ETABLISSEMENT_UNARCHIVED" : "ETABLISSEMENT_ARCHIVED", "Etablissement", id, e.getNomAr());
     }
@@ -103,6 +105,7 @@ public class EtablissementService {
     public void delete(AppUserPrincipal me, Long id) {
         guard(me);
         Etablissement e = find(me, id);
+        manageable(me, e);
         long n = beneficiaries.countByEtablissementId(id);
         if (n > 0) throw new ApiException(HttpStatus.CONFLICT, "HAS_BENEFICIARIES", n);
         Integer staff = jdbc.queryForObject("select count(*) from personnel where etablissement_id = ?", Integer.class, id);
@@ -176,9 +179,14 @@ public class EtablissementService {
         return e;
     }
 
+    /** The combined CAPE+EPS accounts manage the CAPE centres only. */
+    private void manageable(AppUserPrincipal me, Etablissement e) {
+        if (Scope.capeEps(me) && (e.getCategory() == null || !FicheCape.CODE.equals(e.getCategory().getCode()))) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
+    }
+
     private Category category(AppUserPrincipal me, Long id) {
         Category c = categories.findById(id).filter(Category::isActif).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CATEGORIES"));
-        if (!scope.of(me).domainOk(c.getCode())) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
+        if (!scope.of(me).domainOk(c.getCode()) || (Scope.capeEps(me) && !FicheCape.CODE.equals(c.getCode()))) throw new ApiException(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE");
         return c;
     }
 
