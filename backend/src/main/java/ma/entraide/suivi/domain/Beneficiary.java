@@ -18,6 +18,9 @@ public class Beneficiary {
     @Column(name = "date_naissance") private LocalDate dateNaissance;
     private String sexe;
     private String cin;
+    /** Null = not filled in (data entered before the question existed). */
+    private Boolean handicap;
+    @Column(name = "handicap_type") private String handicapType;
     @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON) private String fiche;
     /** CAPE centre that oriented the beneficiary towards his current établissement (kept for good). */
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "oriente_par_id") private Etablissement orientePar;

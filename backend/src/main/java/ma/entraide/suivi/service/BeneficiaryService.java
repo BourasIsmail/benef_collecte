@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 public class BeneficiaryService {
     private static final Pattern CIN = Pattern.compile("^[A-Z]{1,2}[0-9]{4,8}$");
     private static final LocalDate MIN_DOB = LocalDate.of(1900, 1, 1);
+    private static final java.util.Set<String> HANDICAP_TYPES = java.util.Set.of("MOTEUR", "AUDITIF", "VISUEL", "INTELLECTUEL", "MULTIPLE", "AUTRE");
 
     private final BeneficiaryRepository repo;
     private final EtablissementRepository etablissements;
@@ -123,6 +124,8 @@ public class BeneficiaryService {
         b.setDateNaissance(r.dateNaissance());
         b.setSexe(r.sexe());
         b.setCin(cin);
+        b.setHandicap(r.handicap());
+        b.setHandicapType(Boolean.TRUE.equals(r.handicap()) ? r.handicapType() : null);
         b.setFiche(FicheCodec.appliesCape(a) ? fiches.prepareCape(a, r.ficheCape(), cin) : fiches.prepare(a, r.fiche()));
         b.setDedupKey(DedupKey.of(r.nomFr(), r.prenomFr(), r.dateNaissance()));
         b.setSearchText(Text.searchText(r.nomFr(), r.prenomFr(), r.nomAr(), r.prenomAr()));
@@ -131,6 +134,8 @@ public class BeneficiaryService {
 
     private void validate(BeneficiaryRequest r) {
         if (r.dateNaissance().isBefore(MIN_DOB)) throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_BIRTH_DATE");
+        if (Boolean.TRUE.equals(r.handicap()) && (r.handicapType() == null || !HANDICAP_TYPES.contains(r.handicapType())))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", java.util.Map.of("handicapType", "required"));
         if (DedupKey.word(r.nomFr()).isEmpty() || DedupKey.word(r.prenomFr()).isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FR_NAME");
         if (normCin(r.cin()) != null && !CIN.matcher(normCin(r.cin())).matches()) throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CIN");
     }
@@ -176,7 +181,8 @@ public class BeneficiaryService {
         var p = e.getProvince();
         return new BeneficiaryDto(b.getId(), e.getId(), e.getNomAr(), e.getAssociation().getId(), e.getAssociation().getNomAr(),
                 p.getId(), p.getNomFr(), p.getNomAr(), b.getNomFr(), b.getPrenomFr(), b.getNomAr(), b.getPrenomAr(),
-                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, e.getCategory() == null ? null : e.getCategory().getCode(), false, null, null);
+                b.getDateNaissance(), b.getSexe(), b.getCin(), null, FicheCodec.hasFiche(e), null, e.getCategory() == null ? null : e.getCategory().getCode(), false, null, null,
+                b.getHandicap(), b.getHandicapType());
     }
 
     /** Same as toDto plus the fiche (single-record reads only: the list stays light). */
@@ -186,6 +192,6 @@ public class BeneficiaryService {
                 d.provinceNomFr(), d.provinceNomAr(), d.nomFr(), d.prenomFr(), d.nomAr(), d.prenomAr(), d.dateNaissance(), d.sexe(), d.cin(),
                 FicheCodec.appliesCape(b.getEtablissement()) ? null : fiches.read(b.getFiche()), d.ficheRequise(),
                 FicheCodec.appliesCape(b.getEtablissement()) ? fiches.readCape(b.getFiche()) : null, d.categoryCode(), suivi && history.hadCape(b.getId()),
-                b.getOrientePar() == null ? null : b.getOrientePar().getNomAr(), b.getOrienteLe());
+                b.getOrientePar() == null ? null : b.getOrientePar().getNomAr(), b.getOrienteLe(), d.handicap(), d.handicapType());
     }
 }

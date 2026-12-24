@@ -11,13 +11,14 @@ import { SearchSelect } from './SearchSelect';
 import { FicheSection } from './FicheSection';
 import { FicheCapeSection } from './FicheCapeSection';
 import { CAPE_CODE, capeBody, emptyCape, FicheCape, toFormCape } from '@/lib/ficheCape';
+import { HANDICAP_BENEF } from '@/lib/handicap';
 import { emptyFiche, Fiche, FICHE_CATEGORIES, toBody, toFormFiche } from '@/lib/fiche';
 
 interface Form {
   associationId: string; etablissementId: string; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string;
-  dateNaissance: string; sexe: '' | 'F' | 'M'; cin: string;
+  dateNaissance: string; sexe: '' | 'F' | 'M'; cin: string; handicap: '' | 'yes' | 'no'; handicapType: string;
 }
-const empty: Form = { associationId: '', etablissementId: '', nomFr: '', prenomFr: '', nomAr: '', prenomAr: '', dateNaissance: '', sexe: '', cin: '' };
+const empty: Form = { associationId: '', etablissementId: '', nomFr: '', prenomFr: '', nomAr: '', prenomAr: '', dateNaissance: '', sexe: '', cin: '', handicap: '', handicapType: '' };
 
 /** Red star = required field. Decorative: the inputs carry the real `required` attribute. */
 function Req() { return <span className="req" aria-hidden="true">*</span>; }
@@ -34,6 +35,7 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   const [f, setF] = useState<Form>(existing ? {
     associationId: String(existing.associationId), etablissementId: String(existing.etablissementId), nomFr: existing.nomFr, prenomFr: existing.prenomFr,
     nomAr: existing.nomAr, prenomAr: existing.prenomAr, dateNaissance: existing.dateNaissance, sexe: existing.sexe, cin: existing.cin ?? '',
+    handicap: existing.handicap == null ? '' : existing.handicap ? 'yes' : 'no', handicapType: existing.handicapType ?? '',
   } : empty);
   const [check, setCheck] = useState<CheckResult | null>(null);
   const [checking, setChecking] = useState(false);
@@ -85,7 +87,7 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
 
   const set = (k: keyof Form) => (e: { target: { value: string } }) => setF((c) => ({ ...c, [k]: e.target.value } as Form));
   const blocked = !!check && check.exact.length > 0 && !confirm;
-  const complete = f.associationId && f.etablissementId && f.nomFr.trim() && f.prenomFr.trim() && f.nomAr.trim() && f.prenomAr.trim() && f.dateNaissance && f.sexe;
+  const complete = f.associationId && f.etablissementId && f.nomFr.trim() && f.prenomFr.trim() && f.nomAr.trim() && f.prenomAr.trim() && f.dateNaissance && f.sexe && f.handicap && (f.handicap === 'no' || f.handicapType);
   const catName = useMemo(() => { const c = selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId) : undefined; return c ? pick(lang, c) : ''; }, [selectedEtab, ref, lang]);
 
   const catCode = useMemo(() => (selectedEtab && ref ? ref.categories.find((x) => x.id === selectedEtab.categoryId)?.code : undefined), [selectedEtab, ref]);
@@ -95,8 +97,8 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(''); setFields({}); setFicheErr({}); setBusy(true);
-    const { associationId: _a, ...rest } = f;
-    const body = { ...rest, etablissementId: Number(f.etablissementId), cin: (isCape && cape.typePiece !== 'CIN') ? null : (f.cin.trim() || null), confirmDuplicate: confirm, fiche: needsFiche ? toBody(fiche) : null, ficheCape: isCape ? capeBody(cape) : null };
+    const { associationId: _a, handicap: _h, handicapType: _ht, ...rest } = f;
+    const body = { ...rest, handicap: f.handicap === 'yes', handicapType: f.handicap === 'yes' ? f.handicapType : null, etablissementId: Number(f.etablissementId), cin: (isCape && cape.typePiece !== 'CIN') ? null : (f.cin.trim() || null), confirmDuplicate: confirm, fiche: needsFiche ? toBody(fiche) : null, ficheCape: isCape ? capeBody(cape) : null };
     try {
       let created: { id: number; categoryCode?: string; suiviAvailable?: boolean } | null = null;
       if (existing) await api('/beneficiaries/' + existing.id, { method: 'PUT', body }); else created = await api('/beneficiaries', { method: 'POST', body });
@@ -150,6 +152,19 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
               <label><input type="radio" name="sexe" value="M" checked={f.sexe === 'M'} onChange={set('sexe')} />{t('M')}</label>
             </div>
           </label>
+          <label><span>{t('fHandicap')}<Req /></span>
+            <div className="seg" role="radiogroup" aria-required="true">
+              <label><input type="radio" name="handicap" value="yes" checked={f.handicap === 'yes'} onChange={set('handicap')} />{t('yes')}</label>
+              <label><input type="radio" name="handicap" value="no" checked={f.handicap === 'no'} onChange={(e) => setF((c) => ({ ...c, handicap: 'no', handicapType: '' }))} />{t('no')}</label>
+            </div>
+          </label>
+          {f.handicap === 'yes' && (
+            <label><span>{t('fHandicapType')}<Req /></span>
+              <select id="handicapType" required value={f.handicapType} onChange={set('handicapType')}>
+                <option value="">{t('fi_choose')}</option>
+                {HANDICAP_BENEF.map((o) => <option key={o.v} value={o.v}>{lang === 'ar' ? o.ar : o.fr}</option>)}
+              </select>{fields.handicapType && <span className="fielderr">{t('fi_choose')}</span>}</label>
+          )}
           {!isCape && <div className="sect"><Icon name="bolt" size={16} />{t('secMore')}</div>}
           {!isCape && <label>{t('fCin')}<input id="cin" type="text" maxLength={20} value={f.cin} onChange={set('cin')} autoComplete="off" dir="ltr" /></label>}
         </div>

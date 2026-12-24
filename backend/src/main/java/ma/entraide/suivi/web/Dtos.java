@@ -49,13 +49,14 @@ public final class Dtos {
             @NotNull @PastOrPresent LocalDate dateNaissance,
             @NotNull @Pattern(regexp = "[FM]") String sexe,
             @Size(max = 20) String cin, boolean confirmDuplicate,
+            @NotNull Boolean handicap, @Size(max = 20) String handicapType,
             @jakarta.validation.Valid ma.entraide.suivi.service.Fiche fiche,
             @jakarta.validation.Valid ma.entraide.suivi.service.FicheCape ficheCape) {}
     public record BeneficiaryDto(Long id, Long etablissementId, String etablissementNom, Long associationId, String associationNom,
                                  Long provinceId, String provinceNomFr, String provinceNomAr, String nomFr, String prenomFr,
                                  String nomAr, String prenomAr, LocalDate dateNaissance, String sexe, String cin,
                                  ma.entraide.suivi.service.Fiche fiche, boolean ficheRequise, ma.entraide.suivi.service.FicheCape ficheCape, String categoryCode, boolean suiviAvailable,
-                                 String orientePar, java.time.LocalDate orienteLe) {}
+                                 String orientePar, java.time.LocalDate orienteLe, Boolean handicap, String handicapType) {}
     public record AssignmentDto(Long id, Long etablissementId, String etablissementNom, String associationNom, String provinceNomFr, String provinceNomAr,
                                 String categoryNomFr, String categoryNomAr, String categoryCode, java.time.LocalDate startDate, java.time.LocalDate endDate,
                                 Object fiche, String createdBy) {}

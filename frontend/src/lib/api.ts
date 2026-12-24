@@ -60,6 +60,7 @@ export interface Beneficiary {
   provinceId: number; provinceNomFr: string; provinceNomAr: string;
   nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; dateNaissance: string; sexe: 'F' | 'M'; cin?: string;
   fiche?: Record<string, unknown> | null; ficheCape?: Record<string, unknown> | null; ficheRequise?: boolean; categoryCode?: string; suiviAvailable?: boolean; orientePar?: string | null; orienteLe?: string | null;
+  handicap?: boolean | null; handicapType?: string | null;
 }
 export interface Anomaly {
   id: number; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; etablissementNom: string; associationNom: string;
