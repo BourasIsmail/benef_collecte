@@ -98,9 +98,11 @@ export function BeneficiaryForm({ existing }: { existing?: Beneficiary }) {
     const { associationId: _a, ...rest } = f;
     const body = { ...rest, etablissementId: Number(f.etablissementId), cin: (isCape && cape.typePiece !== 'CIN') ? null : (f.cin.trim() || null), confirmDuplicate: confirm, fiche: needsFiche ? toBody(fiche) : null, ficheCape: isCape ? capeBody(cape) : null };
     try {
-      if (existing) await api('/beneficiaries/' + existing.id, { method: 'PUT', body }); else await api('/beneficiaries', { method: 'POST', body });
+      let created: { id: number; categoryCode?: string; suiviAvailable?: boolean } | null = null;
+      if (existing) await api('/beneficiaries/' + existing.id, { method: 'PUT', body }); else created = await api('/beneficiaries', { method: 'POST', body });
       toast(t('saved'));
-      router.push('/beneficiaries');
+      // new beneficiary: go straight to the follow-up page when one exists for the category
+      router.push(created && (created.categoryCode === CAPE_CODE || created.suiviAvailable) ? `/beneficiaries/${created.id}/suivi` : '/beneficiaries');
     } catch (ex) {
       if (ex instanceof ApiError) {
         if (ex.code === 'DUPLICATE') setCheck(ex.data);
